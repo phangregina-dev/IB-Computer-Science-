@@ -9,7 +9,7 @@ A free, single-page study site for the **new IB Diploma Computer Science course*
 - **Internal Assessment:** the computational solution — criteria, schedule, video and checklist
 - **Paper 1 case study:** a step-by-step method and glossary template
 - **Exam technique:** command terms, answer structures and common errors
-- **73 practice questions** with mark-scheme notes (24 are HL only)
+- **84 practice questions** with mark-scheme notes (24 are HL only), including a Java section on B2.3.4 functions and modularization
 
 ## Features
 
