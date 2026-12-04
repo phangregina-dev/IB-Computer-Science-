@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 Computer Fundamentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, clear and exact, for 16-18 year olds
+   IDEA an engineering datasheet for a motherboard: each topic is a chip on the board
+   PICTURE the board of six chips up top; inside each topic a working model (GPU race, FDE simulator, cache, RLE, DCT, cloud stack)
+   COLOUR white ground, cobalt #1240e0 strip and board, black ink, pale #eef2ff zones, orange #ff6a00 for live signals
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT title across the top, board beneath full width; topics as bands with notes beside the model; phone stacks title, board, nav */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mut:light-dark(#4a5163,#a3abc2);--zone:light-dark(#eef2ff,#121831);--card:light-dark(#ffffff,#161d38);--line:light-dark(#d3daf0,#2a3456);--cob:#1240e0;--cobt:light-dark(#1240e0,#8aa2ff);--sig:#ff6a00;--sigt:light-dark(#c24e00,#ff9a4d);--ok:light-dark(#0a7a3d,#5fe39a);--okb:light-dark(#e3f6ea,#0f2e1f);--no:light-dark(#b4232a,#ff8a8a);--nob:light-dark(#fde8e8,#3a1418)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);margin:4px 0 8px;text-wrap:balance}
+h3{font-size:22px;margin:32px 0 12px}
+h4{font:600 17px/1.3 "Space Grotesk",sans-serif;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:4px}
+a{color:var(--cobt)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.zone{background:var(--zone)}
+.scroll{overflow-x:auto}
+.hero{background:var(--cob);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
+.hero p{color:#dfe6ff;max-width:68ch;font-size:17px}
+.how{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 28px;padding:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;color:#fff;font-weight:500}
+.how li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:#fff;color:var(--cob);font:700 13px "Space Grotesk"}
+.board{position:relative;background:#0b2a9e;border:1px solid #3a5ef0;border-radius:14px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:24px 24px}
+.chip{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:#0b0d12;color:#fff;text-decoration:none;border-radius:8px;padding:18px 16px;border:1px solid #2b2f3d;box-shadow:0 6px 0 #061a66;transition:transform .15s}
+.chip::before,.chip::after{content:"";position:absolute;left:14px;right:14px;height:6px;background:repeating-linear-gradient(90deg,#c9cfdc 0 6px,transparent 6px 12px)}
+.chip::before{top:-6px}.chip::after{bottom:-6px}
+.chip:hover,.chip:focus-visible{transform:translateY(-3px);outline:2px solid var(--sig);outline-offset:3px}
+.chip svg{grid-row:span 3;width:48px;height:48px;color:var(--sig)}
+.chip .c{font:600 13px "Space Grotesk";color:#ffb27a}
+.chip .t{font:600 18px/1.2 "Space Grotesk"}
+.chip .g{font-size:13px;color:#aab2c8}
+.trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav.top a{flex:none;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font:500 15px "Space Grotesk";white-space:nowrap}
+nav.top a:hover,nav.top a:focus-visible{background:var(--zone);color:var(--cobt)}
+.grp{font:600 15px "Space Grotesk";color:var(--sigt);margin:0}
+.code{color:var(--cobt)}
+.ct{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;margin-bottom:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.lab h4{margin-top:0}
+.cap{font-size:14px;color:var(--mut)}
+.key{border-left:4px solid var(--cob);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font:600 14px "Space Grotesk";background:var(--zone)}
+.btn{font:600 15px "Space Grotesk";min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cobt);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:110px}
+.quiz .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.qt{font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{font:15px/1.4 Inter,sans-serif;text-align:left;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cob)}
+.opt.ok{background:var(--okb);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.no{background:var(--nob);border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;font-size:15px}
+.fb b.y{color:var(--ok)}.fb b.n{color:var(--no)}
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.score{font:600 18px "Space Grotesk"}
+.ibq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.ibh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.term{background:var(--cob);color:#fff;font:600 14px "Space Grotesk";padding:3px 10px;border-radius:6px}
+.mk{font:600 14px "Space Grotesk";color:var(--mut);white-space:nowrap}
+.ibbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+.hint{font-size:14px;color:var(--mut)}
+.ms{margin-top:12px;padding:14px;border-radius:8px;background:var(--zone)}
+.ms ul{margin-bottom:6px}
+/* FDE */
+.fde{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.55fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.cpu,.mem{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.cpu h4,.mem h4{margin:0 0 10px}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.reg,.unit{border:1px solid var(--line);border-radius:8px;padding:8px 10px;transition:background .2s,border-color .2s}
+.reg span,.unit span{display:block;font:600 13px "Space Grotesk";color:var(--mut)}
+.reg b{font:600 18px "Space Grotesk";white-space:nowrap}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.unit b{font:600 15px "Space Grotesk"}
+.hot{background:color-mix(in srgb,var(--sig) 18%,var(--bg));border-color:var(--sig)}
+.buses{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.bus{border-radius:8px;padding:10px;text-align:center;font:600 14px "Space Grotesk";background:var(--zone);border:2px solid var(--line);transition:all .2s}
+.bus small{display:block;font:400 12.5px Inter;color:var(--mut)}
+.bus.on{background:var(--sig);border-color:var(--sig);color:#111}
+.bus.on small{color:#2a1500}
+.cells{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font:500 15px "Space Grotesk"}
+.cells .a{color:var(--mut);text-align:right}
+.cells .v{border:1px solid var(--line);border-radius:6px;padding:3px 8px;min-height:30px}
+.stages{display:flex;gap:6px;margin:14px 0 8px;flex-wrap:wrap}
+.stage{padding:6px 14px;border-radius:20px;border:1px solid var(--line);font:600 14px "Space Grotesk";color:var(--mut)}
+.stage.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.say{min-height:76px;font-size:16px;background:var(--zone);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+/* GPU race */
+.race{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0}
+.px{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-top:6px}
+.px i{aspect-ratio:1;background:var(--zone);border-radius:2px}
+.px i.f{background:var(--cob)}
+.px.g i.f{background:var(--sig)}
+.rl{font:600 15px "Space Grotesk"}
+.tick{font:600 22px "Space Grotesk";white-space:nowrap}
+/* memory */
+.tier{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;align-items:center;margin-bottom:8px}
+.tier .n{font:600 15px "Space Grotesk"}
+.tier .bar{height:28px;border-radius:6px;background:var(--cob);display:flex;align-items:center;padding-left:8px;color:#fff;font-size:13px;white-space:nowrap;overflow:visible}
+.tier .d{grid-column:2;font-size:13.5px;color:var(--mut);margin-top:-4px}
+.arrowtxt{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mut);gap:10px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.rq{font:600 15px "Space Grotesk";padding:6px 10px;border-radius:6px;white-space:nowrap}
+.rq.h{background:var(--okb);color:var(--ok);border:1px solid var(--ok)}
+.rq.m{background:var(--nob);color:var(--no);border:1px solid var(--no)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--zone);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font:600 24px "Space Grotesk"}
+.stat span{font-size:13.5px;color:var(--mut)}
+/* RLE */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;max-width:340px;touch-action:manipulation}
+.grid button{aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:3px;padding:0;cursor:pointer}
+.grid button.b{background:#0b0d12;border-color:#0b0d12}
+.rows{font:500 14px/1.7 "Space Grotesk";margin-top:10px}
+.big{font:600 clamp(22px,3vw,30px) "Space Grotesk";overflow-wrap:anywhere}
+.fig{position:relative;min-height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+input[type=range]{width:100%;accent-color:var(--cob);height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+/* storage + cloud */
+.scn{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.scn .r{grid-column:1/-1;font-size:15px}
+.who{font:600 14px "Space Grotesk";text-align:center;white-space:nowrap}
+.you{background:color-mix(in srgb,var(--sig) 22%,var(--card));}
+.prov{background:color-mix(in srgb,var(--cob) 20%,var(--card));}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+/* terms + results */
+.terms td:first-child{font:600 16px "Space Grotesk";white-space:nowrap}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rt td:nth-child(n+2){text-align:right;white-space:nowrap}
+.lvl{display:inline-block;font:600 13px "Space Grotesk";padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap;vertical-align:middle}
+.lvl.hl{background:var(--sig);border-color:var(--sig);color:#111}
+.chip .lv{font:600 12.5px "Space Grotesk";color:#fff;background:#ffffff1f;border-radius:5px;padding:1px 6px;justify-self:start}
+[hidden]{display:none!important}
+nav.top a.on{background:var(--cob);color:#fff}
+nav.top .st{margin-left:6px;font:600 12.5px "Space Grotesk";padding:1px 6px;border-radius:5px;background:var(--okb);color:var(--ok)}
+nav.top .st:empty{display:none}
+nav.top a.on .st{background:#fff;color:var(--cob)}
+.pn{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.pn a{text-decoration:none;display:inline-flex;align-items:center}
+.pn a.next{margin-left:auto}
+footer{background:#0b0d12;color:#c7cde0;font-size:14px}
+@media(max-width:860px){.two,.res{grid-template-columns:minmax(0,1fr)}.fde{grid-template-columns:minmax(0,1fr)}.buses{flex-direction:row;flex-wrap:wrap}.bus{flex:1 1 8em}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{grid-template-columns:minmax(0,1fr);padding:16px 12px}.chip svg{grid-row:auto;width:34px;height:34px}.chip .t{font-size:16px}.opts{grid-template-columns:minmax(0,1fr)}.race{grid-template-columns:minmax(0,1fr)}.scn{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>window.addEventListener("error",e=>{const s=document.getElementById("jse");if(s)s.textContent="Error: "+e.message;const b=document.getElementById("jsw");if(b)b.hidden=false});</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div id="jsw" style="background:#b4232a;color:#fff;padding:14px max(5vw,16px);font:16px/1.5 Inter,sans-serif"><b>The interactive parts of this page have not loaded.</b> If this page was pasted into a website, the site may have removed its code. Open the full page instead. <span id="jse"></span></div>
+<header class="band hero">
+<div class="wrap">
+<h1>A1 Computer fundamentals</h1>
+<p>Explore six parts of a computer system. For each one: read the notes, try the working model, take the quiz, then answer the IB-style questions in your own words.</p>
+<ol class="how"><li>Read</li><li>Try the model</li><li>Quiz</li><li>Answer IB questions</li><li>Copy results to Google Classroom</li></ol>
+<div class="board" aria-label="Topic map">
+<a class="chip" href="#gpu"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M14 14h6v6h-6zM28 14h6v6h-6zM14 28h6v6h-6zM28 28h6v6h-6z" fill="currentColor"/></svg><span class="c">A1.1.2</span><span class="t">The GPU</span><span class="g">Processing</span><span class="lv">SL and HL</span></a>
+<a class="chip" href="#fde"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M38 24a14 14 0 1 1-4-9.9"/><path d="M36 6v9h-9"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg><span class="c">A1.1.5</span><span class="t">Fetch, decode, execute</span><span class="g">Processing</span><span class="lv">SL and HL</span></a>
+<a class="chip" href="#mem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 8h8M15 18h18M10 28h28M5 38h38"/></svg><span class="c">A1.1.4</span><span class="t">Primary memory</span><span class="g">Memory and storage</span><span class="lv">SL and HL</span></a>
+<a class="chip" href="#sto"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="8" width="36" height="32" rx="4"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg><span class="c">A1.1.7</span><span class="t">Secondary storage</span><span class="g">Memory and storage</span><span class="lv">SL and HL</span></a>
+<a class="chip" href="#cmp"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 12h14l-6-6M6 12l8 6M42 36H28l6 6M42 36l-8-6"/><rect x="18" y="18" width="12" height="12" fill="currentColor"/></svg><span class="c">A1.1.8</span><span class="t">Compression</span><span class="g">Data and cloud</span><span class="lv">SL and HL</span></a>
+<a class="chip" href="#cld"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z"/></svg><span class="c">A1.1.9</span><span class="t">Cloud services</span><span class="g">Data and cloud</span><span class="lv">SL and HL</span></a>
+</div>
+</div>
+</header>
+
+<nav class="top" aria-label="Sections"><div class="scroll">
+<a href="#map" class="tab" data-v="map">Home<span class="st" id="st-map"></span></a><a href="#gpu" class="tab" data-v="gpu">GPU<span class="st" id="st-gpu"></span></a><a href="#fde" class="tab" data-v="fde">FDE cycle<span class="st" id="st-fde"></span></a><a href="#mem" class="tab" data-v="mem">Primary memory<span class="st" id="st-mem"></span></a><a href="#sto" class="tab" data-v="sto">Storage<span class="st" id="st-sto"></span></a><a href="#cmp" class="tab" data-v="cmp">Compression<span class="st" id="st-cmp"></span></a><a href="#cld" class="tab" data-v="cld">Cloud<span class="st" id="st-cld"></span></a><a href="#terms" class="tab" data-v="terms">Command terms<span class="st" id="st-terms"></span></a><a href="#results" class="tab" data-v="results">My results<span class="st" id="st-results"></span></a>
+</div></nav>
+
+<section class="band zone" id="map"><div class="wrap">
+<h2>A1.1 Computer hardware and operation</h2>
+<p style="max-width:70ch">Every statement in A1.1 is studied by both SL and HL except the two marked <span class="lvl hl">HL only</span>. This page covers the six statements in your group task.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Statement</th><th>Level</th><th>On this page</th></tr></thead>
+<tbody>
+<tr><td>A1.1.1 Describe the functions and interactions of the main CPU components</td><td><span class="lvl">SL and HL</span></td><td>Covered earlier in the course; the CPU parts appear in the A1.1.5 model</td></tr>
+<tr><td>A1.1.2 Describe the role of a GPU</td><td><span class="lvl">SL and HL</span></td><td><a href="#gpu">Yes</a></td></tr>
+<tr><td>A1.1.3 Explain the differences between the CPU and the GPU</td><td><span class="lvl hl">HL only</span></td><td><a href="#gpu">Extension in the GPU section</a></td></tr>
+<tr><td>A1.1.4 Explain the purposes of different types of primary memory</td><td><span class="lvl">SL and HL</span></td><td><a href="#mem">Yes</a></td></tr>
+<tr><td>A1.1.5 Describe the fetch, decode and execute cycle</td><td><span class="lvl">SL and HL</span></td><td><a href="#fde">Yes</a></td></tr>
+<tr><td>A1.1.6 Describe the process of pipelining in multi-core architectures</td><td><span class="lvl hl">HL only</span></td><td>Not on this page</td></tr>
+<tr><td>A1.1.7 Describe internal and external types of secondary memory storage</td><td><span class="lvl">SL and HL</span></td><td><a href="#sto">Yes</a></td></tr>
+<tr><td>A1.1.8 Describe the concept of compression</td><td><span class="lvl">SL and HL</span></td><td><a href="#cmp">Yes</a></td></tr>
+<tr><td>A1.1.9 Describe the different types of services in cloud computing</td><td><span class="lvl">SL and HL</span></td><td><a href="#cld">Yes</a></td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- GPU -->
+<section class="band" id="gpu"><div class="wrap">
+<p class="grp">Group 1: Processing</p>
+<h2><span class="code">A1.1.2</span> The role of a graphics processing unit</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Describe</b>, give a detailed account</p>
+<div class="two">
+<div>
+<h4>What a GPU does</h4>
+<p>A GPU is a specialised processor that works alongside the CPU. Its job is to carry out a very large number of <b>similar calculations at the same time</b>. This is called <b>parallel processing</b>.</p>
+<p>GPUs were first built to draw graphics. A 4K screen has about 8.3 million pixels, and a game may redraw them 60 times a second. Each pixel needs the same kind of calculation, so the work splits naturally into millions of small jobs.</p>
+<h4>The architecture behind it</h4>
+<ul>
+<li><b>Thousands of simple cores</b>, grouped into blocks. A CPU has a few powerful cores instead.</li>
+<li><b>One instruction, many data items</b> (SIMD): a group of cores runs the same instruction on different pixels or numbers at once.</li>
+<li><b>High memory bandwidth</b>: dedicated video memory (VRAM) moves huge amounts of data to the cores quickly.</li>
+<li><b>Less control logic and cache per core</b>, so more of the chip is spent on doing arithmetic.</li>
+</ul>
+<h4>Why it suits complex computations</h4>
+<p>Many big problems are the same simple maths repeated on lots of data. Training an AI model is mostly multiplying large grids of numbers (matrices). Each multiplication is independent, so thousands of cores can work on it together and finish far sooner than a few CPU cores working in turn.</p>
+<div class="key"><b>Real-world uses:</b> video games (drawing frames, lighting, physics), graphics rendering (3D films, video editing, ray tracing), artificial intelligence and machine learning (training and running neural networks), and large simulations (weather, climate, molecules, car crash tests).</div>
+</div>
+<div class="lab">
+<h4>Try it: render race</h4>
+<p class="cap">Each square is a pixel that needs shading. The CPU has 4 cores; this GPU has 64. Each core shades one pixel per tick.</p>
+<div class="race">
+<div><span class="rl">CPU: 4 cores</span><div class="px" id="pxc"></div><p class="tick" id="tkc">0 ticks</p></div>
+<div><span class="rl">GPU: 64 cores</span><div class="px g" id="pxg"></div><p class="tick" id="tkg">0 ticks</p></div>
+</div>
+<div class="row"><button class="btn" id="race">Start race</button><button class="btn ghost" id="raceR">Reset</button></div>
+<p class="cap" style="margin-top:12px">A single CPU core is faster than a single GPU core. The GPU wins here because the job is the same small task on lots of data. For a task where each step depends on the last, the CPU would win.</p>
+</div>
+</div>
+<h3><span class="lvl hl">HL only</span> Extension: CPU and GPU (A1.1.3)</h3>
+<p class="cap">The detailed differences between CPUs and GPUs are HL only (A1.1.3). SL students should know why a GPU's architecture suits parallel tasks.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Feature</th><th>CPU</th><th>GPU</th></tr></thead>
+<tbody>
+<tr><td>Cores</td><td>Few powerful cores (about 4 to 24)</td><td>Thousands of simpler cores</td></tr>
+<tr><td>Designed for</td><td>Low latency: finishing one task quickly</td><td>High throughput: finishing many similar tasks together</td></tr>
+<tr><td>Processing style</td><td>Mostly sequential; handles complex decisions (if/else, branching) well</td><td>Parallel; the same instruction on many data items at once</td></tr>
+<tr><td>Cache and control</td><td>Large cache and a complex control unit for each core</td><td>Small cache and simple control for each core</td></tr>
+<tr><td>Memory</td><td>Uses main memory (RAM)</td><td>Often has its own fast video memory (VRAM)</td></tr>
+<tr><td>Suitable tasks</td><td>Running the operating system and apps, logic, input and output</td><td>Graphics, AI training, simulations, video encoding</td></tr>
+<tr><td>Similarities</td><td colspan="2">Both are processors that fetch, decode and execute instructions, and both contain cores, registers and cache. They work together: the CPU sends suitable work to the GPU.</td></tr>
+</tbody></table></div>
+<h3>Quiz</h3><div class="quiz" data-q="gpu"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="gpu"></div>
+</div></section>
+
+<!-- FDE -->
+<section class="band zone" id="fde"><div class="wrap">
+<p class="grp">Group 1: Processing</p>
+<h2><span class="code">A1.1.5</span> The fetch, decode and execute cycle</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Describe</b>, give a detailed account</p>
+<div class="two">
+<div>
+<p>To run one machine-language instruction, the CPU repeats three basic operations: <b>fetch</b> the instruction from memory, <b>decode</b> it, then <b>execute</b> it. It does this billions of times a second.</p>
+<h4>Fetch</h4>
+<ul><li>The address in the <b>program counter (PC)</b> is copied into the <b>memory address register (MAR)</b> and sent along the address bus.</li>
+<li>The control unit sends a <b>read</b> signal on the control bus.</li>
+<li>The instruction at that address travels along the data bus into the <b>memory data register (MDR)</b>.</li>
+<li>It is copied into the <b>instruction register (IR)</b>. The PC is incremented so it points to the next instruction.</li></ul>
+<h4>Decode</h4>
+<p>The <b>control unit (CU)</b> splits the instruction in the IR into an <b>opcode</b> (what to do, such as ADD) and an <b>operand</b> (what to do it to, such as address 6).</p>
+<h4>Execute</h4>
+<p>The CU sends signals to carry out the instruction. Data may be read from or written to memory, and the <b>arithmetic logic unit (ALU)</b> may do a calculation, with the result kept in the <b>accumulator (AC)</b>.</p>
+<h4>How it repeats</h4>
+<p>Because the PC already holds the next address, the cycle starts again straight away. It continues until the program ends (or an instruction changes the PC, such as a jump).</p>
+</div>
+<div>
+<h4>The three buses</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Bus</th><th>Carries</th><th>Direction</th></tr></thead>
+<tbody>
+<tr><td>Address bus</td><td>The memory address to read from or write to. Its width sets how many locations can be addressed.</td><td>One way: CPU to memory</td></tr>
+<tr><td>Data bus</td><td>The data or instruction being moved</td><td>Both ways</td></tr>
+<tr><td>Control bus</td><td>Control signals such as read, write and the clock</td><td>Both ways</td></tr>
+</tbody></table></div>
+<div class="key" style="margin-top:16px"><b>Memory and registers:</b> registers are inside the CPU, so the CPU can use them almost instantly. Memory is outside the CPU, so every read or write must go through the MAR and MDR and travel along the buses.</div>
+</div>
+</div>
+<h3>Try it: trace one program through the cycle</h3>
+<div class="lab">
+<p class="cap">The program adds the values at addresses 5 and 6, then stores the answer at address 7. Press Next step and watch the registers, buses and memory.</p>
+<div class="stages" id="stg"><span class="stage">Fetch</span><span class="stage">Decode</span><span class="stage">Execute</span></div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="fde">
+<div class="cpu"><h4>CPU</h4>
+<div class="regs" id="regs"></div>
+<div class="units"><div class="unit" id="u-CU"><span>Control unit</span><b>Decodes, sends signals</b></div><div class="unit" id="u-ALU"><span>ALU</span><b>Arithmetic and logic</b></div></div>
+</div>
+<div class="buses"><div class="bus" id="b-addr">Address bus<small>CPU → memory</small></div><div class="bus" id="b-data">Data bus<small>both ways</small></div><div class="bus" id="b-ctrl">Control bus<small>read, write, clock</small></div></div>
+<div class="mem"><h4>Main memory (RAM)</h4><div class="cells" id="cells"></div></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn ghost" id="fB">Back</button><button class="btn" id="fN">Next step</button><button class="btn ghost" id="fR">Restart</button><span class="cap" id="fC"></span></div>
+</div>
+<h3>Quiz</h3><div class="quiz" data-q="fde"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="fde"></div>
+</div></section>
+
+<!-- MEMORY -->
+<section class="band" id="mem"><div class="wrap">
+<p class="grp">Group 2: Memory and storage</p>
+<h2><span class="code">A1.1.4</span> The purposes of different types of primary memory</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Explain</b>, give reasons and make clear how or why</p>
+<div class="two">
+<div>
+<h4>RAM (random-access memory)</h4>
+<p>Holds the operating system, programs and data <b>currently in use</b>. It can be read and written, and any location can be reached directly. It is <b>volatile</b>: its contents are lost when the power goes off.</p>
+<h4>ROM (read-only memory)</h4>
+<p><b>Non-volatile</b> memory that keeps its contents without power. It stores the firmware (BIOS or UEFI) the computer needs to start up, before the operating system is loaded from storage.</p>
+<h4>CPU cache</h4>
+<p>Small, very fast memory on the CPU chip. It keeps copies of data and instructions the CPU has used recently or is likely to use soon, so the CPU waits less for slower RAM.</p>
+<ul><li><b>L1</b>: smallest and fastest, built into each core (often split into instruction and data caches).</li>
+<li><b>L2</b>: larger and a little slower, usually one per core.</li>
+<li><b>L3</b>: largest and slowest cache, shared by all the cores, but still much faster than RAM.</li></ul>
+<h4>CPU registers</h4>
+<p>Tiny storage locations inside the CPU (such as the PC, MAR, MDR and AC). They hold the instruction, address or value being worked on right now, and are the fastest memory of all.</p>
+<h4>How the CPU uses them together</h4>
+<p>When the CPU needs data, it checks L1, then L2, then L3, then RAM. If the data is found in cache it is a <b>cache hit</b>. If not, it is a <b>cache miss</b>: the data is fetched from the next, slower level and a copy is placed in cache for next time. Values then move into registers to be processed.</p>
+<div class="key"><b>Why the hierarchy improves performance:</b> programs tend to reuse the same data (temporal locality) and data stored nearby (spatial locality). So most requests are cache hits, served at near register speed. The computer gets speed close to its fastest memory and capacity close to its cheapest.</div>
+</div>
+<div class="lab">
+<h4>The memory hierarchy</h4>
+<div class="arrowtxt"><span>↑ Faster, smaller, closer to the CPU, higher cost per byte</span></div>
+<div id="tiers"></div>
+<div class="arrowtxt"><span>↓ Slower, larger, further from the CPU, lower cost per byte</span></div>
+<p class="cap">Bar length shows access time on a log scale. Sizes and times are typical for a 2026 laptop and are approximate.</p>
+</div>
+</div>
+<h3>Try it: cache hits and misses</h3>
+<div class="lab">
+<p class="cap">This cache holds 4 items. When it is full, the item used least recently is removed. Times are illustrative: a hit costs 1 ns, a miss costs 100 ns (fetching from RAM).</p>
+<label for="seq" class="rl">Requests (letters separated by spaces)</label>
+<input type="text" id="seq" value="A B C A B C A D A B C A">
+<div class="row" style="margin-top:10px"><button class="btn" id="cRun">Run</button><button class="btn ghost" data-p="A B C A B C A B C A B C">Good locality</button><button class="btn ghost" data-p="A F K B P D Q C R E S G">Poor locality</button></div>
+<div class="chips" id="cLog"></div>
+<div class="stats" id="cSt"></div>
+</div>
+<h3>Quiz</h3><div class="quiz" data-q="mem"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="mem"></div>
+</div></section>
+
+<!-- STORAGE -->
+<section class="band zone" id="sto"><div class="wrap">
+<p class="grp">Group 2: Memory and storage</p>
+<h2><span class="code">A1.1.7</span> Internal and external types of secondary memory storage</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Describe</b>, give a detailed account</p>
+<p style="max-width:70ch">Secondary storage is <b>non-volatile</b>: it keeps files, programs and the operating system when the power is off. <b>Internal</b> storage is fitted inside the device; <b>external</b> storage connects by a cable, slot or network and can often be moved.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Type</th><th>Internal or external</th><th>Capacity</th><th>Speed</th><th>Cost per GB</th><th>Durability</th><th>Portability</th><th>Good for</th></tr></thead>
+<tbody id="stoT"></tbody></table></div>
+<p class="cap" style="margin-top:8px">Figures are typical ranges in 2026 and vary by model.</p>
+<h3>Try it: choose the storage</h3>
+<div class="lab"><div id="stoS"></div></div>
+<h3>Quiz</h3><div class="quiz" data-q="sto"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="sto"></div>
+</div></section>
+
+<!-- COMPRESSION -->
+<section class="band" id="cmp"><div class="wrap">
+<p class="grp">Group 3: Data and cloud services</p>
+<h2><span class="code">A1.1.8</span> The concept of compression</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Describe</b>, give a detailed account</p>
+<div class="two">
+<div>
+<h4>Purpose</h4>
+<p>Compression reduces the size of a file. Smaller files take less storage space, transfer faster over a network, use less bandwidth and make streaming possible.</p>
+<h4>Lossless and lossy</h4>
+<ul><li><b>Lossless</b>: the original data can be rebuilt exactly. Used where every bit matters: text, program code, spreadsheets, PNG images, ZIP files.</li>
+<li><b>Lossy</b>: some data is removed for good, usually detail people barely notice. Files are much smaller, but the original cannot be fully recovered. Used for photos (JPEG), music (MP3, AAC) and streamed video.</li></ul>
+<h4>Run-length encoding (RLE)</h4>
+<p>A lossless method. A run of identical values is replaced by a count and the value: <b>AAAAABBBCC → 5A3B2C</b>. It works well when data has long runs, such as simple icons, cartoons and black-and-white scans. It works badly on varied data: <b>ABCD → 1A1B1C1D</b> doubles in size.</p>
+<h4>Transform coding</h4>
+<p>A lossy method used in JPEG, MP3 and video. The data is <b>transformed</b> into frequency components: the broad shape plus finer and finer detail. The finest detail, which the eye or ear notices least, is stored less precisely or thrown away. The demo below shows this.</p>
+<div class="key"><b>Advantages:</b> less storage, faster transfer, lower cost. <b>Possible disadvantages:</b> time and processing power to compress and decompress; lossy files lose quality and can show artefacts; quality drops further each time a lossy file is re-compressed; some methods (like RLE) can make some files bigger.</div>
+</div>
+<div class="lab">
+<h4>Try it: RLE encoder</h4>
+<label for="rleIn" class="rl">Type any text</label>
+<input type="text" id="rleIn" value="AAAAABBBCC" autocomplete="off" spellcheck="false">
+<p class="big" id="rleOut" style="margin:12px 0 4px"></p>
+<p id="rleSt" class="cap"></p>
+<h4>RLE on an image</h4>
+<p class="cap">Tap squares to paint. Each row is encoded as runs of W (white) and B (black).</p>
+<div class="grid" id="pg" aria-label="12 by 8 pixel grid"></div>
+<div class="row" style="margin-top:10px"><button class="btn ghost" id="pgH">House</button><button class="btn ghost" id="pgC">Checkerboard</button><button class="btn ghost" id="pgX">Clear</button></div>
+<div class="rows" id="pgR"></div>
+<p id="pgS" class="rl"></p>
+</div>
+</div>
+<h3>Try it: transform coding</h3>
+<div class="lab">
+<p class="cap">16 brightness values from one row of a photo. The transform turns them into 16 frequency components. Keep fewer components and the row is rebuilt from less data, losing fine detail.</p>
+<label for="dk" class="rl">Components kept: <span id="dkv"></span> of 16</label>
+<input type="range" id="dk" min="1" max="16" value="5">
+<div class="legend"><span><i class="sw" style="background:var(--zone);border:1px solid var(--line)"></i>Original</span><span><i class="sw" style="background:var(--sig)"></i>Rebuilt from kept components</span><span id="dErr"></span></div>
+<div class="fig"><svg id="dct" role="img" aria-label="Original and rebuilt brightness values"></svg></div>
+</div>
+<h3>Quiz</h3><div class="quiz" data-q="cmp"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="cmp"></div>
+</div></section>
+
+<!-- CLOUD -->
+<section class="band zone" id="cld"><div class="wrap">
+<p class="grp">Group 3: Data and cloud services</p>
+<h2><span class="code">A1.1.9</span> The different types of services in cloud computing</h2>
+<p class="ct"><span class="lvl">SL and HL</span> Command term: <b>Describe</b>, give a detailed account</p>
+<div class="two">
+<div>
+<h4>Software as a Service (SaaS)</h4>
+<p>A complete application used over the internet, usually in a browser. The provider runs everything; the user just signs in and uses it. Examples: Google Workspace, Gmail, Canva, Zoom.</p>
+<h4>Platform as a Service (PaaS)</h4>
+<p>A ready-made platform for building, testing and running your own applications. The provider manages the servers, operating system and runtime; the user manages their code and data. Examples: Google App Engine, Heroku, Firebase.</p>
+<h4>Infrastructure as a Service (IaaS)</h4>
+<p>Virtual computing resources: virtual machines, storage and networks. The provider manages the physical hardware; the user installs and manages the operating system and everything above it. Examples: Amazon EC2, Microsoft Azure Virtual Machines, Google Compute Engine.</p>
+<h4>Control, flexibility and responsibility</h4>
+<ul>
+<li><b>Resource management:</b> with IaaS the user chooses and configures resources; with PaaS and SaaS the provider adjusts them, often automatically.</li>
+<li><b>Resource availability:</b> all three can scale up or down on demand and are paid for as used, but all depend on an internet connection and on the provider staying online.</li>
+<li><b>User responsibility:</b> greatest with IaaS (updates, security settings, software), least with SaaS (just data, accounts and settings).</li>
+<li><b>Provider responsibility:</b> grows from IaaS to SaaS. More control for the user always means more work for the user.</li>
+</ul>
+</div>
+<div class="lab">
+<h4>Who manages what</h4>
+<div class="scroll"><table id="cldT"></table></div>
+<div class="legend" style="margin-top:10px"><span><i class="sw you"></i>You (the user)</span><span><i class="sw prov"></i>The provider</span></div>
+<p class="cap" style="margin-top:8px">On-premises means running your own hardware, shown for comparison. With SaaS the provider stores your data, but you still decide what goes in and who can see it.</p>
+</div>
+</div>
+<h3>Try it: which service fits?</h3>
+<div class="lab"><div id="cldS"></div></div>
+<h3>Quiz</h3><div class="quiz" data-q="cld"></div>
+<h3>IB-style questions</h3><div class="ib" data-ib="cld"></div>
+</div></section>
+
+<!-- TERMS -->
+<section class="band" id="terms"><div class="wrap">
+<h2>IB command terms</h2>
+<p style="max-width:70ch">Every IB question starts with a command term. It tells you how much depth the examiner expects. Answer what the term asks: a list will not earn the marks for <b>Explain</b>.</p>
+<div class="scroll"><table class="terms stack">
+<thead><tr><th>Command term</th><th>What you should do</th><th>Example on this page</th></tr></thead>
+<tbody>
+<tr><td>Define</td><td>Give the precise meaning of a word, phrase or concept.</td><td>Cache hit and cache miss</td></tr>
+<tr><td>State</td><td>Give a specific name, value or other brief answer, without explanation or calculation.</td><td>The RLE output for a string</td></tr>
+<tr><td>Identify</td><td>Provide an answer from a number of possibilities.</td><td>The register that holds the next address</td></tr>
+<tr><td>Outline</td><td>Give a brief account or summary.</td><td>The function of the address bus</td></tr>
+<tr><td>Describe</td><td>Give a detailed account.</td><td>The fetch stage of the FDE cycle</td></tr>
+<tr><td>Explain</td><td>Give a detailed account including reasons or causes.</td><td>Why a GPU suits image processing</td></tr>
+<tr><td>Compare</td><td>Give an account of the similarities between two or more items, referring to both throughout. "Compare and contrast" asks for similarities and differences.</td><td>SSD and HDD</td></tr>
+<tr><td>Distinguish</td><td>Make the differences between two or more concepts clear.</td><td>Lossy and lossless compression</td></tr>
+<tr><td>Suggest</td><td>Propose a solution, hypothesis or other possible answer.</td><td>A storage type for a scenario</td></tr>
+<tr><td>Justify</td><td>Give valid reasons or evidence to support an answer or conclusion.</td><td>Storage for a photographer; a cloud service for a start-up</td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- RESULTS -->
+<section class="band zone" id="results"><div class="wrap">
+<h2>My results</h2>
+<div class="res">
+<div>
+<label for="sname" class="rl">Your name</label>
+<input type="text" id="sname" autocomplete="name">
+<div class="scroll" style="margin-top:14px"><table class="rt"><thead><tr><th>Topic</th><th>Quiz</th><th>IB answers</th></tr></thead><tbody id="rtb"></tbody></table></div>
+</div>
+<div>
+<p>When you have finished, copy your results and paste them into your Google Classroom submission. Your quiz scores and every IB answer you wrote are included.</p>
+<div class="row"><button class="btn" id="copy">Copy my results</button><button class="btn ghost" id="dl">Download as a file</button></div>
+<p id="cpm" class="cap" aria-live="polite" style="margin-top:8px"></p>
+<textarea id="out" readonly hidden style="margin-top:4px;min-height:200px" aria-label="Your results"></textarea>
+<p id="saveSt" class="key" style="margin-top:16px"></p>
+<h4>Finish on another day or device</h4>
+<p class="cap">Copy your progress code and keep it (for example, in a Google Doc). Paste it back here later to bring back your answers and scores.</p>
+<div class="row"><button class="btn ghost" id="pcCopy">Get my progress code</button></div>
+<textarea id="pc" rows="3" style="margin-top:10px;min-height:80px" aria-label="Progress code" placeholder="Paste a progress code here"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn ghost" id="pcLoad">Restore from code</button><span id="pcm" class="cap" aria-live="polite"></span></div>
+</div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">IBDP Computer Science SL and HL · Theme A1 Computer fundamentals · A1.1.2, A1.1.4, A1.1.5, A1.1.7, A1.1.8, A1.1.9</div></footer>
+
+<script>
+{
+const TOP={gpu:'A1.1.2 GPU',fde:'A1.1.5 FDE cycle',mem:'A1.1.4 Primary memory',sto:'A1.1.7 Secondary storage',cmp:'A1.1.8 Compression',cld:'A1.1.9 Cloud services'};
+const Q={
+gpu:[
+{q:'What is the main design strength of a GPU?',o:['Running one complex task as fast as possible','Performing many similar calculations at the same time','Storing large amounts of data permanently','Decoding instructions for the operating system'],a:1,w:'GPUs have thousands of simple cores built for parallel processing of similar tasks.'},
+{q:'Why are GPUs used to train neural networks?',o:['Neural networks need permanent storage','Training is mostly huge numbers of independent matrix calculations','GPUs have larger caches than CPUs','Neural networks only work with images'],a:1,w:'Matrix multiplications can be split into many independent pieces that run in parallel.'},
+{q:'Which task is better suited to a CPU than a GPU?',o:['Shading every pixel of a game frame','Running the operating system and making decisions based on user input','Simulating millions of particles in a fluid','Encoding a video'],a:1,w:'CPUs are built for sequential work with lots of branching (if/else) decisions.'},
+{q:'Compared with a CPU core, a single GPU core is usually…',o:['More powerful','Simpler and less powerful','Exactly the same','Able to store more data'],a:1,w:'A GPU uses many simple cores rather than a few powerful ones.'},
+{q:'How do the CPU and GPU work together in a gaming PC?',o:['The GPU replaces the CPU completely','The CPU runs the game logic and sends drawing work to the GPU','The GPU stores the game while the CPU draws it','They never communicate'],a:1,w:'The GPU is a co-processor: the CPU hands it suitable parallel work.'}],
+fde:[
+{q:'Which register holds the address of the next instruction to fetch?',o:['MAR','MDR','PC','AC'],a:2,w:'The program counter always points to the next instruction.'},
+{q:'Which bus carries data in one direction only?',o:['Address bus','Data bus','Control bus','All three'],a:0,w:'Addresses only go from the CPU to memory.'},
+{q:'During the fetch stage, the instruction arrives from memory into…',o:['The IR','The MDR','The AC','The PC'],a:1,w:'Everything read from memory enters the CPU through the MDR, then the instruction is copied to the IR.'},
+{q:'Which bus carries the read and write signals?',o:['Address bus','Data bus','Control bus','System clock'],a:2,w:'Control signals such as read, write and clock travel on the control bus.'},
+{q:'In the instruction ADD 6, what is "6"?',o:['The opcode','The operand','The result','The program counter'],a:1,w:'The opcode says what to do (ADD); the operand says what to do it to (address 6).'}],
+mem:[
+{q:'Which memory is volatile and holds the programs currently in use?',o:['ROM','RAM','L3 cache','Hard disk'],a:1,w:'RAM loses its contents without power and holds what is running now.'},
+{q:'Where are the start-up (boot) instructions stored?',o:['RAM','Registers','ROM','L1 cache'],a:2,w:'ROM is non-volatile, so the firmware is there when the computer is switched on.'},
+{q:'Which is the fastest memory?',o:['L1 cache','RAM','Registers','L3 cache'],a:2,w:'Registers are inside the CPU and are used directly by its operations.'},
+{q:'What is a cache miss?',o:['The cache is switched off','Requested data is not in cache, so it must come from a slower level','The cache is full','Data is deleted from RAM'],a:1,w:'On a miss the CPU must wait for the slower level, then a copy is placed in cache.'},
+{q:'Which level of cache is usually shared by all the cores?',o:['L1','L2','L3','Registers'],a:2,w:'L3 is the largest cache and is shared; L1 and L2 usually belong to one core.'}],
+sto:[
+{q:'Why is an SSD more durable than an HDD in a laptop?',o:['It is larger','It has no moving parts','It is cheaper','It uses magnetic platters'],a:1,w:'An HDD has spinning platters and a moving head that can be damaged by knocks.'},
+{q:'Which storage is soldered to the board of many budget tablets?',o:['NAS','eMMC','Optical drive','External HDD'],a:1,w:'eMMC is cheap, small flash storage fixed to the motherboard.'},
+{q:'Which type has the lowest cost per gigabyte for large amounts of data?',o:['SSD','Memory card','HDD','eMMC'],a:2,w:'Magnetic hard disks are still the cheapest per GB.'},
+{q:'What limits the speed of network-attached storage?',o:['The size of the monitor','The speed of the network','The amount of ROM','The number of CPU cores'],a:1,w:'All data travels over the network, so a 1 Gbps link caps it at about 110 MB/s.'},
+{q:'What makes secondary storage different from RAM?',o:['It is faster','It is non-volatile','It is inside the CPU','It only stores the boot program'],a:1,w:'Secondary storage keeps data when the power is off.'}],
+cmp:[
+{q:'What is the result of RLE on AAAABBC?',o:['4A2B1C','A4B2C1','4A2BC','AAAABBC'],a:0,w:'Each run becomes count then value: 4A, 2B, 1C.'},
+{q:'Which data would RLE compress best?',o:['A photo of a forest','A paragraph of English text','A black-and-white scan with large white areas','Random numbers'],a:2,w:'Long runs of the same value give the biggest saving.'},
+{q:'Which file type needs lossless compression?',o:['A holiday photo','A program file','A streamed film','A music track'],a:1,w:'Changing even one bit of a program can stop it working.'},
+{q:'What does transform coding throw away first?',o:['The broad shape of the data','Fine detail people notice least','The file name','Every second pixel'],a:1,w:'High-frequency detail is reduced or removed because it is least noticeable.'},
+{q:'Which is a possible disadvantage of compression?',o:['Files take more storage','Files transfer more slowly','Time and processing are needed to compress and decompress','Files can no longer be shared'],a:2,w:'Compressing and decompressing uses CPU time, and lossy methods also lose quality.'}],
+cld:[
+{q:'A school uses Google Docs in a browser. Which service is this?',o:['SaaS','PaaS','IaaS','On-premises'],a:0,w:'It is a complete application run by the provider.'},
+{q:'Which service gives the user the most control?',o:['SaaS','PaaS','IaaS','They are all equal'],a:2,w:'With IaaS the user manages the operating system and everything above it.'},
+{q:'With PaaS, what does the user manage?',o:['The physical servers','The operating system','Their application code and data','Nothing at all'],a:2,w:'The provider manages the platform; the user brings the app and data.'},
+{q:'Who installs security updates on the operating system in IaaS?',o:['The user','The provider','Nobody','The internet service provider'],a:0,w:'In IaaS the operating system is the user’s responsibility.'},
+{q:'Which is a limitation shared by all three services?',o:['They cannot scale','They depend on an internet connection','They need physical servers on site','They cannot store data'],a:1,w:'All cloud services are reached over the internet.'}]
+};
+const IB={
+gpu:[
+{t:'Describe',m:3,q:'Describe the role of a graphics processing unit (GPU) in a computer system.',s:['A specialised processor / co-processor that works alongside the CPU.','Performs large numbers of similar calculations in parallel / at the same time.','Renders images, graphics or video frames for the display.','Is also used for other parallel tasks, e.g. machine learning or simulations.','Takes workload off the CPU, so the CPU is free for other tasks.'],n:'1 mark per point, max 3.'},
+{t:'Distinguish',hl:1,m:2,q:'Distinguish between the purpose of a CPU and the purpose of a GPU.',s:['CPU: general-purpose; executes the instructions of the operating system and programs, handling sequential work and complex decisions.','GPU: specialised for parallel, repetitive calculations on large amounts of data, e.g. graphics.'],n:'1 mark for each side. Both must be given as a clear contrast.'},
+{t:'Explain',m:4,q:'A company is developing an artificial-intelligence system that must process thousands of images. Explain why a GPU may be more suitable than relying only on a CPU.',s:['Each image is made of many pixels that can be processed independently.','A GPU has thousands of cores, while a CPU has only a few.','So a GPU can apply the same operation to many pixels / images at the same time (parallel processing).','A CPU would process the data mostly in sequence, taking much longer.','AI processing is mostly matrix calculations, which GPUs are designed to speed up.','A GPU has high memory bandwidth for moving large amounts of image data.'],n:'1 mark per point, max 4. Points must give a reason, not just a fact about GPUs.'}],
+fde:[
+{t:'Describe',m:4,q:'Describe the fetch stage of the fetch, decode and execute cycle.',s:['The address in the PC is copied into the MAR.','The address is sent to memory along the address bus.','A read signal is sent along the control bus.','The instruction at that address is sent along the data bus to the MDR.','The instruction is copied from the MDR into the IR.','The PC is incremented to point to the next instruction.'],n:'1 mark per point, max 4. Points should be in a sensible order.'},
+{t:'Outline',m:2,q:'Outline the function of the address bus.',s:['Carries memory addresses from the CPU to memory (or input/output devices).','It is one-way / unidirectional.','Its width decides the maximum number of memory locations that can be addressed.'],n:'1 mark per point, max 2.'},
+{t:'Explain',m:3,q:'Explain why the program counter is incremented during the fetch stage.',s:['The PC must hold the address of the next instruction.','Instructions are stored one after another in memory.','So the next cycle fetches the following instruction.','Without the increment, the same instruction would be fetched again.'],n:'1 mark per point, max 3.'}],
+mem:[
+{t:'Define',m:1,q:'Define the term cache miss.',s:['When the data or instruction the CPU requests is not found in cache, so it must be fetched from a slower level of memory (e.g. RAM).'],n:'1 mark. The answer must say the data is not in cache.'},
+{t:'Distinguish',m:2,q:'Distinguish between RAM and ROM.',s:['RAM is volatile; ROM is non-volatile.','RAM can be read and written; ROM is read-only (in normal use).','RAM holds the programs and data in use; ROM holds the start-up firmware.'],n:'1 mark for each matched contrast, max 2.'},
+{t:'Explain',m:3,q:'Explain the purpose of cache memory.',s:['Cache stores copies of frequently or recently used data and instructions.','It is faster than RAM and closer to the CPU.','So the CPU spends less time waiting for data from RAM.','This reduces the bottleneck between the CPU and RAM and improves performance.'],n:'1 mark per point, max 3.'},
+{t:'Explain',m:4,q:'Explain how the memory hierarchy improves the performance of a computer system.',s:['Memory is arranged in levels by speed, capacity and cost.','The fastest, smallest memory (registers, L1) is closest to the CPU.','Programs tend to reuse recent data and data stored nearby (locality).','So most requests are served by fast cache levels (cache hits).','Only cache misses go to slower RAM, so the average access time stays low.','Large, cheap memory further away still gives enough capacity.'],n:'1 mark per point, max 4.'}],
+sto:[
+{t:'Justify',m:6,q:'A photographer needs fast internal storage for editing photographs and a separate system for backing up large files. Recommend suitable storage for both purposes and justify your choices.',s:['Editing: an (NVMe) SSD.','Fast read and write speeds, so large RAW files open and save quickly.','Low access time / no moving parts, so editing software responds quickly and the drive is durable.','Backup: a NAS (or external HDD).','Large capacity at a low cost per GB for many large files.','NAS can back up automatically over the network and use RAID so one failed drive loses no data / an external HDD can be stored off-site, away from fire or theft.'],n:'Up to 3 marks for each purpose: 1 for a suitable choice, 2 for justification linked to the scenario. Accept an external SSD for backup if justified, e.g. durability when carried.'},
+{t:'Outline',m:2,q:'Outline one advantage and one disadvantage of using eMMC storage in a low-cost tablet.',s:['Advantage: cheap / small / low power / no moving parts so durable.','Disadvantage: slower than an SSD / limited capacity / soldered on so it cannot be upgraded or replaced.'],n:'1 mark for each.'},
+{t:'Compare and contrast',m:4,q:'Compare and contrast SSDs and HDDs as internal secondary storage.',s:['Both are non-volatile and store the OS, programs and files permanently.','SSDs have much faster read/write speeds and access times.','HDDs give larger capacity for the price / lower cost per GB.','SSDs are more durable as they have no moving parts; HDDs can be damaged by knocks.','SSDs are silent and use less power.'],n:'1 mark per point, max 4. At least one similarity is needed for full marks.'}],
+cmp:[
+{t:'Explain',m:4,q:'Explain why run-length encoding is more effective for some data than others.',s:['RLE replaces a run of identical consecutive values with a count and the value.','Data with long runs (e.g. simple graphics, large areas of one colour) is reduced a lot.','Data with few repeated values (e.g. photos, normal text) has very short runs.','Each single value still needs a count and a value, so the file can get bigger, e.g. ABCD becomes 1A1B1C1D.'],n:'1 mark per point, max 4. An example may be used to support a point.'},
+{t:'Distinguish',m:2,q:'Distinguish between lossy and lossless compression.',s:['Lossless: the original data can be rebuilt exactly / no data is lost.','Lossy: some data is permanently removed, so the original cannot be fully recovered (but files are smaller).'],n:'1 mark for each.'},
+{t:'State',m:1,q:'State the result of applying run-length encoding to WWWWWWWBBBWW.',s:['7W3B2W'],n:'1 mark. Accept W7B3W2 if the format is used consistently.'},
+{t:'Outline',m:3,q:'Outline how transform coding reduces the size of an image file.',s:['The image data is transformed into frequency components.','Fine, high-frequency detail that the eye notices least is stored less precisely or discarded.','The remaining components are stored, giving a smaller file.','The method is lossy, so the original cannot be fully rebuilt.'],n:'1 mark per point, max 3.'}],
+cld:[
+{t:'Justify',m:4,q:'A start-up wants to develop and test an application without purchasing or managing physical servers. Recommend a suitable cloud service and justify your answer.',s:['Platform as a Service (PaaS).','It provides a ready platform (OS, runtime, tools, databases) to develop, test and deploy apps.','No need to buy or maintain servers or update the operating system.','Developers can focus on writing code.','Pay only for what is used and scale up as the app grows.'],n:'1 mark for PaaS, then 1 mark per justification, max 4. Accept IaaS with a valid reason (e.g. needs a custom OS), max 3.'},
+{t:'Distinguish',m:2,q:'Distinguish between SaaS and IaaS.',s:['SaaS gives a complete, ready-to-use application; the user only manages their data and settings.','IaaS gives virtual hardware (servers, storage, networks); the user installs and manages the OS and software.'],n:'1 mark for each.'},
+{t:'Explain',m:3,q:'Explain how user responsibility changes between IaaS, PaaS and SaaS.',s:['IaaS: the user is responsible for the OS, runtime, applications, data and security updates.','PaaS: the provider takes over the OS and runtime; the user is responsible for applications and data.','SaaS: the provider manages almost everything; the user is only responsible for data, accounts and settings.','As user responsibility decreases, so do user control and flexibility.'],n:'1 mark per point, max 3.'}]
+};
+
+/* state */
+const K='a1cf-v2';let S={q:{},a:{},n:''};
+let LASTING=false;
+const STORE=(()=>{for(const n of ['localStorage','sessionStorage']){try{const s=window[n];s.setItem('__t','1');s.removeItem('__t');LASTING=n==='localStorage';return s}catch(e){}}return null})();
+try{const r=STORE&&STORE.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let dirty=false;
+const save=()=>{dirty=true;try{STORE&&STORE.setItem(K,JSON.stringify(S))}catch(e){}};
+window.addEventListener('beforeunload',e=>{if(dirty&&!LASTING){e.preventDefault();e.returnValue=''}});
+const $=id=>document.getElementById(id);
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+
+/* quizzes */
+function drawQuiz(el){const id=el.dataset.q,qs=Q[id];if(!S.q[id])S.q[id]=[];
+el.innerHTML=qs.map((x,i)=>`<div class="q" data-i="${i}"><p class="qt"><b>${i+1}.</b> ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('')+`<div class="qbar"><span class="score" id="sc-${id}"></span><button class="btn ghost" data-reset="${id}">Try again</button></div>`;
+qs.forEach((x,i)=>{if(S.q[id][i]!=null)mark(el,id,i)});score(id)}
+function mark(el,id,i){const x=Q[id][i],c=S.q[id][i],q=el.querySelector(`.q[data-i="${i}"]`);
+q.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===x.a)b.classList.add('ok');else if(j===c)b.classList.add('no')});
+const f=q.querySelector('.fb');f.hidden=false;f.innerHTML=c===x.a?`<b class="y">Correct.</b> ${x.w}`:`<b class="n">Not quite.</b> ${x.w}`}
+function qScore(id){const a=S.q[id]||[];return Q[id].reduce((s,x,i)=>s+(a[i]===x.a?1:0),0)}
+function score(id){const a=S.q[id]||[],n=a.filter(v=>v!=null).length;$('sc-'+id).textContent=n?`Score: ${qScore(id)} / ${Q[id].length}`:`${Q[id].length} questions`;table()}
+document.querySelectorAll('.quiz').forEach(drawQuiz);
+
+/* IB questions */
+function drawIB(el){const id=el.dataset.ib;
+el.innerHTML=IB[id].map((x,i)=>{const k=id+'-'+i;return `<div class="ibq"><p class="ibh"><span class="term">${x.t}</span><span class="mk">[${x.m} mark${x.m>1?'s':''}]</span>${x.hl?'<span class="lvl hl">HL only: A1.1.3</span>':''}</p><p>${x.q}</p><label class="cap" for="ans-${k}">Your answer</label><textarea id="ans-${k}" data-k="${k}" rows="5"></textarea><div class="ibbar"><span class="hint" id="h-${k}"></span><button class="btn" data-ms="${k}">Show mark scheme</button></div><div class="ms" id="ms-${k}" hidden><p><b>Mark scheme</b></p><ul>${x.s.map(p=>`<li>${p}</li>`).join('')}</ul><p class="cap">${x.n}</p></div></div>`}).join('');
+IB[id].forEach((x,i)=>{const k=id+'-'+i,t=$('ans-'+k);t.value=S.a[k]||'';hint(k)})}
+function hint(k){const n=wc($('ans-'+k).value),need=12,b=document.querySelector(`[data-ms="${k}"]`);b.disabled=n<need;$('h-'+k).textContent=n<need?`Write at least ${need} words to unlock the mark scheme (${n} so far).`:`${n} words. Check your answer against the mark scheme.`}
+document.querySelectorAll('.ib').forEach(drawIB);
+
+document.addEventListener('click',e=>{
+const o=e.target.closest('.opt');
+if(o){const el=o.closest('.quiz'),id=el.dataset.q,i=+o.closest('.q').dataset.i;if(S.q[id][i]!=null)return;S.q[id][i]=+o.dataset.j;mark(el,id,i);score(id);save();return}
+const r=e.target.closest('[data-reset]');
+if(r){const id=r.dataset.reset;S.q[id]=[];save();drawQuiz(r.closest('.quiz'));return}
+const m=e.target.closest('[data-ms]');
+if(m){const box=$('ms-'+m.dataset.ms);box.hidden=!box.hidden;m.textContent=box.hidden?'Show mark scheme':'Hide mark scheme'}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S.a[k]=e.target.value;hint(k);save();table()}});
+
+/* GPU race */
+const pxc=$('pxc'),pxg=$('pxg'),N=128;
+pxc.innerHTML=pxg.innerHTML='<i></i>'.repeat(N);
+let rt=null;
+function raceReset(){clearInterval(rt);rt=null;[pxc,pxg].forEach(p=>p.querySelectorAll('i').forEach(c=>c.classList.remove('f')));$('tkc').textContent='0 ticks';$('tkg').textContent='0 ticks';$('race').disabled=false}
+$('raceR').onclick=raceReset;
+$('race').onclick=()=>{raceReset();$('race').disabled=true;let t=0;const cc=[...pxc.children],gc=[...pxg.children];
+const step=()=>{t++;const c=Math.min(N,t*4),g=Math.min(N,t*64);for(let i=0;i<c;i++)cc[i].classList.add('f');for(let i=0;i<g;i++)gc[i].classList.add('f');
+$('tkc').textContent=`${Math.min(t,32)} ticks${c>=N?' · done':''}`;$('tkg').textContent=`${Math.min(t,2)} ticks${g>=N?' · done':''}`;if(c>=N){clearInterval(rt);$('race').disabled=false}};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<32;i++)step()}else rt=setInterval(step,90)};
+
+/* FDE simulator */
+const M0=['LOAD 5','ADD 6','STORE 7','HALT','',12,30,0];
+const RN=[['PC','Program counter'],['MAR','Memory address reg.'],['MDR','Memory data reg.'],['IR','Instruction register'],['AC','Accumulator']];
+const MEAN={LOAD:'Copy the value at that address into the accumulator.',ADD:'Add the value at that address to the accumulator.',STORE:'Copy the accumulator into that address.',HALT:'Stop the program.'};
+function gen(){let r={PC:0,MAR:'–',MDR:'–',IR:'–',AC:0},m=[...M0],out=[];
+const P=(st,d,bus,hi,cell)=>out.push({st,d,bus,hi,cell,r:{...r},m:[...m]});
+P('','The program is loaded into memory at addresses 0 to 3, and its data at 5 and 6. The PC holds 0. Press Next step.',[],['PC'],null);
+for(let g=0;g<10;g++){const a=r.PC;
+r.MAR=a;P('Fetch',`The address in the PC (${a}) is copied into the MAR and placed on the address bus.`,['addr'],['PC','MAR'],a);
+r.MDR=m[a];P('Fetch',`A read signal goes on the control bus. The instruction "${m[a]}" at address ${a} travels along the data bus into the MDR.`,['ctrl','data'],['MDR'],a);
+r.IR=r.MDR;r.PC=a+1;P('Fetch',`The instruction is copied from the MDR into the IR. The PC is incremented to ${r.PC}, ready for the next cycle.`,[],['IR','PC'],null);
+const [op,x]=String(r.IR).split(' '),n=+x;
+P('Decode',`The control unit decodes the IR. Opcode: ${op}${x?`. Operand: ${x}`:''}. ${MEAN[op]}`,[],['IR','CU'],null);
+if(op==='HALT'){P('Execute','HALT: the program stops. Without it, the CPU would fetch from address '+r.PC+' and the cycle would repeat.',[],['CU'],null);break}
+r.MAR=n;
+if(op==='STORE'){P('Execute',`The operand ${n} is copied into the MAR and placed on the address bus.`,['addr'],['MAR'],n);
+r.MDR=r.AC;P('Execute',`The value in the AC (${r.AC}) is copied into the MDR.`,[],['AC','MDR'],null);
+m[n]=r.MDR;P('Execute',`A write signal goes on the control bus. ${r.MDR} travels along the data bus and is stored at address ${n}. Cycle complete.`,['ctrl','data'],['MDR'],n)}
+else{P('Execute',`The operand ${n} is copied into the MAR and placed on the address bus. A read signal goes on the control bus.`,['addr','ctrl'],['MAR'],n);
+r.MDR=m[n];P('Execute',`The value ${m[n]} at address ${n} travels along the data bus into the MDR.`,['data'],['MDR'],n);
+if(op==='LOAD'){r.AC=r.MDR;P('Execute',`The MDR is copied into the AC, which now holds ${r.AC}. Cycle complete.`,[],['AC'],null)}
+else{const o=r.AC;r.AC=o+r.MDR;P('Execute',`The ALU adds ${o} + ${r.MDR}. The result, ${r.AC}, goes into the AC. Cycle complete.`,[],['ALU','AC'],null)}}}
+return out}
+const ST=gen();let fi=0;
+$('regs').innerHTML=RN.map(([k,t])=>`<div class="reg" id="r-${k}"><span>${k}: ${t}</span><b id="v-${k}"></b></div>`).join('');
+$('cells').innerHTML=M0.map((v,i)=>`<span class="a">${i}</span><span class="v" id="m-${i}"></span>`).join('');
+function fde(){const s=ST[fi];
+$('say').textContent=s.d;
+document.querySelectorAll('#stg .stage').forEach(e=>e.classList.toggle('on',e.textContent===s.st));
+RN.forEach(([k])=>{$('v-'+k).textContent=s.r[k];$('r-'+k).classList.toggle('hot',s.hi.includes(k))});
+['CU','ALU'].forEach(k=>$('u-'+k).classList.toggle('hot',s.hi.includes(k)));
+['addr','data','ctrl'].forEach(k=>$('b-'+k).classList.toggle('on',s.bus.includes(k)));
+s.m.forEach((v,i)=>{const c=$('m-'+i);c.textContent=v===''?'':v;c.classList.toggle('hot',s.cell===i)});
+$('fB').disabled=fi===0;$('fN').disabled=fi===ST.length-1;$('fC').textContent=`Step ${fi} of ${ST.length-1}`}
+$('fN').onclick=()=>{if(fi<ST.length-1){fi++;fde()}};$('fB').onclick=()=>{if(fi>0){fi--;fde()}};$('fR').onclick=()=>{fi=0;fde()};
+fde();
+
+/* memory hierarchy */
+const T=[['Registers','Bytes','under 1 ns',0.3],['L1 cache','32–64 KB per core','about 1 ns',1],['L2 cache','0.5–2 MB per core','about 4 ns',4],['L3 cache','8–64 MB shared','about 15 ns',15],['RAM','8–64 GB','about 80 ns',80],['SSD (secondary)','256 GB–4 TB','about 0.1 ms',1e5]];
+const lg=v=>Math.log10(v/0.1);const mx=lg(1e5);
+$('tiers').innerHTML=T.map(([n,s,t,v])=>`<div class="tier"><span class="n">${n}</span><span class="bar" style="width:${Math.max(14,lg(v)/mx*100).toFixed(1)}%">${t}</span><span class="d">${s}</span></div>`).join('');
+
+/* cache sim */
+function runCache(){const seq=$('seq').value.toUpperCase().split(/[\s,]+/).filter(Boolean).slice(0,40);const c=[];let h=0,html='';
+seq.forEach(x=>{const i=c.indexOf(x),hit=i>=0;if(hit){h++;c.splice(i,1)}else if(c.length>=4)c.shift();c.push(x);html+=`<span class="rq ${hit?'h':'m'}" title="${hit?'hit':'miss'}">${x.replace(/[^A-Z0-9]/g,'')} ${hit?'hit':'miss'}</span>`});
+const m=seq.length-h,t=h*1+m*100;
+$('cLog').innerHTML=html;
+$('cSt').innerHTML=seq.length?`<div class="stat"><b>${Math.round(h/seq.length*100)}%</b><span>hit rate (${h} of ${seq.length})</span></div><div class="stat"><b>${t} ns</b><span>total time with cache</span></div><div class="stat"><b>${seq.length*100} ns</b><span>if every request went to RAM</span></div><div class="stat"><b>${c.join(' ')}</b><span>in cache at the end</span></div>`:''}
+$('cRun').onclick=runCache;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('seq').value=b.dataset.p;runCache()});
+runCache();
+
+/* storage table + scenarios */
+const STO=[
+['SSD','Internal','256 GB – 4 TB','Very fast: about 500–7,000 MB/s','High','High: no moving parts, but cells wear after very many writes','Fixed inside the device','Operating system and apps; editing large files'],
+['HDD','Internal','1 – 24 TB','Slow: about 80–250 MB/s; the moving head adds delay','Lowest','Moderate: moving parts can be damaged by knocks','Fixed inside the device','Bulk storage in desktops and servers'],
+['eMMC','Internal, soldered to the board','32 – 256 GB','Moderate: about 150–400 MB/s','Low','High: no moving parts','Cannot be removed','Budget laptops, tablets, smart TVs'],
+['External SSD','External (USB-C)','500 GB – 4 TB','Fast: about 500–2,000 MB/s over USB','High','High: copes with drops better than an HDD','Pocket-sized','Carrying large video projects between places'],
+['External HDD','External (USB)','1 – 6 TB','Slow: about 100–150 MB/s','Low','Low to moderate: fragile when moved','Medium','Cheap backups kept at home or off-site'],
+['Optical drive','External (older computers sometimes had one built in)','CD 700 MB, DVD 4.7 GB, Blu-ray 25–100 GB','Slow','Very low per disc','Discs scratch, but last years if stored well','Discs are light and cheap to post','Distributing software or films; read-only archives'],
+['Flash drive','External (USB)','16 GB – 1 TB','Moderate: about 100–400 MB/s','Low to medium','Good, but easy to lose','Very high','Moving files between computers'],
+['Memory card','External (SD, microSD)','32 GB – 1 TB','About 30–250 MB/s, depending on speed class','Low to medium','Good; tiny and easy to lose','Very high','Cameras, drones, phones, game consoles'],
+['NAS','External, on the network','2 – 100+ TB across several drives','Limited by the network: about 110 MB/s on 1 Gbps','High to buy, low per GB','High with RAID: one drive can fail without data loss','Stays on the network; reached from any device','Shared files and automatic backups for a home or office']];
+$('stoT').innerHTML=STO.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('');
+const NAMES=STO.map(r=>r[0]);
+function scen(el,list,opts,pre){el.innerHTML=list.map((s,i)=>`<div class="scn"><span>${s[0]}</span><select id="${pre}${i}" aria-label="Choice for scenario ${i+1}"><option value="">Choose…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select><button class="btn ghost" data-ck="${pre}${i}">Check</button><p class="r" id="${pre}${i}r" hidden></p></div>`).join('');
+el.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const id=b.dataset.ck,i=+id.slice(pre.length),v=$(id).value,r=$(id+'r'),s=list[i];r.hidden=false;
+r.innerHTML=!v?'Choose an option first.':s[1].includes(v)?`<b style="color:var(--ok)">Good choice.</b> ${s[2]}`:`<b style="color:var(--no)">Think again.</b> ${s[3]||s[2]}`})}
+scen($('stoS'),[
+['A video editor’s laptop must start quickly and open large projects without delay.',['SSD'],'An internal SSD has the fastest read and write speeds and no moving parts.','Look for the fastest internal option.'],
+['A family wants every laptop in the house to back up automatically each night.',['NAS'],'A NAS sits on the home network, so every device can back up to it automatically.','Which option can every device reach over the network?'],
+['A drone records 4K video while flying over a forest.',['Memory card'],'A memory card is tiny, light and slots straight into the drone.','It must be very small and light, and fit a slot in the device.'],
+['A school buys 200 low-cost tablets for Year 7.',['eMMC'],'eMMC is cheap, small and soldered in, which keeps the tablet’s price down.','Think about cost and which storage is built into budget devices.'],
+['A videographer carries 1 TB of footage between two studios every day.',['External SSD'],'An external SSD is fast to copy to, light, and survives being carried about. An external HDD would work but is slower and more fragile.','It must be portable, fast and able to survive travel.'],
+['A company keeps a cheap monthly copy of 3 TB of records in a fireproof safe.',['External HDD'],'An external HDD gives large capacity at the lowest cost per GB, and it can be disconnected and locked away.','Large capacity at the lowest cost per GB, and removable.']],NAMES,'ss');
+
+/* RLE */
+const rle=s=>{let o='',i=0;while(i<s.length){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=(j-i)+s[i];i=j}return o};
+function rleUpd(){const s=$('rleIn').value,o=rle(s);$('rleOut').textContent=o||'–';
+const d=s.length?Math.round((1-o.length/s.length)*100):0;
+$('rleSt').textContent=s.length?`${s.length} characters → ${o.length} characters. ${d>0?`${d}% smaller.`:d<0?`${-d}% bigger: the runs are too short.`:'No change in size.'}`:''}
+$('rleIn').addEventListener('input',rleUpd);rleUpd();
+const HOUSE=['000001100000','000011110000','000111111000','001111111100','000111111000','000110011000','000110011000','000110011000'];
+let P=HOUSE.map(r=>[...r].map(Number));
+$('pg').innerHTML=Array.from({length:96},(_,i)=>`<button data-px="${i}" aria-label="Pixel ${i%12+1}, row ${Math.floor(i/12)+1}"></button>`).join('');
+function pgUpd(){const bs=$('pg').children;let tot=0;const rows=P.map(r=>rle(r.map(v=>v?'B':'W').join('')));
+P.flat().forEach((v,i)=>bs[i].classList.toggle('b',!!v));
+$('pgR').innerHTML=rows.map((r,i)=>{tot+=r.length;return `Row ${i+1}: ${r}`}).join('<br>');
+$('pgS').textContent=`96 characters → ${tot} characters (${tot<96?Math.round((1-tot/96)*100)+'% smaller':Math.round((tot/96-1)*100)+'% bigger'})`}
+$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(!b)return;const i=+b.dataset.px;P[Math.floor(i/12)][i%12]^=1;pgUpd()});
+$('pgH').onclick=()=>{P=HOUSE.map(r=>[...r].map(Number));pgUpd()};
+$('pgC').onclick=()=>{P=P.map((r,y)=>r.map((_,x)=>(x+y)%2));pgUpd()};
+$('pgX').onclick=()=>{P=P.map(r=>r.map(()=>0));pgUpd()};
+pgUpd();
+
+/* DCT */
+const X=[52,55,61,66,70,61,64,73,63,59,55,90,109,85,69,72],L=16;
+const C=Array.from({length:L},(_,k)=>X.reduce((s,x,n)=>s+x*Math.cos(Math.PI/L*(n+.5)*k),0));
+const inv=kk=>X.map((_,n)=>C[0]/L+(2/L)*C.slice(1,kk).reduce((s,c,j)=>s+c*Math.cos(Math.PI/L*(n+.5)*(j+1)),0));
+const sv=$('dct');
+function dct(){const k=+$('dk').value,R=inv(k),W=sv.clientWidth,H=sv.clientHeight,pl=34,pb=26,pt=10,top=120;if(W<120||H<80)return;
+$('dkv').textContent=k;
+const err=R.reduce((s,v,i)=>s+Math.abs(v-X[i]),0)/L;$('dErr').textContent=`Average error: ${err.toFixed(1)}`;
+const bw=(W-pl-8)/L,y=v=>pt+(H-pt-pb)*(1-v/top);
+let g='';[0,40,80,120].forEach(v=>{g+=`<line x1="${pl}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`});
+X.forEach((v,i)=>{g+=`<rect x="${pl+i*bw+bw*.12}" y="${y(v)}" width="${bw*.76}" height="${y(0)-y(v)}" fill="var(--zone)" stroke="var(--line)"/>`;if(W>=520||i%2===0)g+=`<text x="${pl+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${i+1}</text>`});
+g+=`<polyline fill="none" stroke="var(--sig)" stroke-width="3" points="${R.map((v,i)=>`${pl+i*bw+bw/2},${y(Math.max(0,Math.min(top,v)))}`).join(' ')}"/>`;
+R.forEach((v,i)=>{g+=`<circle cx="${pl+i*bw+bw/2}" cy="${y(Math.max(0,Math.min(top,v)))}" r="4" fill="var(--sig)"/>`});
+sv.innerHTML=g}
+$('dk').addEventListener('input',dct);const dro=new ResizeObserver(dct);dro.observe(sv);
+
+/* cloud */
+const LAY=['Applications','Data','Runtime','Middleware','Operating system','Virtualisation','Servers','Storage','Networking'];
+const PROV={'On-premises':0,'IaaS':4,'PaaS':7,'SaaS':9};
+$('cldT').innerHTML=`<thead><tr><th>Layer</th>${Object.keys(PROV).map(k=>`<th class="who">${k}</th>`).join('')}</tr></thead><tbody>${LAY.map((l,i)=>`<tr><td>${l}</td>${Object.values(PROV).map(p=>{const prov=i>=LAY.length-p;return `<td class="who ${prov?'prov':'you'}">${prov?'Provider':'You'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+scen($('cldS'),[
+['Teachers want shared documents and email without installing or maintaining anything.',['SaaS'],'SaaS gives ready-made applications; the provider does all the maintenance.','They only want to use finished software.'],
+['A start-up’s developers want to write and deploy code without managing servers or operating systems.',['PaaS'],'PaaS provides the platform, so developers only manage their code and data.','They need somewhere to build and run their own app, without managing the OS.'],
+['A research team needs 50 virtual machines with a custom Linux set-up for two weeks.',['IaaS'],'IaaS gives virtual machines the team can configure fully, then release when done.','They need full control of the operating system.'],
+['A small shop wants accounting software it can use in a web browser.',['SaaS'],'Online accounting software is a complete application delivered as a service.','They want finished software, not a platform.']],['SaaS','PaaS','IaaS'],'cs');
+
+/* results */
+$('sname').value=S.n||'';
+$('sname').addEventListener('input',e=>{S.n=e.target.value;save()});
+function table(){Object.keys(TOP).forEach(id=>{const e=$('st-'+id),n=(S.q[id]||[]).filter(v=>v!=null).length;if(e)e.textContent=n?qScore(id)+'/'+Q[id].length:''});const tb=$('rtb');if(!tb)return;tb.innerHTML=Object.keys(TOP).map(id=>{const a=S.q[id]||[],n=a.filter(v=>v!=null).length,w=IB[id].filter((_,i)=>wc(S.a[id+'-'+i]||'')>0).length;
+return `<tr><td>${TOP[id]}</td><td>${n?qScore(id)+' / '+Q[id].length:'–'}</td><td>${w} / ${IB[id].length}</td></tr>`}).join('')}
+table();
+function report(){let t=`A1 Computer fundamentals: results\nName: ${S.n||''}\n`;let tot=0,max=0;
+Object.keys(TOP).forEach(id=>{const s=qScore(id);tot+=s;max+=Q[id].length;t+=`\n${TOP[id]}\nQuiz: ${s} / ${Q[id].length}\n`;
+IB[id].forEach((x,i)=>{t+=`\nQ${i+1} (${x.t}, ${x.m} marks): ${x.q}\nAnswer: ${(S.a[id+'-'+i]||'').trim()||'(not answered)'}\n`})});
+return t+`\nTotal quiz score: ${tot} / ${max}\n`}
+async function copyText(t,box,msg,okMsg){box.value=t;
+try{await navigator.clipboard.writeText(t);msg.textContent=okMsg;return}catch(e){}
+box.hidden=false;box.focus();box.select();try{box.setSelectionRange(0,t.length)}catch(e){}
+let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+msg.textContent=ok?okMsg:'Your browser blocked copying. The text is selected below: press Cmd+C (or tap and hold, then Copy).'}
+$('copy').onclick=()=>{$('out').hidden=true;copyText(report(),$('out'),$('cpm'),'Copied. Paste it into Google Classroom.')};
+$('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download=`A1 results ${(S.n||'student').replace(/[^\w ]/g,'')}.txt`;document.body.appendChild(a);a.click();a.remove();$('cpm').textContent='Download started. If nothing downloads, use Copy my results instead.'}catch(e){$('cpm').textContent='Downloads are blocked here. Use Copy my results instead.'}};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,'')))));
+$('pcCopy').onclick=()=>copyText('A1CF:'+enc(S),$('pc'),$('pcm'),'Progress code copied. Keep it somewhere safe.');
+$('pcLoad').onclick=()=>{try{const t=$('pc').value.trim().replace(/^A1CF:/,'');const o=dec(t);if(!o||typeof o!=='object'||!o.q||!o.a)throw 0;
+const q={},a={};Object.keys(Q).forEach(id=>{q[id]=Array.isArray(o.q[id])?o.q[id].slice(0,Q[id].length).map(v=>Number.isInteger(v)?v:null):[];IB[id].forEach((_,i)=>{const v=o.a[id+'-'+i];if(typeof v==='string')a[id+'-'+i]=v})});
+S={q,a,n:typeof o.n==='string'?o.n:''};save();$('sname').value=S.n;
+document.querySelectorAll('.quiz').forEach(drawQuiz);document.querySelectorAll('.ib').forEach(drawIB);table();$('pcm').textContent='Your work is back.'}
+catch(e){$('pcm').textContent='That code did not work. Check you pasted all of it.'}};
+$('saveSt').innerHTML=LASTING?'<b>Saving is on.</b> Your work is saved in this browser, so you can close the page and come back on this device.':STORE?'<b>Saving only lasts until you close this tab.</b> Copy your results or your progress code before you leave.':'<b>This page can’t save here.</b> Finish in one go, or copy your progress code before you leave. The page will warn you if you try to close it.';
+/* views */
+const VW=[['map','Home'],['gpu','A1.1.2 GPU'],['fde','A1.1.5 FDE cycle'],['mem','A1.1.4 Primary memory'],['sto','A1.1.7 Storage'],['cmp','A1.1.8 Compression'],['cld','A1.1.9 Cloud'],['terms','Command terms'],['results','My results']];
+const IDS=VW.map(v=>v[0]);
+VW.forEach(([id],i)=>{const w=$(id).querySelector('.wrap'),d=document.createElement('div');d.className='pn';
+d.innerHTML=(i>0?`<a class="btn ghost" href="#${VW[i-1][0]}">← ${VW[i-1][1]}</a>`:'')+(i<VW.length-1?`<a class="btn next" href="#${VW[i+1][0]}">${VW[i+1][1]} →</a>`:'');w.appendChild(d)});
+let cur=null;
+function show(v,top){if(!IDS.includes(v))v='map';
+IDS.forEach(id=>{$(id).hidden=id!==v});document.querySelector('.hero').hidden=v!=='map';
+document.querySelectorAll('nav.top a.tab').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else a.removeAttribute('aria-current')});
+if(v!==cur&&top!==false)window.scrollTo(0,0);cur=v;if(v==='fde')fde();}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1);if(!IDS.includes(v))return;e.preventDefault();try{if(location.hash!=='#'+v)location.hash=v}catch(x){}show(v)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1),false);
+
+$('jsw').hidden=true;
+}
+</script>
+</body>
+</html>
