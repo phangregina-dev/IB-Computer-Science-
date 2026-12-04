@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java for IB CS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, exact reference for exam revision; plain words, no fuss.
+   IDEA: a Swiss railway timetable for the syllabus: every Theme B point is a stop with its code.
+   PICTURE: the syllabus map, a grid of every topic tile that fills in black as you tick "I can do this".
+   COLOUR and TYPE: white, black, signal red #e4002b for codes and HL, one grey; Archivo wide 800 + Archivo, JetBrains Mono for code.
+   LAYOUT: strict left edge, huge syllabus codes hanging in a left column, thick top rules, sticky contents on wide screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0e0e0e,#f3f3f3);--grey:light-dark(#6b6b6b,#a5a5a5);
+--rule:light-dark(#0e0e0e,#f3f3f3);--line:light-dark(#dcdcdc,#2e2e2e);--red:light-dark(#e4002b,#ff3b5c);
+--soft:light-dark(#f3f3f3,#1a1a1a);--code:#111;--codeInk:#ededed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:clamp(22px,2.6vw,28px)}
+h4{font-size:18px;margin-top:1.2em}
+p,li{max-width:72ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:14px 0;border-radius:4px}
+pre.j,pre.trace{background:var(--code);color:var(--codeInk);padding:16px;font-size:14px;line-height:1.55;position:relative}
+pre.trace{background:var(--soft);color:var(--ink)}
+pre.j{padding-top:44px}
+.k{color:#ff8fa3}.s{color:#9fe0a5}.c{color:#8b8b8b;font-style:italic}.n{color:#f6c86b}.t{color:#8fd3ff}
+.cp{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 10px;font-size:13px;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px;cursor:pointer;font-family:Archivo,system-ui,sans-serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--rule);font-size:14px;color:var(--grey);font-weight:600}
+.hl{display:inline-block;vertical-align:middle;font:700 12px Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:.02em;color:#fff;background:var(--red);padding:3px 7px;border-radius:3px;white-space:nowrap}
+/* hero */
+header{border-top:10px solid var(--rule)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{font-size:18px}
+.meta{color:var(--grey);font-size:14px}
+.big{font:800 clamp(56px,9vw,104px)/1 Archivo,system-ui,sans-serif;font-stretch:118%;letter-spacing:-.02em}
+.big small{font-size:.35em;color:var(--grey);font-weight:700}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.seg{display:inline-flex;border:2px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;padding:8px 16px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{flex:1 1 220px;display:flex}
+.search input{width:100%;min-height:44px;border:2px solid var(--rule);border-radius:4px;padding:8px 12px;font-size:16px;background:var(--bg)}
+.map{border-top:4px solid var(--rule)}
+.mrow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.mg{font:800 14px Archivo,system-ui,sans-serif;font-stretch:112%;padding-top:6px}
+.mt{display:flex;flex-wrap:wrap;gap:6px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;width:112px;min-height:66px;padding:7px 8px;border:2px solid var(--rule);border-radius:3px;text-decoration:none;font-size:12px;line-height:1.25;position:relative;background:var(--bg);transition:background .25s,color .25s}
+.tile b{font:700 12px "JetBrains Mono",monospace}
+.tile[data-level=HL]::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--red) transparent transparent}
+.tile.got{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+/* layout */
+.cols{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+aside{position:sticky;top:0;max-height:100vh;overflow:auto;padding:18px 0 30px;font-size:14px}
+aside ul{list-style:none;margin:0;padding:0}
+aside .ng>p{font-weight:800;font-stretch:112%;margin:16px 0 4px;font-size:14px}
+aside a{display:block;text-decoration:none;padding:5px 0 5px 10px;border-left:3px solid transparent;line-height:1.3}
+aside a span{display:block;font:600 11px "JetBrains Mono",monospace;color:var(--red)}
+aside a.on{border-left-color:var(--red);font-weight:700}
+aside a.got::after{content:" ✓";color:var(--grey)}
+.gh{border-top:10px solid var(--rule);padding-top:14px;margin-top:48px;font-size:clamp(26px,3.2vw,36px)}
+.topic{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;border-top:2px solid var(--rule);padding:22px 0 30px;scroll-margin-top:12px}
+.code{font:800 22px/1.1 Archivo,system-ui,sans-serif;font-stretch:118%;color:var(--red);word-break:break-word}
+.tip{border-left:4px solid var(--red);padding:4px 0 4px 12px}
+.help{color:var(--grey);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{border:2px solid var(--rule);border-radius:3px;padding:14px 16px}
+.card h4{margin-top:0}
+.qc{border:2px solid var(--rule);border-radius:3px;margin:20px 0 10px}
+.qc summary{cursor:pointer;padding:12px 14px;list-style:none}
+.qc summary span{display:inline-block;font-weight:800;color:#fff;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:3px;margin-right:6px;font-size:14px}
+.qc summary::after{content:"Show answer";display:block;color:var(--red);font-weight:700;font-size:14px;margin-top:6px}
+.qc[open] summary::after{content:"Hide answer"}
+.ans{padding:0 14px 14px;border-top:1px solid var(--line);padding-top:10px}
+.ans b:first-child{display:block;margin-bottom:4px}
+.got{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:700;cursor:pointer}
+.got input{width:24px;height:24px;accent-color:var(--red)}
+.idx{display:flex;gap:4px;margin:10px 0}
+.idx span{display:flex;flex-direction:column;align-items:center;width:52px;border:2px solid var(--rule);padding:6px 0 4px;font:600 12px "JetBrains Mono",monospace;color:var(--grey)}
+.idx b{font-size:20px;color:var(--ink)}
+.uml{display:inline-block;border:2px solid var(--rule);font:14px/1.6 "JetBrains Mono",monospace;margin:10px 0;max-width:100%}
+.uml>div{padding:6px 12px;border-top:2px solid var(--rule)}.uml>div:first-child{border-top:0}
+.uml .un{font-weight:600;text-align:center}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0;font:600 15px "JetBrains Mono",monospace}
+.ll .nd{border:2px solid var(--rule);padding:8px 14px;border-radius:3px}
+.ll .hd{color:var(--red)}.ll .nl{color:var(--grey)}
+.bst{max-width:380px;margin:10px 0}
+.bst svg{width:100%;height:auto;display:block}
+.bst .e line{stroke:var(--ink);stroke-width:2}
+.bst .n circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.bst .t text{fill:var(--ink);font:700 14px "JetBrains Mono",monospace;text-anchor:middle}
+.none{padding:30px 0;font-size:18px}
+.topic:not(.cur),.gh:not(.cur){display:none}
+.gh{margin-top:0}
+.tile.cur{outline:3px solid var(--red);outline-offset:2px}
+.tile.off{opacity:.25}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;border-top:2px solid var(--rule);padding-top:16px;margin-top:8px}
+.pager button{min-height:56px;border:2px solid var(--rule);border-radius:3px;background:var(--bg);cursor:pointer;text-align:left;padding:8px 14px;font-weight:700}
+.pager button span{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--red)}
+.pager #next{text-align:right}
+.pager button:disabled{visibility:hidden}
+.tomap{display:inline-block;margin:0 0 12px;font-weight:700;font-size:14px}
+#view{scroll-margin-top:0}
+footer{border-top:10px solid var(--rule)}
+footer p{color:var(--grey);font-size:14px}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}aside{display:none}}
+@media(max-width:600px){.topic{grid-template-columns:minmax(0,1fr);gap:6px}.tile{width:calc(50% - 3px)}.mrow{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey);font-weight:600}.stack td:empty{display:none}pre.j{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" id="top"><div class="wrap hero">
+<div>
+<p class="meta">IB Diploma Computer Science · first assessment 2027 · Theme B</p>
+<h1>Java for IB Computer Science: everything in the guide</h1>
+<p class="lead">Every Theme B point in the syllabus, explained in plain words with Java code that has been compiled and run. Choose a topic button on the map, try its quick check, then tick <b>I can do this</b>.</p>
+<div class="big" aria-live="polite"><span id="done">0</span><small> / <span id="tot">0</span> topics ready</small></div>
+<div class="ctrl">
+<div class="seg" role="group" aria-label="Course level"><button data-lv="SL" aria-pressed="false">SL</button><button data-lv="HL" aria-pressed="true">HL</button></div>
+<label class="search"><span class="hide">Search topics</span><input id="q" type="search" placeholder="Search, e.g. substring, queue, constructor" aria-label="Search topics"></label>
+</div>
+<p class="help" id="lvnote">Showing SL and HL topics. HL-only topics have a red corner.</p>
+</div>
+<nav class="map" aria-label="Syllabus map: choose a topic"><div class="mrow"><div class="mg">Getting started</div><div class="mt"><a class="tile" href="#first" data-t="first" data-level="SL"><b>Start</b><span>Your first Java program</span></a></div></div><div class="mrow"><div class="mg">B1</div><div class="mt"><a class="tile" href="#b114" data-t="b114" data-level="SL"><b>B1.1.4</b><span>Trace flowcharts</span></a></div></div><div class="mrow"><div class="mg">B2.1</div><div class="mt"><a class="tile" href="#b211" data-t="b211" data-level="SL"><b>B2.1.1</b><span>Variables, data types and scope</span></a><a class="tile" href="#b212" data-t="b212" data-level="SL"><b>B2.1.2</b><span>Substrings and string methods</span></a><a class="tile" href="#b213" data-t="b213" data-level="SL"><b>B2.1.3</b><span>Exception handling</span></a><a class="tile" href="#b214" data-t="b214" data-level="SL"><b>B2.1.4</b><span>Debugging techniques</span></a></div></div><div class="mrow"><div class="mg">B2.2</div><div class="mt"><a class="tile" href="#b221" data-t="b221" data-level="SL"><b>B2.2.1</b><span>Static and dynamic data…</span></a><a class="tile" href="#b222" data-t="b222" data-level="SL"><b>B2.2.2</b><span>Arrays and ArrayLists</span></a><a class="tile" href="#b223" data-t="b223" data-level="SL"><b>B2.2.3</b><span>Stacks (LIFO) and queues (FIFO)</span></a></div></div><div class="mrow"><div class="mg">B2.3</div><div class="mt"><a class="tile" href="#b231" data-t="b231" data-level="SL"><b>B2.3.1</b><span>Sequence</span></a><a class="tile" href="#b232" data-t="b232" data-level="SL"><b>B2.3.2</b><span>Selection and loops</span></a><a class="tile" href="#b234" data-t="b234" data-level="SL"><b>B2.3.4</b><span>Methods and modularization</span></a></div></div><div class="mrow"><div class="mg">B2.4</div><div class="mt"><a class="tile" href="#b241" data-t="b241" data-level="SL"><b>B2.4.1</b><span>Big O notation</span></a><a class="tile" href="#b242" data-t="b242" data-level="SL"><b>B2.4.2</b><span>Linear search and binary search</span></a><a class="tile" href="#b243" data-t="b243" data-level="SL"><b>B2.4.3</b><span>Bubble sort and selection sort</span></a><a class="tile" href="#b244" data-t="b244" data-level="HL"><b>B2.4.4</b><span>Recursion</span></a></div></div><div class="mrow"><div class="mg">B2.5</div><div class="mt"><a class="tile" href="#b251" data-t="b251" data-level="SL"><b>B2.5.1</b><span>File processing</span></a></div></div><div class="mrow"><div class="mg">B3.1</div><div class="mt"><a class="tile" href="#b311" data-t="b311" data-level="SL"><b>B3.1.1</b><span>OOP fundamentals and class design</span></a><a class="tile" href="#b313" data-t="b313" data-level="SL"><b>B3.1.3</b><span>Classes, objects, static and…</span></a></div></div><div class="mrow"><div class="mg">B3.2</div><div class="mt"><a class="tile" href="#b321" data-t="b321" data-level="HL"><b>B3.2.1</b><span>Inheritance, polymorphism and…</span></a><a class="tile" href="#b324" data-t="b324" data-level="HL"><b>B3.2.4</b><span>Composition, aggregation and…</span></a></div></div><div class="mrow"><div class="mg">B4</div><div class="mt"><a class="tile" href="#b411" data-t="b411" data-level="HL"><b>B4.1.1</b><span>ADTs, sets and hash tables</span></a><a class="tile" href="#b412" data-t="b412" data-level="HL"><b>B4.1.2</b><span>Linked lists: singly, doubly,…</span></a><a class="tile" href="#b414" data-t="b414" data-level="HL"><b>B4.1.4</b><span>Binary search trees</span></a></div></div><div class="mrow"><div class="mg">Paper 2 in Java</div><div class="mt"><a class="tile" href="#p2" data-t="p2" data-level="SL"><b>Paper</b><span>Paper 2 in Java: what to expect</span></a><a class="tile" href="#terms" data-t="terms" data-level="SL"><b>Command</b><span>Command terms</span></a></div></div><p class="none hide" id="none">No topics match your search.</p></nav>
+</div></header>
+
+<div class="band" style="padding-top:0"><div class="wrap cols">
+<aside aria-label="Contents"><ul><li class="ng" data-group="start"><p>Getting started</p><ul><li data-level="SL"><a href="#first" data-n="first"><span>Start</span>Your first Java program</a></li></ul></li><li class="ng" data-group="b1"><p>B1 Computational thinking</p><ul><li data-level="SL"><a href="#b114" data-n="b114"><span>B1.1.4</span>Trace flowcharts</a></li></ul></li><li class="ng" data-group="b21"><p>B2.1 Programming fundamentals</p><ul><li data-level="SL"><a href="#b211" data-n="b211"><span>B2.1.1</span>Variables, data types and scope</a></li><li data-level="SL"><a href="#b212" data-n="b212"><span>B2.1.2</span>Substrings and string methods</a></li><li data-level="SL"><a href="#b213" data-n="b213"><span>B2.1.3</span>Exception handling</a></li><li data-level="SL"><a href="#b214" data-n="b214"><span>B2.1.4</span>Debugging techniques</a></li></ul></li><li class="ng" data-group="b22"><p>B2.2 Data structures</p><ul><li data-level="SL"><a href="#b221" data-n="b221"><span>B2.2.1</span>Static and dynamic data structures</a></li><li data-level="SL"><a href="#b222" data-n="b222"><span>B2.2.2</span>Arrays and ArrayLists</a></li><li data-level="SL"><a href="#b223" data-n="b223"><span>B2.2.3 · B2.2.4</span>Stacks (LIFO) and queues (FIFO)</a></li></ul></li><li class="ng" data-group="b23"><p>B2.3 Programming constructs</p><ul><li data-level="SL"><a href="#b231" data-n="b231"><span>B2.3.1</span>Sequence</a></li><li data-level="SL"><a href="#b232" data-n="b232"><span>B2.3.2 · B2.3.3</span>Selection and loops</a></li><li data-level="SL"><a href="#b234" data-n="b234"><span>B2.3.4</span>Methods and modularization</a></li></ul></li><li class="ng" data-group="b24"><p>B2.4 Programming algorithms</p><ul><li data-level="SL"><a href="#b241" data-n="b241"><span>B2.4.1</span>Big O notation</a></li><li data-level="SL"><a href="#b242" data-n="b242"><span>B2.4.2</span>Linear search and binary search</a></li><li data-level="SL"><a href="#b243" data-n="b243"><span>B2.4.3</span>Bubble sort and selection sort</a></li><li data-level="HL"><a href="#b244" data-n="b244"><span>B2.4.4 · B2.4.5</span>Recursion</a></li></ul></li><li class="ng" data-group="b25"><p>B2.5 File processing</p><ul><li data-level="SL"><a href="#b251" data-n="b251"><span>B2.5.1</span>File processing</a></li></ul></li><li class="ng" data-group="b31"><p>B3.1 OOP: a single class</p><ul><li data-level="SL"><a href="#b311" data-n="b311"><span>B3.1.1 · B3.1.2</span>OOP fundamentals and class design</a></li><li data-level="SL"><a href="#b313" data-n="b313"><span>B3.1.3 · B3.1.4 · B3.1.5</span>Classes, objects, static and encapsulation</a></li></ul></li><li class="ng" data-group="b32"><p>B3.2 OOP: multiple classes</p><ul><li data-level="HL"><a href="#b321" data-n="b321"><span>B3.2.1 to B3.2.3</span>Inheritance, polymorphism and abstraction</a></li><li data-level="HL"><a href="#b324" data-n="b324"><span>B3.2.4 · B3.2.5</span>Composition, aggregation and design patterns</a></li></ul></li><li class="ng" data-group="b4"><p>B4 Abstract data types</p><ul><li data-level="HL"><a href="#b411" data-n="b411"><span>B4.1.1 · B4.1.5 · B4.1.6</span>ADTs, sets and hash tables</a></li><li data-level="HL"><a href="#b412" data-n="b412"><span>B4.1.2 · B4.1.3</span>Linked lists: singly, doubly, circular</a></li><li data-level="HL"><a href="#b414" data-n="b414"><span>B4.1.4</span>Binary search trees</a></li></ul></li><li class="ng" data-group="exam"><p>Paper 2 in Java</p><ul><li data-level="SL"><a href="#p2" data-n="p2"><span>Paper 2</span>Paper 2 in Java: what to expect</a></li><li data-level="SL"><a href="#terms" data-n="terms"><span>Command terms</span>Command terms</a></li></ul></li></ul></aside>
+<main id="view">
+<a class="tomap" href="#top" id="tomap">↑ Topic map</a>
+<h2 class="gh" data-group="start">Getting started</h2>
+<section class="topic" id="first" data-level="SL" data-group="start">
+<div class="code">Start</div>
+<div class="tb">
+<h3>Your first Java program </h3>
+<p>Every Java program lives inside a <b>class</b>. The program starts running at the first line of <code>main</code>. In NetBeans, the class name must match the file name: <code>Hello</code> goes in <code>Hello.java</code>.</p>
+<pre class="j">import java.util.Scanner;               // needed to read keyboard input
+
+public class Hello {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.print("Your name: ");   // print: stays on the same line
+        String name = in.nextLine();       // read a whole line of text
+        System.out.print("Your age: ");
+        int age = in.nextInt();            // read a whole number (nextDouble() for decimals)
+        System.out.println("Hi " + name + ", next year you will be " + (age + 1));
+    }
+}</pre>
+<ul><li>Every statement ends with a semicolon <code>;</code>.</li>
+<li>Curly brackets <code>{ }</code> mark the start and end of a block.</li>
+<li>Java is case-sensitive: <code>String</code> is not the same as <code>string</code>.</li>
+<li><code>//</code> starts a comment, which Java ignores.</li></ul>
+<details class="qc"><summary><span>Quick check</span> State the name of the method where every Java program starts.</summary><div class="ans"><b>Answer</b> <code>main</code></div></details>
+<label class="got"><input type="checkbox" data-got="first"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b1">B1 Computational thinking</h2>
+<section class="topic" id="b114" data-level="SL" data-group="b1">
+<div class="code">B1.1.4</div>
+<div class="tb">
+<h3>Trace flowcharts </h3>
+<p>A flowchart shows the steps of an algorithm with standard symbols. In the exam you <b>trace</b> it: follow the arrows and record how the variables change and what is output. The first question on Paper 2 tests algorithmic thinking without writing any code.</p>
+<table class="stack"><thead><tr><th>Symbol</th><th>Shape</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Start/End</td><td>Rounded rectangle (oval)</td><td>Where the algorithm begins and stops</td></tr>
+<tr><td>Process/Operation</td><td>Rectangle</td><td>A calculation or assignment, e.g. <code>total = total + x</code></td></tr>
+<tr><td>Input/Output</td><td>Parallelogram</td><td>Reading a value or displaying one</td></tr>
+<tr><td>Decision</td><td>Diamond</td><td>A yes/no question; two arrows leave it</td></tr>
+<tr><td>Flowline</td><td>Arrow</td><td>The order the steps happen in</td></tr>
+<tr><td>Connector</td><td>Small circle</td><td>Joins parts of a flowchart, e.g. across pages</td></tr>
+</tbody></table>
+<p><b>How to trace:</b> draw a trace table with one column per variable and one for output. Add a new row every time a value changes. At a decision, check the condition with the <i>current</i> values before following an arrow.</p>
+<details class="qc"><summary><span>Quick check</span> Identify the flowchart symbol used for a decision, and state how many flowlines leave it.</summary><div class="ans"><b>Answer</b> A diamond. Two flowlines leave it, one for yes (true) and one for no (false).</div></details>
+<label class="got"><input type="checkbox" data-got="b114"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b21">B2.1 Programming fundamentals</h2>
+<section class="topic" id="b211" data-level="SL" data-group="b21">
+<div class="code">B2.1.1</div>
+<div class="tb">
+<h3>Variables, data types and scope </h3>
+<p>A <b>variable</b> is a named store for a value. In Java you must give each variable a <b>data type</b> when you create it.</p>
+<table class="stack"><thead><tr><th>Guide name</th><th>Java type</th><th>Example</th></tr></thead><tbody>
+<tr><td>Boolean value</td><td><code>boolean</code></td><td><code>true</code>, <code>false</code></td></tr>
+<tr><td>char</td><td><code>char</code></td><td><code>'A'</code> (single quotes)</td></tr>
+<tr><td>decimal</td><td><code>double</code></td><td><code>12.5</code></td></tr>
+<tr><td>integer</td><td><code>int</code></td><td><code>42</code></td></tr>
+<tr><td>string</td><td><code>String</code></td><td><code>"Ayu"</code> (double quotes)</td></tr>
+</tbody></table>
+<pre class="j">static int visitors = 0;               // global: in the class, outside all methods
+
+public static void main(String[] args) {
+    boolean isOpen = true;              // Boolean value: true or false
+    char grade = 'A';                   // char: one character, single quotes
+    double price = 12.5;                // decimal
+    int quantity = 3;                   // integer: whole number
+    String name = "Ayu";                // string: text, double quotes
+
+    double total = price * quantity;    // local: only exists inside main
+    visitors = visitors + 1;            // any method can use a global
+
+    System.out.println(name + " pays " + total);    // Ayu pays 37.5
+    System.out.println(7 / 2);                      // 3   (int / int drops the decimal)
+    System.out.println(7 % 2);                      // 1   (remainder)
+    System.out.println((double) 7 / 2);             // 3.5 (casting to double first)
+    System.out.println((int) 3.9);                  // 3   (casting to int cuts off the decimal)
+    System.out.println(isOpen + " " + grade + " " + visitors);   // true A 1
+}</pre>
+<p><b>Local or global?</b> A <b>local</b> variable is declared inside a method and only exists there. A <b>global</b> variable is declared in the class, outside all methods, and every method can use it. Keep variables local where you can.</p>
+<details class="qc"><summary><span>Quick check</span> Trace the value of <code>(double) 9 / 2</code> and <code>9 / 2</code>, and state each result.</summary><div class="ans"><b>Answer</b> <code>(double) 9 / 2</code> is <code>4.5</code>, because 9 becomes 9.0 before dividing. <code>9 / 2</code> is <code>4</code>, because int divided by int drops the decimal part.</div></details>
+<label class="got"><input type="checkbox" data-got="b211"> I can do this</label>
+</div></section>
+<section class="topic" id="b212" data-level="SL" data-group="b21">
+<div class="code">B2.1.2</div>
+<div class="tb">
+<h3>Substrings and string methods </h3>
+<p>A string is a sequence of characters. Each character has an <b>index</b>, starting at 0. <code>substring(start, end)</code> includes <code>start</code> but stops <b>before</b> <code>end</code>.</p>
+<div class="idx" aria-label="Index positions of the word JAVA"><span><b>J</b>0</span><span><b>A</b>1</span><span><b>V</b>2</span><span><b>A</b>3</span></div>
+<pre class="j">String s = "Computer Science";
+System.out.println(s.length());              // 16
+System.out.println(s.substring(0, 8));       // Computer  (start included, end excluded)
+System.out.println(s.substring(9));          // Science   (from index 9 to the end)
+System.out.println(s.charAt(0));             // C
+System.out.println(s.indexOf("Sci"));        // 9   (-1 if not found)
+System.out.println(s.toUpperCase());         // COMPUTER SCIENCE
+System.out.println(s.replace("Science", "Studies"));   // Computer Studies
+System.out.println(s.equals("computer science"));      // false (case matters)
+System.out.println(s.equalsIgnoreCase("computer science")); // true
+
+// Extract the username from an email address
+String email = "ayu.putri@bsj.sch.id";
+String user = email.substring(0, email.indexOf("@"));
+System.out.println(user);                    // ayu.putri
+
+// Build a new string, one character at a time (reverse)
+String word = "java";
+String reversed = "";
+for (int i = word.length() - 1; i &gt;= 0; i--) {
+    reversed = reversed + word.charAt(i);
+}
+System.out.println(reversed);                // avaj</pre>
+<p class="tip">Compare strings with <code>.equals()</code>, never <code>==</code>. Strings cannot be changed: methods such as <code>replace</code> give you a <i>new</i> string, so store it, e.g. <code>s = s.replace("a", "b");</code></p>
+<details class="qc"><summary><span>Quick check</span> State the output of <code>"Jakarta".substring(2, 5)</code>.</summary><div class="ans"><b>Answer</b> <code>kar</code> (indexes 2, 3 and 4).</div></details>
+<label class="got"><input type="checkbox" data-got="b212"> I can do this</label>
+</div></section>
+<section class="topic" id="b213" data-level="SL" data-group="b21">
+<div class="code">B2.1.3</div>
+<div class="tb">
+<h3>Exception handling </h3>
+<p>An <b>exception</b> is an error that happens while the program is running. Without handling, the program crashes. With <code>try</code>/<code>catch</code>, it can recover and carry on.</p>
+<table class="stack"><thead><tr><th>Point of failure</th><th>Example</th><th>Java exception</th></tr></thead><tbody>
+<tr><td>Unexpected input</td><td>The user types "two" when a number is needed</td><td><code>InputMismatchException</code>, <code>NumberFormatException</code></td></tr>
+<tr><td>Resource unavailable</td><td>A file is missing or cannot be opened</td><td><code>FileNotFoundException</code>, <code>IOException</code></td></tr>
+<tr><td>Logic error</td><td>Dividing by zero; using index 5 in an array of 5</td><td><code>ArithmeticException</code>, <code>ArrayIndexOutOfBoundsException</code></td></tr>
+</tbody></table>
+<pre class="j">import java.util.InputMismatchException;
+import java.util.Scanner;
+
+public class Exceptions {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        try {
+            System.out.print("How many people share the bill? ");
+            int people = in.nextInt();          // unexpected input: the user types "two"
+            int each = 120000 / people;         // people = 0 causes an ArithmeticException
+            System.out.println("Each pays Rp " + each);
+        } catch (InputMismatchException e) {
+            System.out.println("Please type a whole number.");
+        } catch (ArithmeticException e) {
+            System.out.println("The number of people cannot be 0.");
+        } finally {
+            System.out.println("Thank you.");   // finally ALWAYS runs
+        }
+    }
+}</pre>
+<ul><li><code>try</code>: the code that might fail.</li><li><code>catch</code>: what to do if a particular exception happens. You can have more than one.</li><li><code>finally</code>: runs whether or not there was an exception, e.g. to close a file.</li></ul>
+<p class="tip">Many logic errors do <b>not</b> cause an exception: the program just gives the wrong answer. Find those with testing and debugging (B2.1.4).</p>
+<details class="qc"><summary><span>Quick check</span> Describe the role of the <code>finally</code> block.</summary><div class="ans"><b>Answer</b> It holds code that always runs after the <code>try</code> block, whether an exception happened or not. It is used for clean-up, such as closing a file or a Scanner.</div></details>
+<label class="got"><input type="checkbox" data-got="b213"> I can do this</label>
+</div></section>
+<section class="topic" id="b214" data-level="SL" data-group="b21">
+<div class="code">B2.1.4</div>
+<div class="tb">
+<h3>Debugging techniques </h3>
+<table class="stack"><thead><tr><th>Technique</th><th>How</th><th>Good for</th></tr></thead><tbody>
+<tr><td>Trace table</td><td>On paper, write each variable's value after every line</td><td>Exam questions; checking loops</td></tr>
+<tr><td>Print statements</td><td>Add temporary <code>println</code> lines showing values</td><td>Seeing where values go wrong</td></tr>
+<tr><td>Breakpoints</td><td>In NetBeans, click a line number to add a breakpoint, then press the Debug Project button. The program pauses there.</td><td>Looking at all variables at one moment</td></tr>
+<tr><td>Step-by-step execution</td><td>While paused: Step Over (F8) runs one line; Step Into (F7) goes inside a method</td><td>Following the exact order of execution</td></tr>
+</tbody></table>
+<pre class="j">int[] marks = {60, 75, 90};
+int total = 0;
+for (int i = 0; i &lt; marks.length; i++) {
+    total = total + marks[i];
+    System.out.println("DEBUG i=" + i + " total=" + total);   // print statement
+}
+double average = (double) total / marks.length;
+System.out.println(average);              // 75.0</pre>
+<p class="tip">Remove debug print statements when the bug is fixed.</p>
+<details class="qc"><summary><span>Quick check</span> Outline one advantage of breakpoint debugging over print statements.</summary><div class="ans"><b>Answer</b> You can see the values of all variables at that point without changing the code, then step through line by line. Print statements only show what you chose to print.</div></details>
+<label class="got"><input type="checkbox" data-got="b214"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b22">B2.2 Data structures</h2>
+<section class="topic" id="b221" data-level="SL" data-group="b22">
+<div class="code">B2.2.1</div>
+<div class="tb">
+<h3>Static and dynamic data structures </h3>
+<table class="stack"><thead><tr><th></th><th>Static (array)</th><th>Dynamic (ArrayList, linked list)</th></tr></thead><tbody>
+<tr><td>Size</td><td>Fixed when created</td><td>Grows and shrinks while the program runs</td></tr>
+<tr><td>Memory</td><td>Allocated once, in one block; may waste space if not full</td><td>Allocated as needed; extra memory used for resizing or links</td></tr>
+<tr><td>Speed</td><td>Fast direct access by index</td><td>ArrayList: fast access, but resizing copies data. Linked list: must follow links</td></tr>
+<tr><td>Flexibility</td><td>Low: cannot add beyond its size</td><td>High: add and remove items freely</td></tr>
+<tr><td>Best when</td><td>The number of items is known, e.g. 12 months</td><td>The number of items changes, e.g. a shopping basket</td></tr>
+</tbody></table>
+<details class="qc"><summary><span>Quick check</span> Compare a static and a dynamic data structure for storing the names of students who join a club during the year.</summary><div class="ans"><b>Answer</b> A static array would need a fixed size chosen in advance, wasting memory if too big or running out if too small. A dynamic ArrayList grows as students join, so it fits better, at the cost of some extra memory and time when it resizes.</div></details>
+<label class="got"><input type="checkbox" data-got="b221"> I can do this</label>
+</div></section>
+<section class="topic" id="b222" data-level="SL" data-group="b22">
+<div class="code">B2.2.2</div>
+<div class="tb">
+<h3>Arrays and ArrayLists </h3>
+<pre class="j">// 1D array: fixed size (static)
+int[] scores = {72, 85, 64, 90};
+scores[0] = 75;                          // indexes start at 0
+int total = 0;
+for (int i = 0; i &lt; scores.length; i++) {
+    total = total + scores[i];
+}
+System.out.println(total);               // 314
+
+int[] empty = new int[5];                // 5 slots, all start as 0
+
+// 2D array: rows and columns
+int[][] grid = new int[3][4];            // 3 rows, 4 columns
+grid[1][2] = 9;                          // row 1, column 2
+for (int r = 0; r &lt; grid.length; r++) {
+    for (int c = 0; c &lt; grid[r].length; c++) {
+        System.out.print(grid[r][c] + " ");
+    }
+    System.out.println();
+}
+// 0 0 0 0
+// 0 0 9 0
+// 0 0 0 0
+
+// ArrayList: grows and shrinks (dynamic)
+ArrayList&lt;String&gt; names = new ArrayList&lt;&gt;();
+names.add("Ayu");                        // add to the end
+names.add("Budi");
+names.add(0, "Citra");                   // add at index 0
+names.remove("Budi");                    // remove by value
+names.set(1, "Dewi");                    // replace index 1
+System.out.println(names.get(0));        // Citra
+System.out.println(names.size());        // 2
+for (String n : names) {                 // traverse
+    System.out.println(n);               // Citra, then Dewi
+}
+ArrayList&lt;Integer&gt; marks = new ArrayList&lt;&gt;();   // use Integer, not int</pre>
+<table class="stack"><thead><tr><th>Task</th><th>Array</th><th>ArrayList</th></tr></thead><tbody>
+<tr><td>Size</td><td><code>a.length</code></td><td><code>list.size()</code></td></tr>
+<tr><td>Read item</td><td><code>a[i]</code></td><td><code>list.get(i)</code></td></tr>
+<tr><td>Change item</td><td><code>a[i] = x;</code></td><td><code>list.set(i, x);</code></td></tr>
+<tr><td>Add</td><td>Not possible</td><td><code>list.add(x);</code> or <code>list.add(i, x);</code></td></tr>
+<tr><td>Remove</td><td>Not possible</td><td><code>list.remove(i);</code> or <code>list.remove(value)</code></td></tr>
+</tbody></table>
+<p class="tip">The last index is <code>length - 1</code>. Using <code>a[a.length]</code> causes an <code>ArrayIndexOutOfBoundsException</code>.</p>
+<details class="qc"><summary><span>Quick check</span> Construct a loop that outputs every value in a 2D array <code>int[][] m</code>.</summary><div class="ans"><b>Answer</b> <pre class="j">for (int r = 0; r < m.length; r++) {
+    for (int c = 0; c < m[r].length; c++) {
+        System.out.println(m[r][c]);
+    }
+}</pre></div></details>
+<label class="got"><input type="checkbox" data-got="b222"> I can do this</label>
+</div></section>
+<section class="topic" id="b223" data-level="SL" data-group="b22">
+<div class="code">B2.2.3 · B2.2.4</div>
+<div class="tb">
+<h3>Stacks (LIFO) and queues (FIFO) </h3>
+<div class="grid2"><div class="card"><h4>Stack: last in, first out</h4><p>Like a pile of plates: you add and remove at the <b>top</b> only.</p>
+<p><code>push</code> add to the top · <code>pop</code> remove and return the top · <code>peek</code> look at the top · <code>isEmpty</code> true if empty</p>
+<p><b>Uses:</b> undo in an editor, the back button in a browser, method calls (the call stack).</p></div>
+<div class="card"><h4>Queue: first in, first out</h4><p>Like a canteen line: join at the <b>back</b>, leave from the <b>front</b>.</p>
+<p><code>enqueue</code> add to the back · <code>dequeue</code> remove and return the front · <code>front</code> look at the front · <code>isEmpty</code> true if empty</p>
+<p><b>Uses:</b> print jobs, keyboard buffers, CPU scheduling, requests to a web server.</p></div></div>
+<pre class="j">// STACK: last in, first out (LIFO). The top is the END of the list.
+ArrayList&lt;String&gt; stack = new ArrayList&lt;&gt;();
+stack.add("page1");                                  // push
+stack.add("page2");                                  // push
+stack.add("page3");                                  // push
+System.out.println(stack.get(stack.size() - 1));     // peek  -&gt; page3
+System.out.println(stack.remove(stack.size() - 1));  // pop   -&gt; page3
+System.out.println(stack.isEmpty());                 // isEmpty -&gt; false
+
+// QUEUE: first in, first out (FIFO). The front is INDEX 0.
+ArrayList&lt;String&gt; queue = new ArrayList&lt;&gt;();
+queue.add("job1");                                   // enqueue (join the back)
+queue.add("job2");                                   // enqueue
+System.out.println(queue.get(0));                    // front   -&gt; job1
+System.out.println(queue.remove(0));                 // dequeue -&gt; job1
+System.out.println(queue.isEmpty());                 // isEmpty -&gt; false</pre>
+<p><b>Performance and memory:</b> push, pop and peek at the end of an ArrayList are fast, O(1). Dequeue with <code>remove(0)</code> moves every other item along one place, so it is O(n). Both use memory for every stored item. A stack or queue built on a fixed-size array <b>overflows</b> when it is full, and popping an empty stack causes an <b>underflow</b>, so check <code>isEmpty</code> first.</p>
+<p class="tip">You need to <b>explain</b> stacks and queues. In Paper 2 the operations are defined in the question.</p>
+<details class="qc"><summary><span>Quick check</span> A stack holds A, B, C (C on top). Trace <code>push(D)</code>, <code>pop()</code>, <code>pop()</code>, <code>peek()</code> and state what each returns.</summary><div class="ans"><b>Answer</b> push(D): nothing returned, top is D. pop() returns D. pop() returns C. peek() returns B, and B stays on the stack.</div></details>
+<label class="got"><input type="checkbox" data-got="b223"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b23">B2.3 Programming constructs</h2>
+<section class="topic" id="b231" data-level="SL" data-group="b23">
+<div class="code">B2.3.1</div>
+<div class="tb">
+<h3>Sequence </h3>
+<p>Java runs statements in order, from top to bottom. Changing the order can change the result.</p>
+<pre class="j">int x = 4;
+x = x * 2;     // 8
+x = x + 1;     // 9   (swap these two lines and the answer is 10)</pre>
+<table class="stack"><thead><tr><th>Error</th><th>What happens</th><th>How to avoid it</th></tr></thead><tbody>
+<tr><td>Infinite loop</td><td>The loop condition never becomes false</td><td>Make sure something inside the loop changes the condition</td></tr>
+<tr><td>Deadlock</td><td>Two processes each wait for the other to finish first, so neither ever does</td><td>Plan the order in which resources are requested and released</td></tr>
+<tr><td>Incorrect output</td><td>Steps in the wrong order, e.g. printing a total before adding to it</td><td>Trace the code; test with known answers</td></tr>
+</tbody></table>
+<details class="qc"><summary><span>Quick check</span> Explain why this loop never ends: <code>int i = 0; while (i < 5) { System.out.println(i); }</code></summary><div class="ans"><b>Answer</b> <code>i</code> is never changed inside the loop, so <code>i < 5</code> is always true. Adding <code>i++;</code> inside the loop fixes it.</div></details>
+<label class="got"><input type="checkbox" data-got="b231"> I can do this</label>
+</div></section>
+<section class="topic" id="b232" data-level="SL" data-group="b23">
+<div class="code">B2.3.2 · B2.3.3</div>
+<div class="tb">
+<h3>Selection and loops </h3>
+<pre class="j">// Selection: if, else if, else (test the highest boundary first)
+if (mark &gt;= 80) {
+    System.out.println("Excellent");
+} else if (mark &gt;= 50) {
+    System.out.println("Pass");                 // runs for 67
+} else {
+    System.out.println("Not yet");
+}
+
+// Boolean operators: &amp;&amp; (AND), || (OR), ! (NOT)
+if (age &gt;= 16 &amp;&amp; hasTicket) {
+    System.out.println("Enter");
+}
+if (!hasTicket || age &lt; 12) {
+    System.out.println("Ask an adult");
+}
+
+// Relational operators: &lt;  &lt;=  &gt;  &gt;=  ==  !=
+// Strings: use .equals(), NOT ==
+String answer = "yes";
+if (answer.equals("yes")) {
+    System.out.println("OK");
+}
+
+// Counted loop: you know how many times
+for (int i = 1; i &lt;= 3; i++) {
+    System.out.println("7 x " + i + " = " + (7 * i));
+}
+
+// Conditional loop: repeat until a condition changes
+int balance = 100;
+int years = 0;
+while (balance &lt; 150) {
+    balance = balance + 20;
+    years++;
+}
+System.out.println(years);                     // 3
+
+// do ... while: runs at least once
+int n = 0;
+do {
+    n = n + 5;
+} while (n &lt; 12);
+System.out.println(n);                          // 15
+
+// A condition inside a loop
+int[] nums = {4, 7, 10, 13};
+int evens = 0;
+for (int i = 0; i &lt; nums.length; i++) {
+    if (nums[i] % 2 == 0) {
+        evens++;
+    }
+}
+System.out.println(evens);                      // 2</pre>
+<table class="stack"><thead><tr><th>Loop</th><th>Type</th><th>Use when</th></tr></thead><tbody>
+<tr><td><code>for</code></td><td>Counted</td><td>You know how many times, e.g. 12 months</td></tr>
+<tr><td><code>while</code></td><td>Conditional, checks first</td><td>Repeat until something changes; might run 0 times</td></tr>
+<tr><td><code>do ... while</code></td><td>Conditional, checks last</td><td>Must run at least once, e.g. show a menu</td></tr>
+</tbody></table>
+<p class="tip">Java stops at the first <code>if</code> or <code>else if</code> that is true, so test the highest boundary first. <code>=</code> assigns a value; <code>==</code> compares two values.</p>
+<details class="qc"><summary><span>Quick check</span> Construct a loop that keeps asking for a PIN until the user enters 1234.</summary><div class="ans"><b>Answer</b> <pre class="j">int pin;
+do {
+    System.out.print("PIN: ");
+    pin = in.nextInt();
+} while (pin != 1234);</pre></div></details>
+<label class="got"><input type="checkbox" data-got="b232"> I can do this</label>
+</div></section>
+<section class="topic" id="b234" data-level="SL" data-group="b23">
+<div class="code">B2.3.4</div>
+<div class="tb">
+<h3>Methods and modularization </h3>
+<p>A <b>method</b> (Java's word for a function) is a named block of code that does one job. Parameters are the inputs in the header. Arguments are the values sent in the call. <code>return</code> sends a value back; <code>void</code> methods return nothing.</p>
+<pre class="j">static final double TAX = 0.1;                       // global constant
+
+// void: does a job, returns nothing
+static void printLine(String text) {
+    System.out.println("&gt; " + text);
+}
+
+// returns a value: two parameters
+static double withTax(double price, int qty) {
+    double cost = price * qty;                       // local variable
+    return cost + cost * TAX;
+}
+
+// returns a boolean: useful for checks
+static boolean isPass(int mark) {
+    return mark &gt;= 50;
+}
+
+public static void main(String[] args) {
+    printLine("Receipt");                            // &gt; Receipt
+    double total = withTax(20000, 2);                // arguments 20000 and 2
+    System.out.println(total);                       // 44000.0
+    System.out.println(isPass(49));                  // false
+}</pre>
+<p><b>Benefits of modularization:</b> code is easier to read (each method has one job), can be reused instead of copied, can be tested one method at a time, is easier to maintain (change it in one place), and lets a team split the work.</p>
+<details class="qc"><summary><span>Quick check</span> Distinguish between a parameter and an argument.</summary><div class="ans"><b>Answer</b> A parameter is the variable named in the method header, e.g. <code>int qty</code>. An argument is the actual value passed when the method is called, e.g. <code>2</code> in <code>withTax(20000, 2)</code>.</div></details>
+<label class="got"><input type="checkbox" data-got="b234"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b24">B2.4 Programming algorithms</h2>
+<section class="topic" id="b241" data-level="SL" data-group="b24">
+<div class="code">B2.4.1</div>
+<div class="tb">
+<h3>Big O notation </h3>
+<p>Big O describes how the work an algorithm does grows as the amount of data, <i>n</i>, grows. <b>Time complexity</b> counts steps; <b>space complexity</b> counts extra memory.</p>
+<table class="stack"><thead><tr><th>Big O</th><th>Name</th><th>Example</th><th>n = 1,000 gives about</th></tr></thead><tbody>
+<tr><td>O(1)</td><td>Constant</td><td>Read <code>a[5]</code>; push to a stack</td><td>1 step</td></tr>
+<tr><td>O(log n)</td><td>Logarithmic</td><td>Binary search</td><td>10 steps</td></tr>
+<tr><td>O(n)</td><td>Linear</td><td>Linear search; one loop through the data</td><td>1,000 steps</td></tr>
+<tr><td>O(n²)</td><td>Quadratic</td><td>Bubble and selection sort; a loop inside a loop</td><td>1,000,000 steps</td></tr>
+</tbody></table>
+<p><b>How to calculate it:</b> count the loops over the data. One loop is O(n); a loop inside a loop is O(n²); halving the data each time is O(log n). Ignore constants: 3n steps is still O(n).</p>
+<p><b>Choosing an algorithm:</b> for small data, any will do. For large data that keeps growing, pick the lowest Big O, as it scales best.</p>
+<details class="qc"><summary><span>Quick check</span> Calculate the Big O time complexity of a method with a <code>for</code> loop over <i>n</i> items, followed by a separate <code>for</code> loop over <i>n</i> items.</summary><div class="ans"><b>Answer</b> O(n). The loops run one after the other, giving 2n steps, and constants are ignored. (A loop <i>inside</i> a loop would be O(n²).)</div></details>
+<label class="got"><input type="checkbox" data-got="b241"> I can do this</label>
+</div></section>
+<section class="topic" id="b242" data-level="SL" data-group="b24">
+<div class="code">B2.4.2</div>
+<div class="tb">
+<h3>Linear search and binary search </h3>
+<pre class="j">// Linear search: check every item in turn. Works on unsorted data. O(n)
+static int linearSearch(int[] a, int target) {
+    for (int i = 0; i &lt; a.length; i++) {
+        if (a[i] == target) {
+            return i;                 // found: return the index
+        }
+    }
+    return -1;                        // not found
+}
+
+// Binary search: the array MUST be sorted. Halve the search each time. O(log n)
+static int binarySearch(int[] a, int target) {
+    int low = 0;
+    int high = a.length - 1;
+    while (low &lt;= high) {
+        int mid = (low + high) / 2;
+        if (a[mid] == target) {
+            return mid;
+        } else if (a[mid] &lt; target) {
+            low = mid + 1;            // target is in the right half
+        } else {
+            high = mid - 1;           // target is in the left half
+        }
+    }
+    return -1;
+}
+
+public static void main(String[] args) {
+    int[] data = {3, 8, 12, 19, 25, 31, 40};
+    System.out.println(linearSearch(data, 25));   // 4
+    System.out.println(binarySearch(data, 25));   // 4  (mid = 3, then 5, then 4)
+    System.out.println(binarySearch(data, 5));    // -1
+}</pre>
+<table class="stack"><thead><tr><th></th><th>Linear search</th><th>Binary search</th></tr></thead><tbody>
+<tr><td>Data must be sorted?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Best case</td><td>O(1): first item</td><td>O(1): middle item</td></tr>
+<tr><td>Worst case</td><td>O(n)</td><td>O(log n)</td></tr>
+<tr><td>Extra space</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>Use when</td><td>Small or unsorted data, e.g. finding a name by phone number</td><td>Large sorted data, e.g. a sorted list of names to find a phone number</td></tr>
+</tbody></table>
+<details class="qc"><summary><span>Quick check</span> Trace a binary search for 8 in <code>{3, 8, 12, 19, 25, 31, 40}</code>. State the value of <code>mid</code> each time.</summary><div class="ans"><b>Answer</b> low 0, high 6: mid 3 (19 > 8, so high = 2). low 0, high 2: mid 1 (8 found). Returns 1.</div></details>
+<label class="got"><input type="checkbox" data-got="b242"> I can do this</label>
+</div></section>
+<section class="topic" id="b243" data-level="SL" data-group="b24">
+<div class="code">B2.4.3</div>
+<div class="tb">
+<h3>Bubble sort and selection sort </h3>
+<pre class="j">// Bubble sort: compare neighbours and swap. Largest "bubbles" to the end.
+static void bubbleSort(int[] a) {
+    for (int pass = 0; pass &lt; a.length - 1; pass++) {
+        boolean swapped = false;
+        for (int i = 0; i &lt; a.length - 1 - pass; i++) {
+            if (a[i] &gt; a[i + 1]) {
+                int temp = a[i];          // swap using a temporary variable
+                a[i] = a[i + 1];
+                a[i + 1] = temp;
+                swapped = true;
+            }
+        }
+        if (!swapped) {
+            return;                       // no swaps: already sorted, stop early
+        }
+    }
+}
+
+// Selection sort: find the smallest in the unsorted part, swap it into place.
+static void selectionSort(int[] a) {
+    for (int i = 0; i &lt; a.length - 1; i++) {
+        int minIndex = i;
+        for (int j = i + 1; j &lt; a.length; j++) {
+            if (a[j] &lt; a[minIndex]) {
+                minIndex = j;
+            }
+        }
+        int temp = a[i];
+        a[i] = a[minIndex];
+        a[minIndex] = temp;
+    }
+}
+
+public static void main(String[] args) {
+    int[] a = {29, 10, 14, 37, 13};
+    bubbleSort(a);
+    for (int x : a) System.out.print(x + " ");    // 10 13 14 29 37
+    System.out.println();
+    int[] b = {29, 10, 14, 37, 13};
+    selectionSort(b);
+    for (int x : b) System.out.print(x + " ");    // 10 13 14 29 37
+}</pre>
+<table class="stack"><thead><tr><th></th><th>Bubble sort</th><th>Selection sort</th></tr></thead><tbody>
+<tr><td>How</td><td>Swap neighbours that are in the wrong order; repeat passes</td><td>Find the smallest unsorted item; swap it into the next place</td></tr>
+<tr><td>Best case time</td><td>O(n), if already sorted (stops after one pass with no swaps)</td><td>O(n²): always does every comparison</td></tr>
+<tr><td>Worst case time</td><td>O(n²)</td><td>O(n²)</td></tr>
+<tr><td>Space</td><td>O(1): sorts in place</td><td>O(1): sorts in place</td></tr>
+<tr><td>Swaps</td><td>Many</td><td>At most n − 1, good when swapping is slow</td></tr>
+</tbody></table>
+<p class="tip">Paper 2 can forbid built-in shortcuts such as <code>Arrays.sort()</code>. Practise writing both sorts from memory.</p>
+<details class="qc"><summary><span>Quick check</span> Trace the first pass of bubble sort on <code>{5, 1, 4, 2}</code>.</summary><div class="ans"><b>Answer</b> Compare 5,1: swap → {1,5,4,2}. Compare 5,4: swap → {1,4,5,2}. Compare 5,2: swap → {1,4,2,5}. After pass 1, the largest value (5) is in its final place.</div></details>
+<label class="got"><input type="checkbox" data-got="b243"> I can do this</label>
+</div></section>
+<section class="topic" id="b244" data-level="HL" data-group="b24">
+<div class="code">B2.4.4 · B2.4.5</div>
+<div class="tb">
+<h3>Recursion <span class="hl">HL only</span></h3>
+<p>A <b>recursive</b> method calls itself to solve a smaller version of the same problem. Every recursive method needs a <b>base case</b> that stops the calls.</p>
+<pre class="j">// factorial(4) = 4 * 3 * 2 * 1
+static int factorial(int n) {
+    if (n &lt;= 1) {
+        return 1;                       // BASE CASE: stops the recursion
+    }
+    return n * factorial(n - 1);        // RECURSIVE CASE: a smaller version of the problem
+}
+
+// Sum of 1 to n
+static int sumTo(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + sumTo(n - 1);
+}
+
+public static void main(String[] args) {
+    System.out.println(factorial(4));   // 24
+    System.out.println(sumTo(5));       // 15
+}</pre>
+<pre class="trace">factorial(4) = 4 * factorial(3)
+             = 4 * 3 * factorial(2)
+             = 4 * 3 * 2 * factorial(1)     ← base case returns 1
+             = 24</pre>
+<table class="stack"><thead><tr><th>Advantages</th><th>Limitations</th></tr></thead><tbody>
+<tr><td>Short, clear code for problems made of smaller, similar sub-problems</td><td>Each call uses memory on the call stack: O(n) space for factorial</td></tr>
+<tr><td>Natural fit for trees, fractals and sorts like quicksort</td><td>No base case, or too many calls, gives a <code>StackOverflowError</code></td></tr>
+<tr><td></td><td>Often slower than a loop, and harder to trace</td></tr>
+</tbody></table>
+<p><b>Good uses:</b> traversing binary trees, creating fractal images, sorting algorithms such as quicksort. In the exam you construct and trace <b>simple, non-branching</b> recursion (one recursive call), like the examples above.</p>
+<details class="qc"><summary><span>Quick check</span> Trace <code>sumTo(3)</code> and state the value returned.</summary><div class="ans"><b>Answer</b> sumTo(3) = 3 + sumTo(2) = 3 + 2 + sumTo(1) = 3 + 2 + 1 + sumTo(0) = 3 + 2 + 1 + 0 = <b>6</b>.</div></details>
+<label class="got"><input type="checkbox" data-got="b244"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b25">B2.5 File processing</h2>
+<section class="topic" id="b251" data-level="SL" data-group="b25">
+<div class="code">B2.5.1</div>
+<div class="tb">
+<h3>File processing </h3>
+<p>Text files keep data after the program ends. A <b>sequential</b> file is read from the start, one line at a time.</p>
+<table class="stack"><thead><tr><th>Mode</th><th>Java</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Write</td><td><code>new FileWriter("f.txt")</code></td><td>Creates the file, or wipes it and starts again</td></tr>
+<tr><td>Append</td><td><code>new FileWriter("f.txt", true)</code></td><td>Adds to the end and keeps what is there</td></tr>
+<tr><td>Read</td><td><code>new Scanner(new File("f.txt"))</code> or <code>new BufferedReader(new FileReader("f.txt"))</code></td><td>Reads from the start</td></tr>
+</tbody></table>
+<pre class="j">import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Scanner;
+
+public class Files {
+    public static void main(String[] args) {
+        try {
+            // WRITE: creates the file, or replaces what was there
+            FileWriter writer = new FileWriter("scores.txt");
+            writer.write("Ayu,85\n");
+            writer.write("Budi,72\n");
+            writer.close();                              // always close the file
+
+            // APPEND: true = add to the end, keep what is there
+            FileWriter appender = new FileWriter("scores.txt", true);
+            appender.write("Citra,90\n");
+            appender.close();
+
+            // READ with Scanner, line by line
+            Scanner fileIn = new Scanner(new File("scores.txt"));
+            while (fileIn.hasNextLine()) {
+                String line = fileIn.nextLine();
+                int comma = line.indexOf(",");
+                String name = line.substring(0, comma);
+                int mark = Integer.parseInt(line.substring(comma + 1));
+                System.out.println(name + " scored " + mark);
+            }
+            fileIn.close();
+
+            // READ with BufferedReader: readLine() gives null at the end
+            BufferedReader reader = new BufferedReader(new FileReader("scores.txt"));
+            String line = reader.readLine();
+            int count = 0;
+            while (line != null) {
+                count++;
+                line = reader.readLine();
+            }
+            reader.close();
+            System.out.println(count + " lines");        // 3 lines
+        } catch (IOException e) {
+            System.out.println("File problem: " + e.getMessage());
+        }
+    }
+}</pre>
+<p class="tip">Always <code>close()</code> a file when you have finished, or data may not be saved. File code must handle <code>IOException</code> with <code>try</code>/<code>catch</code>.</p>
+<details class="qc"><summary><span>Quick check</span> Distinguish between opening a file in write mode and in append mode.</summary><div class="ans"><b>Answer</b> Write mode creates a new file or replaces everything already in it. Append mode keeps the existing contents and adds new data to the end.</div></details>
+<label class="got"><input type="checkbox" data-got="b251"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b31">B3.1 OOP: a single class</h2>
+<section class="topic" id="b311" data-level="SL" data-group="b31">
+<div class="code">B3.1.1 · B3.1.2</div>
+<div class="tb">
+<h3>OOP fundamentals and class design </h3>
+<p><b>Object-oriented programming (OOP)</b> models real-world things as objects. A <b>class</b> is the blueprint; an <b>object</b> is one thing made from it. A class has <b>attributes</b> (data) and <b>methods</b> (behaviour).</p>
+<div class="uml" aria-label="UML class diagram for Student"><div class="un">Student</div><div>− name : String<br>− mark : int<br><u>− count : int</u></div><div>+ Student(name : String, mark : int)<br>+ getName() : String<br>+ getMark() : int<br>+ setMark(mark : int) : void<br>+ hasPassed() : boolean<br><u>+ getCount() : int</u></div></div>
+<p class="help">UML: <code>−</code> private, <code>+</code> public, <code>#</code> protected; underlined means static.</p>
+<table class="stack"><thead><tr><th>Advantages of OOP</th><th>Disadvantages of OOP</th></tr></thead><tbody>
+<tr><td>Models real-world entities clearly</td><td>More planning and code for small programs</td></tr>
+<tr><td>Classes can be reused, and extended through inheritance</td><td>Can be slower and use more memory</td></tr>
+<tr><td>Encapsulation protects data</td><td>Harder to learn; deep class hierarchies get complex</td></tr>
+<tr><td>Teams can work on different classes</td><td></td></tr>
+</tbody></table>
+<p>The key OOP concepts are classes, objects, inheritance, encapsulation and polymorphism.</p>
+<details class="qc"><summary><span>Quick check</span> Evaluate the use of OOP for a 20-line program that converts °C to °F.</summary><div class="ans"><b>Answer</b> OOP gives little benefit here: there is only one simple task, so designing classes adds code and time. Its strengths (reuse, encapsulation, teamwork) matter for larger systems. A single method would be more suitable.</div></details>
+<label class="got"><input type="checkbox" data-got="b311"> I can do this</label>
+</div></section>
+<section class="topic" id="b313" data-level="SL" data-group="b31">
+<div class="code">B3.1.3 · B3.1.4 · B3.1.5</div>
+<div class="tb">
+<h3>Classes, objects, static and encapsulation </h3>
+<pre class="j">public class Student {
+    // attributes (instance variables): each object has its own copy
+    private String name;
+    private int mark;
+
+    // static (class) variable: ONE copy shared by all Student objects
+    private static int count = 0;
+
+    // constructor: sets the starting state of a new object
+    public Student(String name, int mark) {
+        this.name = name;
+        setMark(mark);
+        count++;
+    }
+
+    // getters and setters: controlled access to private data
+    public String getName() {
+        return name;
+    }
+
+    public int getMark() {
+        return mark;
+    }
+
+    public void setMark(int mark) {
+        if (mark &gt;= 0 &amp;&amp; mark &lt;= 100) {        // protects the object's state
+            this.mark = mark;
+        }
+    }
+
+    public boolean hasPassed() {               // non-static: uses this object's data
+        return mark &gt;= 50;
+    }
+
+    public static int getCount() {             // static: belongs to the class
+        return count;
+    }
+}</pre>
+<pre class="j">Student a = new Student("Ayu", 85);     // instantiate objects
+Student b = new Student("Budi", 40);
+b.setMark(140);                          // ignored: not 0-100
+System.out.println(a.getName() + " " + a.hasPassed());   // Ayu true
+System.out.println(b.getMark());         // 40
+System.out.println(Student.getCount());  // 2  (called on the class)
+// a.mark = 99;  would NOT compile: mark is private</pre>
+<table class="stack"><thead><tr><th></th><th>Non-static (instance)</th><th>Static (class)</th></tr></thead><tbody>
+<tr><td>Belongs to</td><td>Each object</td><td>The class, shared by all objects</td></tr>
+<tr><td>Example</td><td><code>name</code>, <code>hasPassed()</code></td><td><code>count</code>, <code>getCount()</code></td></tr>
+<tr><td>Called with</td><td>An object: <code>a.hasPassed()</code></td><td>The class name: <code>Student.getCount()</code></td></tr>
+<tr><td>Use when</td><td>The value is different for each object</td><td>The value is the same for all, e.g. a counter</td></tr>
+</tbody></table>
+<p><b>Constructor:</b> has the same name as the class and no return type. It runs once, when <code>new</code> creates the object, and sets its starting values.</p>
+<p><b>Encapsulation and information hiding:</b> make attributes <code>private</code> and give access through <code>public</code> methods. Then other code cannot put the object in an invalid state, e.g. a mark of 140.</p>
+<details class="qc"><summary><span>Quick check</span> Explain why the attribute <code>mark</code> is private.</summary><div class="ans"><b>Answer</b> So that it can only be changed through <code>setMark</code>, which checks the value is between 0 and 100. Other classes cannot set an invalid mark, which keeps the object's state correct and secure.</div></details>
+<label class="got"><input type="checkbox" data-got="b313"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b32" data-level="HL">B3.2 OOP: multiple classes <span class="hl">HL only</span></h2>
+<section class="topic" id="b321" data-level="HL" data-group="b32">
+<div class="code">B3.2.1 to B3.2.3</div>
+<div class="tb">
+<h3>Inheritance, polymorphism and abstraction <span class="hl">HL only</span></h3>
+<pre class="j">// Abstraction: an abstract class cannot be instantiated; it sets a common interface
+abstract class Person {
+    protected String name;                 // protected: child classes can use it
+
+    public Person(String name) {
+        this.name = name;
+    }
+
+    public abstract String role();         // no body: every child MUST override it
+
+    public String describe() {
+        return name + " is a " + role();
+    }
+}
+
+// Inheritance: a Learner IS-A Person, and reuses its code
+class Learner extends Person {
+    private int year;
+
+    public Learner(String name, int year) {
+        super(name);                       // call the parent's constructor
+        this.year = year;
+    }
+
+    @Override                              // dynamic polymorphism: method overriding
+    public String role() {
+        return "student in Year " + year;
+    }
+}
+
+class Teacher extends Person {
+    public Teacher(String name) {
+        super(name);
+    }
+
+    @Override
+    public String role() {
+        return "teacher";
+    }
+}
+
+public class Inherit {
+    // Static polymorphism: method OVERLOADING (same name, different parameters)
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int width, int height) {
+        return width * height;
+    }
+
+    public static void main(String[] args) {
+        Person[] people = { new Learner("Ayu", 12), new Teacher("Mr Lee") };
+        for (Person p : people) {
+            System.out.println(p.describe());   // the right role() runs for each object
+        }
+        // Ayu is a student in Year 12
+        // Mr Lee is a teacher
+        System.out.println(area(4) + " " + area(3, 5));   // 16 15
+    }
+}</pre>
+<table class="stack"><thead><tr><th>Concept</th><th>Meaning</th><th>In the code</th></tr></thead><tbody>
+<tr><td>Inheritance</td><td>A child class gets the attributes and methods of its parent, and can add its own</td><td><code>Learner extends Person</code>; <code>super(name)</code></td></tr>
+<tr><td>Dynamic polymorphism</td><td>A child replaces a parent method with its own version (overriding); the right one is chosen when the program runs</td><td><code>role()</code> in <code>Learner</code> and <code>Teacher</code></td></tr>
+<tr><td>Static polymorphism</td><td>Methods with the same name but different parameters (overloading); chosen when compiling</td><td><code>area(int)</code> and <code>area(int, int)</code></td></tr>
+<tr><td>Abstraction</td><td>An abstract class sets a common interface for its sub-classes and cannot be instantiated</td><td><code>abstract class Person</code>, <code>abstract String role()</code></td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>Access modifier</th><th>Same class</th><th>Child class</th><th>Everywhere</th></tr></thead><tbody>
+<tr><td><code>private</code></td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>default (none)</td><td>Yes</td><td>Same package only</td><td>Same package only</td></tr>
+<tr><td><code>protected</code></td><td>Yes</td><td>Yes</td><td>Same package only</td></tr>
+<tr><td><code>public</code></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table>
+<details class="qc"><summary><span>Quick check</span> Explain how polymorphism lets the loop over <code>Person[] people</code> print different roles.</summary><div class="ans"><b>Answer</b> Each object's own <code>role()</code> method runs, because <code>Learner</code> and <code>Teacher</code> override the abstract method. The loop treats them all as <code>Person</code>, but Java picks the correct overridden version for each object at run time.</div></details>
+<label class="got"><input type="checkbox" data-got="b321"> I can do this</label>
+</div></section>
+<section class="topic" id="b324" data-level="HL" data-group="b32">
+<div class="code">B3.2.4 · B3.2.5</div>
+<div class="tb">
+<h3>Composition, aggregation and design patterns <span class="hl">HL only</span></h3>
+<pre class="j">class Engine {
+    public String start() {
+        return "engine on";
+    }
+}
+
+// COMPOSITION: the Car creates its own Engine. No car, no engine.
+class Car {
+    private Engine engine = new Engine();
+
+    public String drive() {
+        return engine.start();
+    }
+}
+
+class Member {
+    private String name;
+
+    public Member(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+
+// AGGREGATION: the Club is given Members that already exist.
+// If the club closes, the members still exist.
+class Club {
+    private ArrayList&lt;Member&gt; members = new ArrayList&lt;&gt;();
+
+    public void join(Member m) {
+        members.add(m);
+    }
+
+    public int size() {
+        return members.size();
+    }
+}</pre>
+<table class="stack"><thead><tr><th></th><th>Composition</th><th>Aggregation</th></tr></thead><tbody>
+<tr><td>Relationship</td><td>"Is made of": tightly coupled</td><td>"Has": loosely coupled</td></tr>
+<tr><td>Part exists alone?</td><td>No: created and destroyed with the whole</td><td>Yes: the part exists independently</td></tr>
+<tr><td>Example</td><td>A Car and its Engine</td><td>A Club and its Members</td></tr>
+</tbody></table>
+<h4>Design patterns: tested solutions to common problems</h4>
+<pre class="j">// SINGLETON: only ONE object of this class can ever exist
+class Settings {
+    private static Settings instance;        // the one shared object
+    private String theme = "light";
+
+    private Settings() { }                   // private: no one else can call "new"
+
+    public static Settings getInstance() {
+        if (instance == null) {
+            instance = new Settings();
+        }
+        return instance;
+    }
+
+    public String getTheme() {
+        return theme;
+    }
+}
+
+// FACTORY: one method decides which kind of object to create
+abstract class Shape {
+    public abstract double area();
+}
+
+class Square extends Shape {
+    private double s;
+    public Square(double s) { this.s = s; }
+    public double area() { return s * s; }
+}
+
+class Circle extends Shape {
+    private double r;
+    public Circle(double r) { this.r = r; }
+    public double area() { return Math.PI * r * r; }
+}
+
+class ShapeFactory {
+    public static Shape create(String type, double size) {
+        if (type.equals("square")) {
+            return new Square(size);
+        }
+        return new Circle(size);
+    }
+}
+
+// OBSERVER: a subject keeps a list of observers and tells them all about a change
+abstract class Observer {
+    public abstract void update(String news);
+}
+
+class Phone extends Observer {
+    private String owner;
+    public Phone(String owner) { this.owner = owner; }
+    public void update(String news) {
+        System.out.println(owner + " got: " + news);
+    }
+}
+
+class NewsChannel {
+    private ArrayList&lt;Observer&gt; observers = new ArrayList&lt;&gt;();
+
+    public void subscribe(Observer o) {
+        observers.add(o);
+    }
+
+    public void publish(String news) {
+        for (Observer o : observers) {
+            o.update(news);                  // notify every observer
+        }
+    }
+}</pre>
+<table class="stack"><thead><tr><th>Pattern</th><th>Problem it solves</th></tr></thead><tbody>
+<tr><td>Singleton</td><td>Exactly one object is needed, e.g. settings or a database connection</td></tr>
+<tr><td>Factory</td><td>Create objects without the caller needing to know which class to use</td></tr>
+<tr><td>Observer</td><td>Many objects need to be told automatically when something changes, e.g. notifications</td></tr>
+</tbody></table>
+<details class="qc"><summary><span>Quick check</span> Explain whether a School and its Students show composition or aggregation.</summary><div class="ans"><b>Answer</b> Aggregation: students exist independently of the school and can move to another school, so the parts are not destroyed with the whole.</div></details>
+<label class="got"><input type="checkbox" data-got="b324"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="b4" data-level="HL">B4 Abstract data types <span class="hl">HL only</span></h2>
+<section class="topic" id="b411" data-level="HL" data-group="b4">
+<div class="code">B4.1.1 · B4.1.5 · B4.1.6</div>
+<div class="tb">
+<h3>ADTs, sets and hash tables <span class="hl">HL only</span></h3>
+<p>An <b>abstract data type (ADT)</b> describes data and the operations on it, without saying how it is built. For example, a stack ADT is defined by push, pop, peek and isEmpty. It could be built with an array, an ArrayList or a linked list. This lets programmers use a structure without knowing its details.</p>
+<h4>Hash tables</h4>
+<ul><li>A <b>hashing function</b> turns a key into an index, e.g. <code>key % 10</code> puts key 47 at index 7.</li>
+<li>A <b>collision</b> happens when two keys get the same index (47 and 57).
+<br><b>Chaining:</b> each slot holds a list of items. <b>Open addressing (linear probing):</b> try the next free slot.</li>
+<li>The <b>load factor</b> = items stored ÷ number of slots. As it rises, collisions increase. Java's <code>HashMap</code> grows its table when the load factor passes 0.75.</li>
+<li>With few collisions, search, insert and delete are about O(1).</li></ul>
+<pre class="j">HashSet&lt;String&gt; a = new HashSet&lt;&gt;();
+a.add("Java");
+a.add("SQL");
+a.add("Java");                              // ignored: sets hold unique items
+System.out.println(a.size());               // 2
+System.out.println(a.contains("SQL"));      // true
+a.remove("SQL");
+
+HashSet&lt;Integer&gt; x = new HashSet&lt;&gt;();
+x.add(1); x.add(2); x.add(3);
+HashSet&lt;Integer&gt; y = new HashSet&lt;&gt;();
+y.add(2); y.add(3); y.add(4);
+
+HashSet&lt;Integer&gt; union = new HashSet&lt;&gt;(x);
+union.addAll(y);                            // union: {1, 2, 3, 4}
+
+HashSet&lt;Integer&gt; both = new HashSet&lt;&gt;(x);
+both.retainAll(y);                          // intersection: {2, 3}
+
+HashSet&lt;Integer&gt; diff = new HashSet&lt;&gt;(x);
+diff.removeAll(y);                          // difference x - y: {1}
+
+System.out.println(x.containsAll(both));    // true: both is a subset of x
+System.out.println(both.containsAll(x));    // false: both is not a superset of x
+
+// HashMap: key -&gt; value pairs, keys are unique
+HashMap&lt;String, Integer&gt; stock = new HashMap&lt;&gt;();
+stock.put("Nasi goreng", 12);
+stock.put("Iced tea", 30);
+stock.put("Iced tea", 25);                  // same key: value replaced
+System.out.println(stock.get("Iced tea"));  // 25
+System.out.println(stock.containsKey("Mie ayam"));  // false</pre>
+<table class="stack"><thead><tr><th>Set operation</th><th>Meaning</th><th>Java</th></tr></thead><tbody>
+<tr><td>Union</td><td>Items in either set</td><td><code>a.addAll(b)</code></td></tr>
+<tr><td>Intersection</td><td>Items in both sets</td><td><code>a.retainAll(b)</code></td></tr>
+<tr><td>Difference</td><td>Items in a but not in b</td><td><code>a.removeAll(b)</code></td></tr>
+<tr><td>Subset / superset</td><td>Every item of b is in a</td><td><code>a.containsAll(b)</code></td></tr>
+</tbody></table>
+<p class="tip">Sets are <b>unordered</b> and hold <b>unique</b> items. <code>addAll</code>, <code>retainAll</code> and <code>removeAll</code> change the set itself, so copy it first if you need to keep the original.</p>
+<details class="qc"><summary><span>Quick check</span> Using the hash function <code>key % 7</code>, state the index for keys 15 and 22 and explain what happens.</summary><div class="ans"><b>Answer</b> 15 % 7 = 1 and 22 % 7 = 1, so both go to index 1: a collision. With chaining, both are kept in a list at index 1; with linear probing, 22 goes to the next free slot (index 2).</div></details>
+<label class="got"><input type="checkbox" data-got="b411"> I can do this</label>
+</div></section>
+<section class="topic" id="b412" data-level="HL" data-group="b4">
+<div class="code">B4.1.2 · B4.1.3</div>
+<div class="tb">
+<h3>Linked lists: singly, doubly, circular <span class="hl">HL only</span></h3>
+<div class="ll" aria-label="Singly linked list diagram"><span class="hd">head</span><span class="nd">5</span><span class="ar">→</span><span class="nd">10</span><span class="ar">→</span><span class="nd">20</span><span class="ar">→</span><span class="nl">null</span></div>
+<p>Each <b>node</b> holds data and a reference to the next node. The list is found through its <b>head</b>.</p>
+<pre class="j">// A node holds data and a link (reference) to the next node
+class Node {
+    int data;
+    Node next;
+
+    Node(int data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+class SinglyLinkedList {
+    private Node head;                       // first node; null when the list is empty
+
+    // insert at the front: O(1)
+    public void insertFirst(int value) {
+        Node n = new Node(value);
+        n.next = head;
+        head = n;
+    }
+
+    // insert at the end: walk to the last node, O(n)
+    public void insertLast(int value) {
+        Node n = new Node(value);
+        if (head == null) {
+            head = n;
+            return;
+        }
+        Node current = head;
+        while (current.next != null) {
+            current = current.next;
+        }
+        current.next = n;
+    }
+
+    // search: follow the links until found
+    public boolean contains(int value) {
+        Node current = head;
+        while (current != null) {
+            if (current.data == value) {
+                return true;
+            }
+            current = current.next;
+        }
+        return false;
+    }
+
+    // delete the first node holding value: re-link around it
+    public void delete(int value) {
+        if (head == null) {
+            return;
+        }
+        if (head.data == value) {
+            head = head.next;
+            return;
+        }
+        Node current = head;
+        while (current.next != null &amp;&amp; current.next.data != value) {
+            current = current.next;
+        }
+        if (current.next != null) {
+            current.next = current.next.next;
+        }
+    }
+
+    // traverse: visit every node
+    public void print() {
+        Node current = head;
+        while (current != null) {
+            System.out.print(current.data + " -&gt; ");
+            current = current.next;
+        }
+        System.out.println("null");
+    }
+}</pre>
+<pre class="j">SinglyLinkedList list = new SinglyLinkedList();
+list.insertLast(10);
+list.insertLast(20);
+list.insertFirst(5);
+list.print();                        // 5 -&gt; 10 -&gt; 20 -&gt; null
+list.delete(10);
+list.print();                        // 5 -&gt; 20 -&gt; null
+System.out.println(list.contains(20));   // true</pre>
+<pre class="j">// DOUBLY linked: each node links to the next AND the previous node
+class DNode {
+    int data;
+    DNode next;
+    DNode prev;
+
+    DNode(int data) {
+        this.data = data;
+    }
+}
+
+class CircularDemo {
+    // CIRCULAR linked: the last node links back to the head (no null at the end)
+    public static void printCircular(Node head) {
+        if (head == null) {
+            return;
+        }
+        Node current = head;
+        do {
+            System.out.print(current.data + " ");
+            current = current.next;
+        } while (current != head);           // stop when we are back at the start
+        System.out.println();
+    }
+}</pre>
+<table class="stack"><thead><tr><th>Type</th><th>Links</th><th>Good for</th></tr></thead><tbody>
+<tr><td>Singly</td><td>next only</td><td>Simple lists, stacks and queues</td></tr>
+<tr><td>Doubly</td><td>next and prev</td><td>Moving both ways, e.g. browser back and forward; easier deletion</td></tr>
+<tr><td>Circular</td><td>Last node links to the head</td><td>Taking turns in a loop, e.g. round-robin CPU scheduling</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th></th><th>Linked list</th><th>Array</th></tr></thead><tbody>
+<tr><td>Size</td><td>Dynamic: grows node by node</td><td>Fixed</td></tr>
+<tr><td>Memory</td><td>Extra memory for each link; no wasted empty slots</td><td>No links; may have unused slots</td></tr>
+<tr><td>Access item i</td><td>O(n): follow the links</td><td>O(1): direct index</td></tr>
+<tr><td>Insert/delete at the front</td><td>O(1): change links</td><td>O(n): shift items</td></tr>
+</tbody></table>
+<p class="tip">In the exam, sketch insertion and deletion as boxes and arrows: draw the new link first, then break the old one.</p>
+<details class="qc"><summary><span>Quick check</span> Describe how to delete the node holding 10 from <code>5 → 10 → 20 → null</code>.</summary><div class="ans"><b>Answer</b> Start at the head and move until the current node's <code>next</code> holds 10 (the node holding 5). Set its <code>next</code> to the node after 10 (the node holding 20). Nothing now links to 10, so it is removed: <code>5 → 20 → null</code>.</div></details>
+<label class="got"><input type="checkbox" data-got="b412"> I can do this</label>
+</div></section>
+<section class="topic" id="b414" data-level="HL" data-group="b4">
+<div class="code">B4.1.4</div>
+<div class="tb">
+<h3>Binary search trees <span class="hl">HL only</span></h3>
+<div class="bst" aria-label="Binary search tree diagram with root 50"><svg viewBox="0 0 360 170" role="img"><title>BST: 50 at the root; 30 and 70 below; 20 and 40 under 30; 60 under 70</title>
+<g class="e"><line x1="180" y1="30" x2="100" y2="85"/><line x1="180" y1="30" x2="260" y2="85"/><line x1="100" y1="85" x2="55" y2="140"/><line x1="100" y1="85" x2="145" y2="140"/><line x1="260" y1="85" x2="215" y2="140"/></g>
+<g class="n"><circle cx="180" cy="30" r="20"/><circle cx="100" cy="85" r="20"/><circle cx="260" cy="85" r="20"/><circle cx="55" cy="140" r="20"/><circle cx="145" cy="140" r="20"/><circle cx="215" cy="140" r="20"/></g>
+<g class="t"><text x="180" y="35">50</text><text x="100" y="90">30</text><text x="260" y="90">70</text><text x="55" y="145">20</text><text x="145" y="145">40</text><text x="215" y="145">60</text></g></svg></div>
+<p>In a <b>binary search tree</b>, every value in a node's left subtree is smaller, and every value in its right subtree is larger. Searching goes left or right at each node, so a balanced tree is searched in O(log n).</p>
+<pre class="j">class TreeNode {
+    int data;
+    TreeNode left;                            // smaller values go left
+    TreeNode right;                           // larger values go right
+
+    TreeNode(int data) {
+        this.data = data;
+    }
+}
+
+class BST {
+    private TreeNode root;
+
+    public void insert(int value) {
+        root = insert(root, value);
+    }
+
+    private TreeNode insert(TreeNode node, int value) {
+        if (node == null) {
+            return new TreeNode(value);       // empty spot found: put the value here
+        }
+        if (value &lt; node.data) {
+            node.left = insert(node.left, value);
+        } else if (value &gt; node.data) {
+            node.right = insert(node.right, value);
+        }
+        return node;                          // duplicates are ignored
+    }
+
+    // search: go left or right at each node, O(log n) when the tree is balanced
+    public boolean contains(int value) {
+        TreeNode current = root;
+        while (current != null) {
+            if (value == current.data) {
+                return true;
+            }
+            current = (value &lt; current.data) ? current.left : current.right;
+        }
+        return false;
+    }
+
+    // in-order traversal: left, node, right gives the values in order
+    public void inOrder() {
+        inOrder(root);
+        System.out.println();
+    }
+
+    private void inOrder(TreeNode node) {
+        if (node != null) {
+            inOrder(node.left);
+            System.out.print(node.data + " ");
+            inOrder(node.right);
+        }
+    }
+}</pre>
+<pre class="j">BST tree = new BST();
+int[] values = {50, 30, 70, 20, 40, 60};
+for (int v : values) {
+    tree.insert(v);
+}
+tree.inOrder();                       // 20 30 40 50 60 70
+System.out.println(tree.contains(60)); // true</pre>
+<table class="stack"><thead><tr><th>Traversal</th><th>Order</th><th>For the tree above</th></tr></thead><tbody>
+<tr><td>In-order</td><td>left, node, right</td><td>20 30 40 50 60 70 (sorted)</td></tr>
+<tr><td>Pre-order</td><td>node, left, right</td><td>50 30 20 40 70 60</td></tr>
+<tr><td>Post-order</td><td>left, right, node</td><td>20 40 30 60 70 50</td></tr>
+</tbody></table>
+<p><b>Deleting a node:</b> a leaf is simply removed. A node with one child is replaced by that child. A node with two children is replaced by the smallest value in its right subtree (its in-order successor).</p>
+<details class="qc"><summary><span>Quick check</span> Sketch the BST made by inserting 40, 20, 60, 10, 30 in that order.</summary><div class="ans"><b>Answer</b> 40 at the root; 20 left of 40 and 60 right of 40; 10 left of 20 and 30 right of 20.</div></details>
+<label class="got"><input type="checkbox" data-got="b414"> I can do this</label>
+</div></section>
+<h2 class="gh" data-group="exam">Paper 2 in Java</h2>
+<section class="topic" id="p2" data-level="SL" data-group="exam">
+<div class="code">Paper 2</div>
+<div class="tb">
+<h3>Paper 2 in Java: what to expect </h3>
+<table class="stack"><thead><tr><th></th><th>SL</th><th>HL</th></tr></thead><tbody>
+<tr><td>Time</td><td>1 hour 15 minutes</td><td>2 hours</td></tr>
+<tr><td>Marks</td><td>50</td><td>80</td></tr>
+<tr><td>Weighting</td><td>35%</td><td>40%</td></tr>
+<tr><td>Content</td><td>Theme B, SL topics</td><td>Theme B, SL and HL topics</td></tr>
+</tbody></table>
+<ul>
+<li>All questions are compulsory. There is a Java version (option A) and a Python version (option B). Answer <b>only</b> the Java option.</li>
+<li>The first question is the same for SL and HL. It tests algorithmic thinking and does <b>not</b> need any code.</li>
+<li>Pseudocode is not required. A "describe" question can be answered by describing the steps in words.</li>
+<li>Some questions forbid certain built-in functions. The paper says clearly which ones. Be ready to write searches and sorts yourself.</li>
+<li><b>Syntax:</b> small errors may not lose marks, and the same error repeated is penalised at most once. Errors that change how the code runs, such as <code>=</code> instead of <code>==</code>, may lose marks.</li>
+</ul>
+<details class="qc"><summary><span>Quick check</span> State which question on Paper 2 does not need you to write code.</summary><div class="ans"><b>Answer</b> The first question, which tests algorithmic thinking.</div></details>
+<label class="got"><input type="checkbox" data-got="p2"> I can do this</label>
+</div></section>
+<section class="topic" id="terms" data-level="SL" data-group="exam">
+<div class="code">Command terms</div>
+<div class="tb">
+<h3>Command terms </h3>
+<p>The command term tells you how much to write. The number is the assessment objective level: 1 is recall, 3 is the deepest.</p>
+<table class="stack"><thead><tr><th>Term</th><th>Level</th><th>What to do</th></tr></thead><tbody><tr><td><b>Calculate</b></td><td>2</td><td>Find a numerical answer and show the working.</td></tr><tr><td><b>Compare</b></td><td>3</td><td>Give the similarities between two or more items, referring to all of them throughout.</td></tr><tr><td><b>Construct</b></td><td>3</td><td>Show information in a diagram or in logical form, such as code.</td></tr><tr><td><b>Deduce</b></td><td>3</td><td>Reach a conclusion from the information given.</td></tr><tr><td><b>Define</b></td><td>1</td><td>Give the precise meaning of a word or concept.</td></tr><tr><td><b>Describe</b></td><td>2</td><td>Give a detailed account.</td></tr><tr><td><b>Discuss</b></td><td>3</td><td>Give a balanced review with a range of arguments, and a clear, supported conclusion.</td></tr><tr><td><b>Distinguish</b></td><td>2</td><td>Make the differences between two or more things clear.</td></tr><tr><td><b>Estimate</b></td><td>2</td><td>Find an approximate value.</td></tr><tr><td><b>Evaluate</b></td><td>3</td><td>Weigh up the strengths and limitations.</td></tr><tr><td><b>Explain</b></td><td>3</td><td>Give a detailed account, including reasons or causes.</td></tr><tr><td><b>Identify</b></td><td>2</td><td>Pick out an answer from a number of possibilities.</td></tr><tr><td><b>Justify</b></td><td>3</td><td>Give valid reasons or evidence for an answer or conclusion.</td></tr><tr><td><b>Label</b></td><td>1</td><td>Add labels to a diagram.</td></tr><tr><td><b>List</b></td><td>1</td><td>Give a sequence of brief answers, with no explanation.</td></tr><tr><td><b>Outline</b></td><td>2</td><td>Give a brief account or summary.</td></tr><tr><td><b>Sketch</b></td><td>3</td><td>Draw a labelled diagram that shows the general shape or relationship.</td></tr><tr><td><b>State</b></td><td>1</td><td>Give a specific name, value or short answer, with no explanation.</td></tr><tr><td><b>Suggest</b></td><td>3</td><td>Propose a solution or possible answer.</td></tr><tr><td><b>To what extent</b></td><td>3</td><td>Consider the merits of an argument or idea, with a clear, supported conclusion.</td></tr><tr><td><b>Trace</b></td><td>2</td><td>Follow and record the actions of an algorithm.</td></tr></tbody></table>
+<details class="qc"><summary><span>Quick check</span> Distinguish between <i>describe</i> and <i>explain</i>.</summary><div class="ans"><b>Answer</b> Describe means give a detailed account of what happens. Explain means give a detailed account and also the reasons or causes.</div></details>
+<label class="got"><input type="checkbox" data-got="terms"> I can do this</label>
+</div></section>
+<div class="pager"><button id="prev" type="button"></button><button id="next" type="button"></button></div>
+</main>
+</div></div>
+
+<footer class="band"><div class="wrap">
+<p>Based on the IB Diploma Programme Computer Science guide and FAQ (first assessment 2027), Theme B: Computational thinking and problem-solving. All Java examples were compiled and run with standard Java; outputs are shown in the comments.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='ibcs-java-ref';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+S.got=S.got||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* syntax highlighting */
+const KW='abstract|boolean|break|case|catch|char|class|default|do|double|else|extends|final|finally|for|if|import|int|new|null|private|protected|public|return|static|super|switch|this|throw|throws|true|false|try|void|while';
+const RX=new RegExp('(//.*$)|("(?:\\\\.|[^"\\\\])*")|(\'(?:\\\\.|[^\'\\\\])\')|\\b('+KW+')\\b|\\b(String|Scanner|ArrayList|HashSet|HashMap|Integer|Math|System|FileWriter|FileReader|BufferedReader|File|IOException|InputMismatchException)\\b|\\b(\\d+(?:\\.\\d+)?)\\b','gm');
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+for(const p of $$('pre.j')){
+ const raw=p.textContent;let out='',last=0;
+ raw.replace(RX,(m,c,s,ch,k,ty,n,i)=>{out+=esc(raw.slice(last,i));const cls=c?'c':(s||ch)?'s':k?'k':ty?'t':'n';out+='<span class="'+cls+'">'+esc(m)+'</span>';last=i+m.length;return m});
+ out+=esc(raw.slice(last));p.innerHTML=out;
+ const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copy';
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(raw);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)};
+ p.appendChild(b)}
+
+/* level, search and one-topic view */
+let level=S.level||'HL';
+const order=()=>$$('.topic').filter(t=>level==='HL'||t.dataset.level!=='HL').map(t=>t.id);
+const title=id=>{const t=document.getElementById(id);return t?t.querySelector('h3').firstChild.textContent.trim():''};
+let cur=null;
+function show(id,scroll){
+ const ids=order();if(!ids.includes(id))id=ids[0];cur=id;S.last=id;save();
+ const t=document.getElementById(id);
+ $$('.topic').forEach(x=>x.classList.toggle('cur',x===t));
+ $$('.gh').forEach(h=>h.classList.toggle('cur',h.dataset.group===t.dataset.group));
+ $$('.tile').forEach(x=>{x.classList.toggle('cur',x.dataset.t===id);x.toggleAttribute('aria-current',x.dataset.t===id)});
+ $$('aside a').forEach(a=>a.classList.toggle('on',a.dataset.n===id));
+ const i=ids.indexOf(id),pv=ids[i-1],nx=ids[i+1];
+ const P=$('#prev'),N=$('#next');
+ P.disabled=!pv;N.disabled=!nx;
+ P.innerHTML=pv?'<span>← Previous</span>'+esc(title(pv)):'';N.innerHTML=nx?'<span>Next →</span>'+esc(title(nx)):'';
+ P.onclick=()=>go(pv);N.onclick=()=>go(nx);
+ if(scroll)$('#view').scrollIntoView({block:'start'})}
+const go=id=>{if(location.hash==='#'+id)show(id,true);else location.hash=id};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='top'){$('#top').scrollIntoView();return}if(document.getElementById(h)?.classList.contains('topic'))show(h,true)});
+$('#tomap').onclick=e=>{e.preventDefault();$('#top').scrollIntoView({behavior:'smooth'})};
+const apply=()=>{
+ const q=$('#q').value.trim().toLowerCase();
+ $$('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===level));
+ $('#lvnote').textContent=level==='SL'?'Showing SL topics only. Switch to HL to see the HL-only topics.':'Showing SL and HL topics. HL-only topics have a red corner.';
+ const match=id=>!q||document.getElementById(id).textContent.toLowerCase().includes(q);
+ let shown=0;
+ for(const el of $$('.tile')){const lvOK=level==='HL'||el.dataset.level!=='HL';el.classList.toggle('hide',!lvOK);const m=lvOK&&match(el.dataset.t);el.classList.toggle('off',lvOK&&!m);if(m)shown++}
+ for(const r of $$('.mrow'))r.classList.toggle('hide',!r.querySelector('.tile:not(.hide)'));
+ for(const li of $$('aside li[data-level]')){const id=li.querySelector('a').dataset.n;li.classList.toggle('hide',!(level==='HL'||li.dataset.level!=='HL')||!match(id))}
+ for(const g of $$('aside .ng')) g.classList.toggle('hide',!g.querySelector('li[data-level]:not(.hide)'));
+ $('#none').classList.toggle('hide',shown>0);
+ progress();show(cur||S.last||'first',false)};
+$$('[data-lv]').forEach(b=>b.onclick=()=>{level=b.dataset.lv;S.level=level;save();apply()});
+$('#q').addEventListener('input',apply);
+
+/* progress */
+function progress(){
+ const ids=order();
+ $('#tot').textContent=ids.length;$('#done').textContent=ids.filter(i=>S.got[i]).length;
+ for(const t of $$('.tile')) t.classList.toggle('got',!!S.got[t.dataset.t]);
+ for(const a of $$('aside a')) a.classList.toggle('got',!!S.got[a.dataset.n])}
+for(const c of $$('[data-got]')){c.checked=!!S.got[c.dataset.got];c.onchange=()=>{S.got[c.dataset.got]=c.checked;save();progress()}}
+const h0=location.hash.slice(1);if(document.getElementById(h0)?.classList.contains('topic'))cur=h0;
+apply();
+}
+</script>
+</body>
+</html>
