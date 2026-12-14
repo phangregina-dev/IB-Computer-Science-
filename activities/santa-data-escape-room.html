@@ -48,6 +48,7 @@ h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;text-w
         <span class="chip">IB CS · A1.2 Data representation</span>
         <span class="chip" id="timer">⏱ 00:00</span>
         <span class="chip" id="prog">0 / 5 locks open</span>
+        <a class="chip" href="#guide" style="color:#fff;text-decoration:none">📖 Study guide</a>
       </div>
     </div>
     <svg class="door" viewBox="0 0 320 340" role="img" aria-label="Workshop door with five padlocks">
@@ -180,6 +181,7 @@ table.ref{border-collapse:collapse;font-size:15px;margin-top:6px}table.ref td,ta
     <label class="f" style="margin-top:12px">(c) Explain why increasing the bit depth would reduce the crackle. [2 marks]
       <textarea id="a5e" rows="3" placeholder="Write 2 linked points"></textarea>
     </label>
+    <div class="row"><button id="open5">Open lock 5</button></div>
     <details class="hint"><summary>Hint</summary>(a) Size in bits = sample rate × bit depth × seconds × channels. Then ÷ 8. (c) Think about how many levels each sample can store, and how close each sample is to the real sound wave.</details>
   </section>
 </main>
@@ -199,15 +201,169 @@ table.ref{border-collapse:collapse;font-size:15px;margin-top:6px}table.ref td,ta
     <p id="fp">Open all five locks to get your completion code.</p>
     <div id="fin" class="hide">
       <div class="code" id="code"></div>
-      <p>Copy your hand-in below and paste it into the Google Classroom assignment.</p>
+      <p id="sendp"><span id="smsg" style="font-weight:800"></span></p>
+      <div class="row" id="sendrow"><button id="send">Send to my teacher</button></div>
+      <p>Also copy your hand-in below and paste it into the Google Classroom assignment.</p>
       <pre id="handin"></pre>
       <div class="row"><button id="copy">Copy hand-in</button><span id="cmsg" style="font-weight:800"></span></div>
     </div>
   </div>
 </section>
 
+<style>
+.guide{padding:36px 0 56px}
+.guide>.wrap>h2{font-size:clamp(34px,5vw,46px);color:var(--pine)}
+:root[data-theme=dark] .guide>.wrap>h2{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .guide>.wrap>h2{color:var(--gold)}}
+.guide .lock h3{font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;color:var(--berry);margin:0 0 10px;line-height:1.1}
+.guide p{margin:0 0 12px}
+.tw{overflow-x:auto;margin:6px 0 14px}
+table.g{border-collapse:collapse;font-size:15px;width:100%;min-width:520px}
+table.g th,table.g td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.g th{background:light-dark(#f1ece0,#10342a)}
+.guide a{color:var(--berry);font-weight:700}
+.guide ol li,.guide ul li{margin-bottom:6px}
+.back{display:inline-block;margin-top:8px;font-weight:800}
+</style>
+<section class="guide" id="guide">
+  <div class="wrap">
+    <h2>Study guide: A1.2 Data representation</h2>
+    <p style="color:var(--soft)">Key ideas, formulas, websites and videos for A1.2.1 and A1.2.2.</p>
+
+    <div class="lock">
+      <h3>What the syllabus asks</h3>
+      <div class="tw"><table class="g">
+        <tr><th>Statement</th><th>Command term</th><th>What it covers</th></tr>
+        <tr><td>A1.2.1 Describe the principal methods of representing data</td><td><strong>Describe</strong>: give a detailed account</td><td>Integers in binary and hexadecimal; converting binary and hex integers to and from decimal; converting between binary and hex</td></tr>
+        <tr><td>A1.2.2 Explain how binary is used to store data</td><td><strong>Explain</strong>: give a detailed account including reasons or causes</td><td>The basics of binary encoding and how it affects storage and retrieval; how integers, strings, characters, images, audio and video are stored in binary</td></tr>
+      </table></div>
+      <p>In the exam you will also see <strong>Calculate</strong> (work out a number, showing working), <strong>Identify</strong> (pick out the answer) and <strong>Determine</strong> (get the only possible answer) on questions like these.</p>
+    </div>
+
+    <div class="lock">
+      <h3>A1.2.1 Binary, decimal and hexadecimal</h3>
+      <p>Computers store everything as bits (0 or 1) because each circuit is either off or on. Hexadecimal is a short way for people to write binary.</p>
+      <div class="tw"><table class="g">
+        <tr><th>Base</th><th>Digits</th><th>Place values (right to left)</th><th>Example: 173</th></tr>
+        <tr><td>Decimal (base 10)</td><td>0–9</td><td>1, 10, 100</td><td>173</td></tr>
+        <tr><td>Binary (base 2)</td><td>0, 1</td><td>1, 2, 4, 8, 16, 32, 64, 128</td><td>10101101</td></tr>
+        <tr><td>Hexadecimal (base 16)</td><td>0–9, A–F (A = 10 … F = 15)</td><td>1, 16, 256</td><td>AD</td></tr>
+      </table></div>
+      <p><strong>Key words:</strong> bit = one binary digit; nibble = 4 bits; byte = 8 bits. One hex digit = exactly one nibble.</p>
+      <p><strong>Decimal → binary:</strong> write the place values 128 64 32 16 8 4 2 1. Put a 1 under each one you need to make the number, and 0 under the rest. 173 = 128 + 32 + 8 + 4 + 1 = 10101101.</p>
+      <p><strong>Binary → decimal:</strong> add up the place values that have a 1. 00101101 = 32 + 8 + 4 + 1 = 45.</p>
+      <p><strong>Binary → hex:</strong> split into nibbles from the right, then turn each nibble into one hex digit. 1010 1101 → 10 13 → AD.</p>
+      <p><strong>Hex → binary:</strong> turn each hex digit into 4 bits. 3F → 0011 1111.</p>
+      <p><strong>Hex → decimal:</strong> first digit × 16, plus second digit. B4 = 11 × 16 + 4 = 180.</p>
+      <p><strong>Decimal → hex:</strong> divide by 16. The whole number is the first digit, the remainder is the second. 180 ÷ 16 = 11 remainder 4 → B4.</p>
+      <p><strong>Why use hex?</strong> It is shorter than binary, easier to read, and less likely to be copied wrong. It converts to binary directly. You see it in colour codes (#1E90FF), memory addresses and MAC addresses.</p>
+      <p><strong>Range:</strong> n bits can store 2<sup>n</sup> different values. 8 bits store 256 values: 0 to 255 (00 to FF in hex).</p>
+    </div>
+
+    <div class="lock">
+      <h3>A1.2.2 How binary stores data</h3>
+      <p>All data is stored as binary. The same bits mean different things depending on the encoding, which is how the program has been told to read them. 01000001 is 65 as an integer and "A" as an ASCII character.</p>
+      <p><strong>Binary encoding and its impact on storage and retrieval.</strong> Every extra bit doubles the number of values you can store, but it also makes the data bigger. A larger file takes more storage space and takes longer to load or send. Data must be read back with the same encoding it was saved with, otherwise it comes out as nonsense.</p>
+      <div class="tw"><table class="g">
+        <tr><th>Data</th><th>How it is stored in binary</th><th>What makes the file bigger</th></tr>
+        <tr><td>Integers</td><td>A fixed number of bits per number, using binary place values. 8 bits store 0–255.</td><td>More bits per number</td></tr>
+        <tr><td>Characters</td><td>A character set gives each character a number. ASCII uses 7 bits (128 characters), stored in one byte. Unicode uses up to 32 bits, so it can store every language and emoji.</td><td>Using Unicode instead of ASCII</td></tr>
+        <tr><td>Strings</td><td>A sequence of characters, one code after another. "HI" in ASCII = 01001000 01001001.</td><td>More characters</td></tr>
+        <tr><td>Images</td><td>A grid of pixels. Each pixel's colour is stored as a binary number. Colour depth = bits per pixel. 24-bit colour = 8 bits each for red, green and blue, about 16.7 million colours.</td><td>Higher resolution, more colour depth</td></tr>
+        <tr><td>Audio</td><td>The sound wave is measured (sampled) many times a second. Each sample's height (amplitude) is stored as a binary number. Sample rate = samples per second (Hz). Bit depth = bits per sample.</td><td>Higher sample rate, higher bit depth, longer clip, more channels (stereo = 2)</td></tr>
+        <tr><td>Video</td><td>A sequence of images (frames) shown quickly, usually with an audio track. Frame rate = frames per second (fps).</td><td>Higher resolution, colour depth or frame rate, longer clip</td></tr>
+      </table></div>
+      <p><strong>Why more bits = better quality:</strong></p>
+      <ul>
+        <li>Higher <strong>colour depth</strong> → more colours can be shown → the image looks more realistic.</li>
+        <li>Higher <strong>sample rate</strong> → more measurements per second → high-pitched sounds are captured more accurately.</li>
+        <li>Higher <strong>bit depth</strong> → more amplitude levels → each sample is closer to the real sound wave → less noise.</li>
+      </ul>
+      <p>Files also hold <strong>metadata</strong> (for example width, height and colour depth of an image), so real file sizes are a little bigger than the calculation.</p>
+    </div>
+
+    <div class="lock">
+      <h3>Key formulas and units</h3>
+      <p>All these formulas give the size in <strong>bits</strong>, so divide by 8 to get bytes. Leaving the answer in bits is the most common mistake.</p>
+      <div class="tw"><table class="g">
+        <tr><th>What</th><th>Formula (bits)</th><th>Worked example</th></tr>
+        <tr><td>Number of values</td><td>2<sup>n</sup>, where n = number of bits</td><td>8 bits → 2<sup>8</sup> = 256 values</td></tr>
+        <tr><td>Image</td><td>width × height × colour depth</td><td>640 × 480 × 24 = 7,372,800 bits = 921,600 bytes</td></tr>
+        <tr><td>Audio</td><td>sample rate × bit depth × seconds × channels</td><td>22,050 × 16 × 5 × 1 = 1,764,000 bits = 220,500 bytes</td></tr>
+        <tr><td>Text</td><td>number of characters × bits per character</td><td>5 letters × 8 = 40 bits = 5 bytes</td></tr>
+        <tr><td>Video (uncompressed, no sound)</td><td>width × height × colour depth × frame rate × seconds</td><td>100 × 100 × 24 × 30 × 2 = 14,400,000 bits = 1,800,000 bytes</td></tr>
+      </table></div>
+      <p><strong>Units:</strong> 1 byte = 8 bits. 1 kilobyte (kB) = 1,000 bytes, 1 megabyte (MB) = 1,000 kB. Some questions use binary units instead: 1 kibibyte (KiB) = 1,024 bytes. Use whichever the question gives.</p>
+    </div>
+
+    <div class="lock">
+      <h3>Websites and interactive practice</h3>
+      <p>The first five sites are written for the IB 2027 syllabus. The rest are GCSE or A-level pages that match this content closely.</p>
+      <div class="tw"><table class="g">
+        <tr><th>Site</th><th>Covers</th><th>Level</th></tr>
+        <tr><td><a href="https://faq.computersciencewiki.org/index.php/home/article/a1.2.1-describe-the-principal-methods-of-representing-data" target="_blank" rel="noopener">Computer Science Wiki: A1.2.1</a></td><td>Binary, hex, conversions</td><td>IB 2027</td></tr>
+        <tr><td><a href="https://faq.computersciencewiki.org/index.php/home/article/a1.2.2-explain-how-binary-is-used-to-store-data" target="_blank" rel="noopener">Computer Science Wiki: A1.2.2</a></td><td>Integers, characters, strings, images, audio, video</td><td>IB 2027</td></tr>
+        <tr><td><a href="https://www.revisiondojo.com/ib/ib-computer-science-new/ib-computer-science-new-a1-2-1-principal-methods-of-representing-data/notes" target="_blank" rel="noopener">RevisionDojo: A1.2.1 notes</a> and <a href="https://www.revisiondojo.com/ib/ib-computer-science-new/ib-computer-science-new-a1-2-1-principal-methods-of-representing-data/flashcards" target="_blank" rel="noopener">flashcards</a></td><td>Notes and flashcards for A1.2.1</td><td>IB 2027</td></tr>
+        <tr><td><a href="https://www.revisiondojo.com/ib/ib-computer-science-new/ib-computer-science-new-a1-2-2-how-binary-is-used-to-store-data/notes" target="_blank" rel="noopener">RevisionDojo: A1.2.2 notes</a></td><td>Notes and exam-style questions for A1.2.2</td><td>IB 2027</td></tr>
+        <tr><td><a href="https://hackmd.io/@dprieto/A1-2-notes" target="_blank" rel="noopener">A1.2 teacher notes by David Prieto</a></td><td>IB teacher's notes with extra video and conversion links</td><td>IB 2027</td></tr>
+        <tr><td><a href="https://www.savemyexams.com/gcse/computer-science/aqa/20/revision-notes/3-fundamentals-of-data-representation/units-of-information/representing-images" target="_blank" rel="noopener">Save My Exams: Representing images</a></td><td>Pixels, colour depth, image file size</td><td>GCSE</td></tr>
+        <tr><td><a href="https://www.savemyexams.com/gcse/computer-science/aqa/20/revision-notes/3-fundamentals-of-data-representation/units-of-information/representing-sound" target="_blank" rel="noopener">Save My Exams: Representing sound</a></td><td>Sample rate, bit depth, sound file size</td><td>GCSE</td></tr>
+        <tr><td><a href="https://en.wikibooks.org/wiki/A-level_Computing_2009/AQA/Problem_Solving,_Programming,_Data_Representation_and_Practical_Exercise/Fundamentals_of_Data_Representation/Sampled_sound" target="_blank" rel="noopener">Wikibooks: Sampled sound</a></td><td>Sampling diagrams and sound clips at different sample rates</td><td>A-level</td></tr>
+        <tr><td><a href="https://learningnetwork.cisco.com/s/binary-game" target="_blank" rel="noopener">Cisco Binary Game</a></td><td>Timed decimal ↔ binary practice (game)</td><td>Practice</td></tr>
+      </table></div>
+    </div>
+
+    <div class="lock">
+      <h3>Videos</h3>
+      <p>Watch them in this order: the number systems first, then how each type of data is stored.</p>
+      <div class="tw"><table class="g">
+        <tr><th>Video</th><th>Covers</th><th>Length</th></tr>
+        <tr><td><a href="https://thecrashcourse.com/courses/representing-numbers-and-letters-with-binary-crash-course-computer-science-4/" target="_blank" rel="noopener">Crash Course Computer Science #4: Representing numbers and letters with binary</a></td><td>Bits, bytes, binary numbers, ASCII and Unicode</td><td>10 min 38 s</td></tr>
+        <tr><td><a href="https://craigndave.org/videos/ocr-alevel-slr13-converting-between-binary-hex-and-denary/" target="_blank" rel="noopener">Craig'n'Dave: Converting between binary, hex and denary</a></td><td>All the conversions in A1.2.1 ("denary" = decimal)</td><td>Short</td></tr>
+        <tr><td><a href="https://craigndave.org/videos/gcse-aqa-slr13-converting-between-decimal-and-2-digit-hexadecimal/" target="_blank" rel="noopener">Craig'n'Dave: Converting between decimal and hex</a></td><td>Decimal ↔ 2-digit hex, step by step</td><td>About 7 min</td></tr>
+        <tr><td><a href="https://www.thenational.academy/pupils/programmes/computing-secondary-year-10-gcse-ocr/units/representation-of-text-images-and-sound/lessons/representing-bitmap-images/video" target="_blank" rel="noopener">Oak National Academy: Representing bitmap images</a></td><td>Pixels, resolution, colour depth, with a quiz</td><td>Full lesson</td></tr>
+        <tr><td><a href="https://thenational.academy/pupils/programmes/computing-secondary-year-10-gcse-aqa/units/representation-of-text-images-and-sound/lessons/representing-sound/video" target="_blank" rel="noopener">Oak National Academy: Representing sound</a></td><td>Sampling, sample rate, bit depth, with a quiz</td><td>Full lesson</td></tr>
+      </table></div>
+    </div>
+
+    <div class="lock">
+      <h3>Exam-style practice questions</h3>
+      <p>Try each question on paper, then open the answers to check. Show your working on every <strong>Calculate</strong> question.</p>
+      <ol>
+        <li><strong>Calculate</strong> the 8-bit binary and hexadecimal values of 157. [2]</li>
+        <li><strong>Determine</strong> the decimal value of the hexadecimal number 7B. [1]</li>
+        <li><strong>Identify</strong> the red, green and blue values, in decimal, of the colour #FF8000. [1]</li>
+        <li><strong>State</strong> how many different values can be stored using 12 bits. [1]</li>
+        <li><strong>Calculate</strong> the file size, in bytes, of an uncompressed image that is 1024 × 768 pixels with a colour depth of 16 bits. [2]</li>
+        <li><strong>Calculate</strong> the file size, in bytes, of a 30-second stereo sound clip with a sample rate of 44,100 Hz and a bit depth of 16 bits. [2]</li>
+        <li><strong>Outline</strong> why hexadecimal is used to write colour codes. [2]</li>
+        <li><strong>Explain</strong> why a message containing emoji cannot be stored using ASCII. [2]</li>
+        <li><strong>Describe</strong> how a sound wave is stored in binary. [3]</li>
+        <li><strong>Explain</strong> the effect on file size of doubling both the width and height of an image. [2]</li>
+      </ol>
+      <details class="hint ans"><summary>Show answers</summary>
+        <ol>
+          <li>157 = 128 + 16 + 8 + 4 + 1 = <strong>10011101</strong> (1). 1001 | 1101 = 9 | 13 = <strong>9D</strong> (1).</li>
+          <li>7 × 16 + 11 = <strong>123</strong>.</li>
+          <li>Red <strong>255</strong>, green <strong>128</strong>, blue <strong>0</strong>.</li>
+          <li>2<sup>12</sup> = <strong>4,096</strong>.</li>
+          <li>1024 × 768 × 16 = 12,582,912 bits (1). ÷ 8 = <strong>1,572,864 bytes</strong> (1).</li>
+          <li>44,100 × 16 × 30 × 2 = 42,336,000 bits (1). ÷ 8 = <strong>5,292,000 bytes</strong> (1).</li>
+          <li>Each hex digit stands for 4 bits, so a 24-bit colour fits in 6 hex digits (1). This is shorter and easier for people to read and type than binary, with fewer mistakes (1).</li>
+          <li>ASCII uses 7 bits, so it can only store 128 characters (1). Emoji are not in this set; they need Unicode, which uses more bits per character (1).</li>
+          <li>The sound wave is measured (sampled) at regular intervals (1). The amplitude of each sample is stored as a binary number using a fixed number of bits, the bit depth (1). The number of samples taken each second is the sample rate (1).</li>
+          <li>Doubling width and height makes 4 times as many pixels (1), so the file is 4 times bigger (1).</li>
+        </ol>
+      </details>
+    </div>
+    <a class="back" href="#s1" style="color:var(--berry)">↑ Back to the escape room</a>
+  </div>
+</section>
+
 <script>
 {
+// TEACHER: paste your Google Apps Script web app URL between the quotes (ends in /exec).
+const TRACKER_URL='https://script.google.com/macros/s/AKfycbysPSXCzxMx3IeReEtqHbng1xp-dt3ei3eQHtBYrJWrhY2uYd6v26wN7Hrh4wZ6SOIy/exec';
 const $=id=>document.getElementById(id);
 const t0=Date.now();let tEnd=null;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -217,7 +373,7 @@ const H=v=>{let x=0x811c9dc5;for(const c of new TextEncoder().encode(v)){x^=c;x=
 const K={'1b':'920cb6b7','1h':'77da14c9','2r':'c3e7575d','2g':'87f05176','2b':'87f05176','3':'32f05724','4':'67719b2b','5':'6ce8b017','5c':'f70c4715'};
 const is=(v,k)=>v!==''&&H(v)===K[k];
 const solved=[false,false,false,false,false];const hints=new Set();
-document.querySelectorAll('details.hint').forEach((d,i)=>d.addEventListener('toggle',()=>{if(d.open)hints.add(d.closest('.lock').id)}));
+document.querySelectorAll('details.hint:not(.ans)').forEach((d,i)=>d.addEventListener('toggle',()=>{if(d.open)hints.add(d.closest('.lock').id)}));
 function say(i,ok,msg){const m=$('m'+i);m.className='st '+(ok?'good':'bad');m.textContent=msg}
 function open(i){if(solved[i-1])return;solved[i-1]=true;$('s'+i).classList.add('done');$('L'+i).classList.add('open');
   const nx=$('s'+(i+1));if(nx)nx.classList.remove('locked');
@@ -236,21 +392,40 @@ function check(){
   const a4=$('a4').value.trim().toUpperCase();
   if(a4){if(is(a4,'4')){say(4,true,'✔ Message restored — the elves can read it!');open(4)}else say(4,false,'Decode each byte to decimal, then look up the letter.')}
   const a5=n($('a5').value),c5=$('a5c').value,e5=$('a5e').value.trim();
-  if(a5||c5){const okA=is(a5,'5'),okC=is(c5,'5c');
-    if(okA&&okC&&e5.split(/\s+/).length>=12){say(5,true,'✔ The jingle plays clearly!');open(5)}
-    else if(okA&&okC)say(5,true,'(a) and (b) correct — now write your explanation in (c) to open the lock.');
+  if(!solved[4]&&(a5||c5)){const okA=is(a5,'5'),okC=is(c5,'5c');
+    if(okA&&okC)say(5,true,'(a) and (b) correct — write your explanation in (c), then press Open lock 5.');
     else say(5,false,(okA?'(a) correct. ':a5==='640000'?'(a) is in bits — convert to bytes. ':a5?'(a) not yet. ':'')+(okC?'(b) correct.':c5?'(b) think about which setting captures high frequencies.':''))}
 }
 document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',check));
+$('open5').addEventListener('click',()=>{
+  if(!solved[3])return;
+  const okA=is(n($('a5').value),'5'),okC=is($('a5c').value,'5c'),words=$('a5e').value.trim().split(/\s+/).filter(Boolean).length;
+  if(!okA||!okC){say(5,false,'Get (a) and (b) right first.');return}
+  if(words<12){say(5,false,'Your explanation needs at least 12 words — write 2 linked points.');return}
+  say(5,true,'✔ The jingle plays clearly!');open(5)});
 function finish(){tEnd=Date.now();clearInterval(tick);const secs=Math.floor((tEnd-t0)/1000);
   $('doorTxt').textContent='OPEN!';$('fh').textContent='Ho ho ho — the sleigh is free!';
   $('fp').textContent='You opened all five locks in '+fmt(secs)+'.';
+  build();
+  if(!TRACKER_URL)$('sendrow').classList.add('hide');
+  $('fin').classList.remove('hide');$('fin').scrollIntoView({behavior:'smooth',block:'center'});
+  send()}
+let sent=false,rec=null;
+function build(){const secs=Math.floor((tEnd-t0)/1000);
   const who=$('who').value.trim()||'(no name entered)';
   let hsh=0;for(const ch of who+secs)hsh=(hsh*31+ch.charCodeAt(0))%46656;
   const code='XMAS-'+hsh.toString(36).toUpperCase().padStart(3,'0')+'-'+fmt(secs).replace(':','');
   $('code').textContent=code;
-  $('handin').textContent=`Santa's Data Escape Room — completed\nName: ${who}\nCode: ${code}\nTime: ${fmt(secs)}\nHints opened: ${hints.size}\n\nLock 5(c) Explain:\n${$('a5e').value.trim()}`;
-  $('fin').classList.remove('hide');$('fin').scrollIntoView({behavior:'smooth',block:'center'})}
+  rec={name:who,code,time:fmt(secs),hints:hints.size,explain:$('a5e').value.trim()};
+  $('handin').textContent=`Santa's Data Escape Room — completed\nName: ${rec.name}\nCode: ${code}\nTime: ${rec.time}\nHints opened: ${rec.hints}\n\nLock 5(c) Explain:\n${rec.explain}`}
+async function send(){
+  if(!TRACKER_URL||sent)return;
+  if(!$('who').value.trim()){$('smsg').textContent='Type your name in the box at the top, then press Send to my teacher.';return}
+  build();$('send').disabled=true;$('smsg').textContent='Sending…';
+  try{await fetch(TRACKER_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)});
+    sent=true;$('smsg').textContent='✔ Sent to your teacher.';$('sendrow').classList.add('hide')}
+  catch(e){$('send').disabled=false;$('smsg').textContent='Could not send — check your internet and press Send again.'}}
+$('send').addEventListener('click',send);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('handin').textContent);$('cmsg').textContent='Copied ✔'}catch(e){const r=document.createRange();r.selectNodeContents($('handin'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('cmsg').textContent='Text selected — press Ctrl/Cmd + C (or tap Copy).'}});
 }
 </script>
