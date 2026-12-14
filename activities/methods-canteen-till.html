@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods: Canteen Till</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, busy school canteen at lunchtime; short, direct instructions.
+   IDEA: the page is a canteen till and its printed receipt roll.
+   PICTURE: a working "method machine" till: arguments go in, return values come out.
+   COLOUR and TYPE: receipt-paper white, ink black, price-sticker yellow, tomato-red stamp; Archivo wide + JetBrains Mono.
+   LAYOUT: till across the top, sticky step tabs, each step a receipt-edged band, info sheet as a drawer of cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--paper:light-dark(#ffffff,#1b1b1b);--ink:light-dark(#141414,#f2f2f2);
+--soft:light-dark(#5d5d5d,#b4b4b4);--line:light-dark(#d9d9d9,#3a3a3a);--yel:#ffd23f;--yelInk:#141414;
+--red:light-dark(#d7263d,#ff5a6e);--ok:light-dark(#1d7a46,#5fd08f);--band:light-dark(#f4f4f2,#181818);
+--code:light-dark(#141414,#0b0b0b);--codeInk:#f2f2f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:118%;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700;margin-top:1.2em}
+p{max-width:70ch}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.92em;background:light-dark(#f0f0ee,#262626);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);color:var(--codeInk);padding:16px;border-radius:10px;font-size:14px;line-height:1.5;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.yel{background:var(--yel);color:var(--yelInk);border-color:var(--yelInk)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{font-size:16px;border:2px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:92px;resize:vertical}
+label{font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+/* header */
+.top{background:var(--yel);color:var(--yelInk)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.top p{font-size:17px}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.who div{flex:1 1 200px}
+.who input{border-color:var(--yelInk);background:#fff;color:#141414}
+.who label{color:var(--yelInk)}
+/* till machine */
+.till{background:var(--code);color:var(--codeInk);border-radius:18px;padding:18px;box-shadow:0 18px 0 -8px rgba(0,0,0,.25)}
+.till h3{margin:0 0 10px;font-size:15px;font-weight:600;color:#bdbdbd;font-stretch:100%}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.keys button{background:#262626;color:#fff;border-color:#3d3d3d;text-align:left;font-weight:600;font-size:14px;line-height:1.25}
+.keys button b{display:block;color:var(--yel);font-size:13px}
+.keys button[aria-pressed=true]{border-color:var(--yel)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.box{border:2px dashed #4b4b4b;border-radius:12px;padding:10px;font-family:"JetBrains Mono",monospace;font-size:13px;min-height:96px;transition:border-color .3s,background .3s}
+.box.on{border-color:var(--yel);border-style:solid;background:#22200f}
+.box .sig{color:#9be7ff}
+.box .val{display:block;margin-top:6px;font-size:22px;color:var(--yel);font-weight:600}
+.qty{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qty button{background:#262626;color:#fff;border-color:#3d3d3d;min-width:44px;padding:8px}
+.qty output{font:600 20px "JetBrains Mono",monospace;min-width:2ch;text-align:center}
+.till .msg{min-height:1.6em;color:#ffb3bd;font-size:14px;margin:8px 0}
+.receipt{background:#fff;color:#141414;font:13px/1.5 "JetBrains Mono",monospace;padding:12px 14px 18px;margin-top:12px;border-radius:4px;
+-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;
+mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.receipt .row{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.tillbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tillbtns button{font-size:14px}
+.chip{display:inline-block;background:var(--yel);color:#141414;border-radius:6px;padding:0 6px;font-weight:600}
+/* sticky step tabs */
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);align-items:center}
+nav.steps a{flex:none;text-decoration:none;font-weight:700;padding:8px 12px;border-radius:999px;border:2px solid transparent;font-size:15px;white-space:nowrap}
+nav.steps a.done::after{content:" ✓";color:var(--ok)}
+nav.steps a.now{border-color:var(--ink);background:var(--yel);color:var(--yelInk)}
+.timer{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.timer output{font:600 18px "JetBrains Mono",monospace;min-width:5ch;text-align:right}
+.timer button{min-height:38px;padding:4px 12px;font-size:14px}
+.bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .5s}
+/* step bands */
+section.step{border-bottom:2px dashed var(--line)}
+section.step:nth-of-type(even){background:var(--band)}
+.head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.tag{font:600 14px "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:6px;white-space:nowrap}
+.lead{font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:16px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0 18px}
+.res a{display:block;text-decoration:none;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.res a b{display:block}.res a span{color:var(--soft);font-size:14px}
+.res a.seen{border-color:var(--ok)}.res a.seen b::after{content:" · opened";color:var(--ok);font-weight:600;font-size:13px}
+.q{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.q .qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.q .qh b{font-size:17px}
+.mk{font:600 14px "JetBrains Mono",monospace;color:var(--soft);white-space:nowrap}
+.help{font-size:14px;color:var(--soft)}
+.help a{font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.fb{font-weight:700;margin-top:8px;min-height:1.4em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+input.ok{border-color:var(--ok)}input.no{border-color:var(--red)}
+.trace input{font-family:"JetBrains Mono",monospace;font-size:15px;min-width:70px}
+.trace td:first-child{white-space:nowrap}
+.reqs{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.reqs li{display:flex;gap:10px;align-items:flex-start}
+.reqs li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:1px}
+.reqs li.met::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 4px var(--paper)}
+.plan td{padding:6px 4px}.plan input,.plan select{padding:7px 8px}
+.plan td:last-child{width:52px}
+.plan .del{min-height:40px;padding:4px 10px;border-color:var(--line)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.picks label{display:flex;gap:10px;border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:400;cursor:pointer}
+.picks input{width:22px;height:22px;flex:none;margin-top:2px}
+.picks label:has(input:checked){border-color:var(--ink);background:var(--yel);color:var(--yelInk)}
+.tests input[type=checkbox]{width:24px;height:24px}
+.copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:800 15px Archivo;font-stretch:120%;padding:4px 10px;border-radius:8px;transform:rotate(-4deg)}
+/* info drawer */
+details.info{background:var(--paper);border:2px solid var(--line);border-radius:14px;margin:10px 0}
+details.info summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:18px;font-stretch:115%;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.info summary::after{content:"+";font-size:22px;line-height:1}
+details.info[open] summary::after{content:"–"}
+details.info .in{padding:0 16px 16px}
+.err td:first-child code{white-space:normal}
+.saved{flex:none;font:600 13px "JetBrains Mono",monospace;padding:5px 10px;border-radius:999px;white-space:nowrap;color:var(--soft)}
+.saved.ok{color:var(--ok)}
+.saved.no{background:var(--red);color:#fff}
+.warn{background:var(--red);color:#fff;padding:12px max(5vw,16px);font-weight:600}
+.warn[hidden]{display:none}
+.bk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bk label.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer}
+.bk label.filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.bk input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+details.paste summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{background:var(--ink);color:var(--bg)}
+footer p{margin:0}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}
+.flow{grid-template-columns:minmax(0,1fr)}.timer output{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top band">
+<div class="wrap">
+<div>
+<p class="mono" style="margin:0 0 8px;font-size:14px">Year 12 IB Computer Science · Java</p>
+<h1>Methods: give the Canteen Till a tidy kitchen</h1>
+<p>Last lesson you built a till where <code>main</code> does every job. Today you find out how programmers split a program into <b>methods</b>, then you decide how to split the till yourself.</p>
+<p><b>Try the till first:</b> pick an item and watch values go <i>into</i> each method and come back <i>out</i>.</p>
+<div class="who">
+<div><label for="nm">Your name</label><input id="nm" data-k="name" autocomplete="name"></div>
+<button class="pri" data-go="explore">Start Step 1</button>
+</div>
+</div>
+
+<div class="till" aria-label="Method machine: an interactive canteen till">
+<h3>Method machine · BSJ Canteen Till</h3>
+<div class="keys" id="keys"></div>
+<div class="flow">
+<div class="box" id="bxPrice"><span class="sig">int getPrice(int option)</span><br>argument in: <span id="argOpt">–</span><span class="val" id="retPrice">returns –</span></div>
+<div class="box" id="bxLine"><span class="sig">int lineTotal(int price, int qty)</span><br>arguments in: <span id="argLine">–</span><span class="val" id="retLine">returns –</span></div>
+</div>
+<div class="qty"><span>Quantity</span><button id="qm" aria-label="Less">−</button><output id="qv">1</output><button id="qp" aria-label="More">+</button><button class="yel" id="addB" style="margin-left:auto">Add to order</button></div>
+<p class="msg" id="tmsg" role="status"></p>
+<div class="tillbtns"><button class="yel" id="rcB">Call printReceipt(…)</button><button id="clrB" style="background:#262626;color:#fff;border-color:#3d3d3d">New order</button></div>
+<div class="receipt" id="rcpt" aria-live="polite"><div class="row"><span>Order</span><span id="rsub">Rp 0</span></div><div id="rlines" style="color:#666">No items yet</div></div>
+</div>
+</div>
+</header>
+
+<nav class="steps" aria-label="Lesson steps">
+<div class="wrap">
+<a href="#explore" data-s="explore">1 Explore</a>
+<a href="#check" data-s="check">2 Check</a>
+<a href="#build" data-s="build">3 Build</a>
+<a href="#reflect" data-s="reflect">4 Reflect</a>
+<a href="#homework" data-s="homework">Homework</a>
+<a href="#info" data-s="info">Info sheet</a>
+<span id="saveSt" class="saved" role="status">Saving on</span>
+<div class="timer"><output id="clock" aria-label="Lesson time left">40:00</output><button id="tB">Start timer</button></div>
+</div>
+<div class="bar"><i id="barI"></i></div>
+<p class="warn" id="warn" hidden>This browser is not saving your answers (are you in private browsing?). Before you leave, press <a href="#backup">Save my work</a> or Copy all my answers.</p>
+</nav>
+
+<main>
+<section class="step band" id="explore"><div class="wrap">
+<div class="head"><span class="tag">3–10 min</span><h2>Step 1: Explore</h2></div>
+<p class="lead">In this lesson, we will focus on understanding methods. First, focus on what a method is and why it is needed in a program. Then explore the advantages of using methods, and whether there are any downsides.</p>
+<p>Open <b>at least one</b> article and <b>at least one</b> video. You don't have to finish a video: stop when you can fill in your notes.</p>
+<h3>Read</h3>
+<div class="res" id="read"></div>
+<h3>Watch</h3>
+<div class="res" id="watch"></div>
+<h3>My notes (in your own words)</h3>
+<div class="grid2" id="notes"></div>
+</div></section>
+
+<section class="step band" id="check"><div class="wrap">
+<div class="head"><span class="tag">10–17 min</span><h2>Step 2: Check your understanding</h2><span class="mk">17 marks</span></div>
+<p>Answer the questions in any order. Press <b>Check</b> on questions 1–3 for instant feedback. For questions 4–6, compare your answer with the information sheet section shown, then improve it.</p>
+<div class="card" style="margin-top:12px"><b>Worked example</b>
+<pre><code>public static int lineTotal(int price, int qty) {   // returns an int, 2 parameters
+    return price * qty;
+}
+// in main:
+int cost = lineTotal(25000, 2);   // arguments 25000 and 2
+System.out.println(cost);         // 50000</code></pre></div>
+
+<div class="q"><div class="qh"><b>1. State</b><span class="mk">[3]</span></div>
+<p>For the method header <code>public static double average(int total, int count)</code>, state:</p>
+<div class="fields">
+<div><label for="q1a">(a) the name of the method</label><input id="q1a" data-k="q1a"></div>
+<div><label for="q1b">(b) its return type</label><input id="q1b" data-k="q1b"></div>
+<div><label for="q1c">(c) the number of parameters</label><input id="q1c" data-k="q1c" inputmode="numeric"></div>
+</div>
+<div class="copyrow"><button data-chk="1">Check</button><span class="help">Help: <a href="#i1">Info 1</a></span></div><p class="fb" id="fb1" role="status"></p></div>
+
+<div class="q"><div class="qh"><b>2. Identify</b><span class="mk">[2]</span></div>
+<p>In the line <code>int cost = lineTotal(8000, 3);</code>, identify:</p>
+<div class="fields">
+<div><label for="q2a">(a) the arguments</label><input id="q2a" data-k="q2a"></div>
+<div><label for="q2b">(b) the value stored in <code>cost</code></label><input id="q2b" data-k="q2b" inputmode="numeric"></div>
+</div>
+<div class="copyrow"><button data-chk="2">Check</button><span class="help">Help: <a href="#i2">Info 2</a></span></div><p class="fb" id="fb2" role="status"></p></div>
+
+<div class="q"><div class="qh"><b>3. Trace</b><span class="mk">[4]</span></div>
+<p>Trace the code. Fill in the value of each variable after each line, and any output. Leave a box empty if nothing changes there.</p>
+<pre><code>public static int doubleIt(int n) {
+    n = n * 2;
+    return n;
+}
+// in main:
+int x = 5;
+int y = doubleIt(x);
+System.out.println(x + " " + y);
+y = doubleIt(y) + 1;
+System.out.println(y);</code></pre>
+<div class="scroll"><table class="trace" style="margin-top:10px"><thead><tr><th>Line</th><th>x</th><th>y</th><th>Output</th></tr></thead><tbody id="trace"></tbody></table></div>
+<div class="copyrow"><button data-chk="3">Check</button><span class="help">Help: <a href="#i2">Info 2</a> (the method gets a copy)</span></div><p class="fb" id="fb3" role="status"></p></div>
+
+<div class="q"><div class="qh"><b>4. Distinguish</b><span class="mk">[2]</span></div>
+<label for="q4">Distinguish between a <code>void</code> method and a method that returns a value.</label>
+<textarea id="q4" data-k="q4"></textarea><p class="help">Self-check: <a href="#i2">Info 2</a>. Did you describe <b>both</b> kinds?</p></div>
+
+<div class="q"><div class="qh"><b>5. Distinguish</b><span class="mk">[2]</span></div>
+<label for="q5">Distinguish between a local variable and a global variable.</label>
+<textarea id="q5" data-k="q5"></textarea><p class="help">Self-check: <a href="#i3">Info 3</a>. Did you say where each is declared and where it can be used?</p></div>
+
+<div class="q"><div class="qh"><b>6. Identify and explain</b><span class="mk">[4]</span></div>
+<p>Each snippet has an error. Identify the error and explain how to fix it.</p>
+<p>(a) <code>public static void getTax(int price) { return price / 10; }</code></p>
+<textarea id="q6a" data-k="q6a" aria-label="Answer to 6(a)"></textarea>
+<p>(b) <code>printReceipt(name, subtotal);</code> when the header is <code>printReceipt(String name, int items, int subtotal)</code></p>
+<textarea id="q6b" data-k="q6b" aria-label="Answer to 6(b)"></textarea>
+<p class="help">Self-check: the fix-it table in <a href="#i5">Info 5</a>.</p></div>
+</div></section>
+
+<section class="step band" id="build"><div class="wrap">
+<div class="head"><span class="tag">17–35 min</span><h2>Step 3: Build your own methods</h2><span class="mk">10 marks</span></div>
+<p class="lead">The till works, but <code>main</code> does every job. <b>You</b> decide how to split it into methods. It must still work exactly the same.</p>
+<p><b>Choose your starting point:</b> your own finished till from last lesson, or this one. Copy it into a new NetBeans file called <code>CanteenTill.java</code>.</p>
+<div class="copyrow"><button id="cpCode">Copy starter code</button><span id="cpMsg" class="help" role="status"></span></div>
+<pre id="starter"><code></code></pre>
+
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3 style="margin-top:0">1. Plan before you code</h3>
+<p>Find groups of lines in <code>main</code> that each do one job. Add a row for each method.</p>
+<div class="scroll"><table class="plan stack"><thead><tr><th>Method name</th><th>Parameters</th><th>Returns</th><th>Its one job</th><th></th></tr></thead><tbody id="plan"></tbody></table></div>
+<button id="addRow" style="margin-top:10px">+ Add a method</button>
+</div>
+<div class="card"><h3 style="margin-top:0">Your plan must have…</h3>
+<p class="help">These tick themselves as you fill in your plan.</p>
+<ul class="reqs" id="reqs"></ul>
+<p class="help">Also: keep variables local (send values in with parameters, back with <code>return</code>). <a href="#i3">Info 3</a> · steps in <a href="#i5">Info 5</a></p>
+<p id="planStamp"></p>
+</div>
+</div>
+
+<h3>2. Build</h3>
+<p>Write one method at a time, above <code>main</code>. Run the program after each one.</p>
+<h3>3. Test</h3>
+<div class="scroll"><table class="tests stack"><thead><tr><th>Test</th><th>Input</th><th>Expected result</th><th>Pass?</th></tr></thead><tbody>
+<tr><td>Normal</td><td>Ayu; 2 × nasi goreng, 3 × iced tea; 0</td><td>5 items, subtotal Rp 74000</td><td><input type="checkbox" data-k="t1" aria-label="Normal test passed"></td></tr>
+<tr><td>Invalid</td><td>Menu choice 7</td><td>Invalid choice, try again. then the menu again</td><td><input type="checkbox" data-k="t2" aria-label="Invalid test passed"></td></tr>
+<tr><td>Boundary</td><td>0 straight away</td><td>0 items, subtotal Rp 0</td><td><input type="checkbox" data-k="t3" aria-label="Boundary test passed"></td></tr>
+</tbody></table></div>
+<p class="help">Tip: the method machine at the top of the page shows the same results. Try it with the test inputs.</p>
+
+<h3>4. Choose a challenge</h3>
+<div class="picks">
+<label><input type="checkbox" data-k="c1"><span><b>Valid quantity.</b> Write <code>isValidQty(int qty)</code> that returns <code>true</code> only for 1 to 10, and keep asking until the quantity is valid.</span></label>
+<label><input type="checkbox" data-k="c2"><span><b>New menu item.</b> Add a fifth item. Count how many methods you had to change, and note why.</span></label>
+<label><input type="checkbox" data-k="c3"><span><b>Your own idea.</b> Add a feature using a new method, such as cash paid and change given.</span></label>
+</div>
+<label for="cnote" style="display:block;margin-top:12px">Challenge notes</label><textarea id="cnote" data-k="cnote"></textarea>
+
+<h3>How Step 3 is marked</h3>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th style="text-align:right">Marks</th></tr></thead><tbody>
+<tr><td>Plan table completed before coding, with a clear job for each method</td><td style="text-align:right">2</td></tr>
+<tr><td>At least four working methods, each doing one job</td><td style="text-align:right">2</td></tr>
+<tr><td>Parameters and return values used correctly (one <code>void</code>, one returning a value, one with two or more parameters)</td><td style="text-align:right">2</td></tr>
+<tr><td><code>main</code> calls the methods and variables are kept local</td><td style="text-align:right">2</td></tr>
+<tr><td>All three tests pass</td><td style="text-align:right">2</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="step band" id="reflect"><div class="wrap">
+<div class="head"><span class="tag">35–40 min</span><h2>Step 4: Reflect and hand in</h2><span class="mk">6 marks</span></div>
+<div class="q"><div class="qh"><b>7(a) Outline</b><span class="mk">[4]</span></div>
+<p>Outline two benefits of splitting a program into methods. Give the benefit, then a short reason. <span class="help"><a href="#i4">Info 4</a></span></p>
+<label for="q7a1">Benefit 1</label><textarea id="q7a1" data-k="q7a1"></textarea>
+<label for="q7a2">Benefit 2</label><textarea id="q7a2" data-k="q7a2"></textarea></div>
+<div class="q"><div class="qh"><b>7(b) Outline</b><span class="mk">[2]</span></div>
+<label for="q7b">Outline one downside of using methods. Use your Step 1 notes.</label><textarea id="q7b" data-k="q7b"></textarea></div>
+
+<div class="card"><h3 style="margin-top:0">Hand in on Google Classroom</h3>
+<ol><li>Press <b>Copy all my answers</b>, then paste them into your Google Classroom assignment.</li><li>Upload your <code>CanteenTill.java</code> file as well.</li></ol>
+<div class="copyrow"><button class="pri" id="cpAll">Copy all my answers</button><span id="allMsg" class="help" role="status"></span></div>
+<p class="help">Your answers are saved in this browser as you type. They are not sent to your teacher until you hand them in.</p>
+</div>
+
+<div class="card" id="backup" style="margin-top:16px"><h3 style="margin-top:0">Keep a backup of your work</h3>
+<p>Your work is saved on <b>this device, in this browser</b> only. To carry on at home or on another device, save a backup and open it there.</p>
+<div class="bk"><button class="pri" id="bkFile">Save my work to a file</button><label class="filebtn">Open saved work<input type="file" id="bkOpen" accept=".json,application/json"></label></div>
+<p class="help">If nothing downloads, use a backup code instead: copy it, paste it into a Google Doc, and paste it back here later.</p>
+<div class="bk"><button id="bkCopy">Copy backup code</button></div>
+<details class="paste"><summary>Paste a backup code</summary>
+<label for="bkText">Backup code</label><textarea id="bkText" spellcheck="false"></textarea>
+<div class="bk"><button id="bkLoad">Load this code</button></div>
+</details>
+<p class="fb" id="bkMsg" role="status"></p>
+</div>
+</div></section>
+
+<section class="step band" id="homework"><div class="wrap">
+<div class="head"><h2>Homework: construct</h2><span class="mk">choose at least one · 4 marks each</span></div>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">8. <code>isOpen(int hour)</code></h3>
+<p>Construct a method that returns <code>true</code> if the canteen is open (from 7 to 15 inclusive) and <code>false</code> otherwise. Call it from <code>main</code>. <span class="help"><a href="#i2">Info 2</a></span></p>
+<table><thead><tr><th>Input</th><th>Expected</th></tr></thead><tbody><tr><td>6</td><td>false</td></tr><tr><td>7</td><td>true</td></tr><tr><td>15</td><td>true</td></tr><tr><td>16</td><td>false</td></tr></tbody></table></div>
+<div class="card"><h3 style="margin-top:0">9. <code>applyDiscount(int subtotal)</code></h3>
+<p>Construct a method that returns the subtotal with 10% off when it is Rp 100000 or more. Store 100000 as a global <code>final</code> constant. <span class="help"><a href="#i2">Info 2</a>, <a href="#i3">Info 3</a></span></p>
+<table><thead><tr><th>Input</th><th>Expected</th></tr></thead><tbody><tr><td>120000</td><td>108000</td></tr><tr><td>50000</td><td>50000</td></tr></tbody></table></div>
+</div>
+</div></section>
+
+<section class="step band" id="info"><div class="wrap">
+<div class="head"><h2>Information sheet</h2></div>
+<p>Open a section when you are stuck. Questions link straight to the section that helps.</p>
+
+<details class="info" id="i1"><summary>1. What a method is and how to write one</summary><div class="in">
+<p>A <b>method</b> is a named block of code that does one job. In other languages it is called a function. You write it once, then <b>call</b> it by its name whenever you need that job done.</p>
+<pre><code>public static int lineTotal(int price, int qty) {
+    return price * qty;
+}</code></pre>
+<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Part</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>public static</code></td><td><code>public static</code></td><td>Write this for every method this term. You will learn why in the OOP unit.</td></tr>
+<tr><td>Return type</td><td><code>int</code></td><td>The type of value sent back. <code>void</code> if nothing is sent back.</td></tr>
+<tr><td>Name</td><td><code>lineTotal</code></td><td>Starts with a small letter and describes the job.</td></tr>
+<tr><td>Parameters</td><td><code>(int price, int qty)</code></td><td>The values the method needs, each with a type. <code>()</code> if none.</td></tr>
+<tr><td>Body</td><td><code>{ return price * qty; }</code></td><td>The code that does the job.</td></tr>
+</tbody></table></div>
+<p><b>Where:</b> inside the class, outside <code>main</code>. Put methods above <code>main</code>.<br><b>How a call works:</b> Java jumps to the method, runs it, then comes back to the next line.</p>
+</div></details>
+
+<details class="info" id="i2"><summary>2. Parameters, arguments and return values</summary><div class="in">
+<p>A <b>parameter</b> is the variable in the method header. An <b>argument</b> is the actual value sent when you call the method.</p>
+<pre><code>public static int getPrice(int option) {   // option is the PARAMETER
+    int price = 0;
+    switch (option) {
+        case 1: price = 25000; break;
+        case 2: price = 22000; break;
+        default: price = 0;
+    }
+    return price;                           // the RETURN VALUE
+}
+int p = getPrice(2);                        // 2 is the ARGUMENT; p becomes 22000</code></pre>
+<ul><li>Send the same <b>number</b> of arguments as there are parameters, in the same <b>order</b>, with matching <b>types</b>.</li>
+<li>The method gets a <b>copy</b> of each argument's value. Changing the parameter does not change the variable in <code>main</code>.</li>
+<li>When Java reaches <code>return</code>, the method stops and sends the value back. A method with a return type must reach a <code>return</code> on every path.</li></ul>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th><code>void</code> method</th><th>Returns a value</th></tr></thead><tbody>
+<tr><td>Header</td><td><code>static void printMenu()</code></td><td><code>static int getPrice(int option)</code></td></tr>
+<tr><td>Sends a value back?</td><td>No</td><td>Yes, with <code>return</code></td></tr>
+<tr><td>How to call it</td><td><code>printMenu();</code></td><td><code>int p = getPrice(2);</code></td></tr>
+<tr><td>Typical job</td><td>Print something</td><td>Calculate or check something</td></tr>
+</tbody></table></div>
+<p>A method can return a <code>boolean</code>, which is useful for checks: <code>public static boolean isPass(int mark) { return mark >= 50; }</code></p>
+</div></details>
+
+<details class="info" id="i3"><summary>3. Scope: local and global variables</summary><div class="in">
+<p>The <b>scope</b> of a variable is the part of the program where it can be used.</p>
+<pre><code>public class Shop {
+    public static final int MAX_QTY = 10;   // GLOBAL: in the class, outside all methods
+
+    public static int getPrice(int option) {
+        int price = 0;                       // LOCAL to getPrice
+        return price;
+    }
+    public static void main(String[] args) {
+        int subtotal = 0;                    // LOCAL to main
+        System.out.println(MAX_QTY);         // OK
+        System.out.println(price);           // ERROR: price only exists in getPrice
+    }
+}</code></pre>
+<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th></th><th>Local</th><th>Global</th></tr></thead><tbody>
+<tr><td>Declared</td><td>Inside a method (parameters too)</td><td>In the class, outside all methods</td></tr>
+<tr><td>Used by</td><td>Only that method</td><td>Every method in the class</td></tr>
+<tr><td>Exists</td><td>While the method runs</td><td>The whole time the program runs</td></tr>
+</tbody></table></div>
+<p><b>Good practice:</b> keep variables local, so one method cannot change another method's data by accident. Global <code>final</code> constants are fine because they never change.</p>
+</div></details>
+
+<details class="info" id="i4"><summary>4. Why we use methods (modularisation)</summary><div class="in">
+<p><b>Modularisation</b> means splitting a program into small parts, each doing one job. In Java, each part is a method.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Benefit</th><th>Why it helps</th></tr></thead><tbody>
+<tr><td>Easier to read</td><td>Each method has one clear job and a name that says what it does.</td></tr>
+<tr><td>Reuse</td><td>Call the method again instead of copying the same code.</td></tr>
+<tr><td>Easier to test and debug</td><td>Test each method on its own, so errors are easier to find.</td></tr>
+<tr><td>Easier to maintain</td><td>A change, such as a new price, is made in one place only.</td></tr>
+<tr><td>Teamwork</td><td>Different programmers can write different methods at the same time.</td></tr>
+</tbody></table></div>
+<p><b>Exam tip:</b> for <b>Outline</b>, give the benefit and one short reason, for example: "Code can be reused, because a method can be called many times instead of copying the same lines."</p>
+</div></details>
+
+<details class="info" id="i5"><summary>5. Fix-it table, refactoring steps and command terms</summary><div class="in">
+<div class="scroll"><table class="stack err"><thead><tr><th>Error message</th><th>Usually means</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>incompatible types: unexpected return value</code></td><td>A <code>void</code> method returns a value</td><td>Change <code>void</code> to the right type, or remove the value</td></tr>
+<tr><td><code>missing return statement</code></td><td>Not every path reaches <code>return</code></td><td>Add a <code>return</code> at the end or in every branch</td></tr>
+<tr><td><code>method … cannot be applied to given types</code></td><td>Wrong number, order or type of arguments</td><td>Match the arguments to the parameters</td></tr>
+<tr><td><code>void cannot be converted to int</code></td><td>You stored the result of a <code>void</code> method</td><td>Call it on its own line, or give it a return type</td></tr>
+<tr><td><code>cannot find symbol</code></td><td>Spelling, or a local variable used outside its method</td><td>Check spelling and capitals; pass or return the value</td></tr>
+</tbody></table></div>
+<h3>Steps for splitting a program into methods</h3>
+<ol><li>Run the program and write down what the tests give.</li><li>Find a group of lines that does one job.</li><li>Decide what it needs (parameters) and gives back (return type or <code>void</code>).</li><li>Write the method above <code>main</code> and move the lines into it.</li><li>Replace the lines in <code>main</code> with a call.</li><li>Run the tests again. Same results? Do the next method.</li></ol>
+<h3>Command terms</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Term</th><th>What to do</th></tr></thead><tbody>
+<tr><td>State</td><td>Give a short answer, with no explanation.</td></tr>
+<tr><td>Identify</td><td>Pick out the answer from the code or options.</td></tr>
+<tr><td>Trace</td><td>Follow the code line by line and fill in the table.</td></tr>
+<tr><td>Distinguish</td><td>Give the difference, covering both things.</td></tr>
+<tr><td>Outline</td><td>Give the point and a brief reason.</td></tr>
+<tr><td>Construct</td><td>Write and run the code.</td></tr>
+</tbody></table></div>
+</div></details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p>Year 12 IB Computer Science · Theme B · B2.3.4 Functions and modularisation</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='y12-methods-till';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S));ok=localStorage.getItem(KEY)!==null}catch(e){ok=false}
+ const el=document.getElementById('saveSt');if(el){el.className='saved '+(ok?'ok':'no');el.textContent=ok?'Saved '+hhmm(new Date()):'Not saving'}
+ const w=document.getElementById('warn');if(w)w.hidden=ok};
+{let ok=true;try{const t='__t';localStorage.setItem(t,'1');ok=localStorage.getItem(t)==='1';localStorage.removeItem(t)}catch(e){ok=false}
+ if(!ok){document.getElementById('warn').hidden=false;const el=document.getElementById('saveSt');el.className='saved no';el.textContent='Not saving'}}
+const filled=k=>String(S[k]||'').trim().length>3;
+
+/* ---------- content ---------- */
+const READ=[
+['W3Schools','Java Methods','https://www.w3schools.com/java/java_methods.asp'],
+['GeeksforGeeks','Methods in Java','https://www.geeksforgeeks.org/java/methods-in-java/'],
+['Programiz','Java Methods','https://www.programiz.com/java-programming/methods'],
+['Simplilearn','An Introduction to Methods in Java','https://www.simplilearn.com/tutorials/java-tutorial/methods-in-java']];
+const WATCH=[
+['Alex Lee','Methods in Java Tutorial #26','https://youtu.be/cCgOESMQe44'],
+['Neso Academy','Methods in Java','https://www.youtube.com/watch?v=r0SewFmbCUI']];
+const NOTES=[['n1','What is a method?'],['n2','Why does a program need methods?'],['n3','Advantages of using methods'],['n4','Downsides of using methods'],['n5','Which resource helped me most, and why?']];
+const TRACE=[['int x = 5;','tr1x','tr1y','tr1o'],['int y = doubleIt(x);','tr2x','tr2y','tr2o'],['System.out.println(x + " " + y);','tr3x','tr3y','tr3o'],['y = doubleIt(y) + 1;','tr4x','tr4y','tr4o'],['System.out.println(y);','tr5x','tr5y','tr5o']];
+const MENU=[[1,'Nasi goreng',25000],[2,'Mie ayam',22000],[3,'Fruit cup',12000],[4,'Iced tea',8000],[7,'Option 7',null]];
+const STARTER=`import java.util.Scanner;
+
+public class CanteenTill {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+
+        System.out.println("=== BSJ Canteen Till ===");
+        System.out.print("Customer name: ");
+        String name = in.nextLine();
+
+        int subtotal = 0;
+        int itemCount = 0;
+        int choice;
+
+        do {
+            System.out.println("1. Nasi goreng   Rp 25000");
+            System.out.println("2. Mie ayam      Rp 22000");
+            System.out.println("3. Fruit cup     Rp 12000");
+            System.out.println("4. Iced tea      Rp 8000");
+            System.out.println("0. Finish order");
+            System.out.print("Choice: ");
+            choice = in.nextInt();
+
+            int price = 0;
+            switch (choice) {
+                case 1: price = 25000; break;
+                case 2: price = 22000; break;
+                case 3: price = 12000; break;
+                case 4: price = 8000; break;
+                case 0: break;
+                default: System.out.println("Invalid choice, try again.");
+            }
+
+            if (price > 0) {
+                System.out.print("Quantity: ");
+                int qty = in.nextInt();
+                subtotal = subtotal + price * qty;
+                itemCount = itemCount + qty;
+                System.out.println("Running total: Rp " + subtotal);
+            }
+        } while (choice != 0);
+
+        System.out.println("=== Receipt ===");
+        System.out.println("Customer: " + name);
+        System.out.println("Items: " + itemCount);
+        System.out.println("Subtotal: Rp " + subtotal);
+    }
+}`;
+
+/* ---------- render ---------- */
+const resHTML=(arr,kind)=>arr.map((r,i)=>`<a href="${r[2]}" target="_blank" rel="noopener" data-k="${kind}${i}" class="${S[kind+i]?'seen':''}"><b>${esc(r[1])}</b><span>${esc(r[0])}</span></a>`).join('');
+$('#read').innerHTML=resHTML(READ,'rd');
+$('#watch').innerHTML=resHTML(WATCH,'wt');
+$('#notes').innerHTML=NOTES.map(n=>`<div><label for="${n[0]}">${esc(n[1])}</label><textarea id="${n[0]}" data-k="${n[0]}"></textarea></div>`).join('');
+$('#trace').innerHTML=TRACE.map(t=>`<tr><td><code>${esc(t[0])}</code></td>${t.slice(1).map(k=>`<td><input id="${k}" data-k="${k}" aria-label="${esc(t[0])} ${k.slice(-1)==='o'?'output':k.slice(-1)}"></td>`).join('')}</tr>`).join('');
+$('#starter code').textContent=STARTER;
+
+/* bind saved fields */
+const bindFields=()=>{for(const el of $$('input[data-k],textarea[data-k]')){const k=el.dataset.k;
+ if(el.type==='checkbox'){el.checked=!!S[k];el.onchange=()=>{S[k]=el.checked;save();progress()}}
+ else{if(S[k]!=null)el.value=S[k];el.oninput=()=>{S[k]=el.value;save();progress()}}}};
+bindFields();
+for(const a of $$('.res a')) a.addEventListener('click',()=>{S[a.dataset.k]=true;a.classList.add('seen');save();progress()});
+
+/* ---------- checks ---------- */
+const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+const mark=(el,ok)=>{el.classList.remove('ok','no');el.classList.add(ok?'ok':'no');return ok?1:0};
+const fb=(n,got,of,extra)=>{const p=$('#fb'+n);p.className='fb '+(got===of?'ok':'no');
+ p.textContent=got===of?`All ${of} correct. Nice work!`:`${got} of ${of} correct. ${extra}`;S['score'+n]=got;save();progress()};
+const CHECK={
+1(){let g=0;g+=mark($('#q1a'),norm($('#q1a').value)==='average');g+=mark($('#q1b'),norm($('#q1b').value)==='double');
+ g+=mark($('#q1c'),['2','two'].includes(norm($('#q1c').value)));fb(1,g,3,'Look again at the parts of the header in Info 1.')},
+2(){let g=0;const a=norm($('#q2a').value);g+=mark($('#q2a'),/8000/.test(a)&&/\b3\b/.test(a));
+ g+=mark($('#q2b'),norm($('#q2b').value).replace(/[^0-9]/g,'')==='24000');fb(2,g,2,'Arguments are the values inside the brackets of the call.')},
+3(){const want={tr1x:['5'],tr1y:[''],tr1o:[''],tr2x:['','5'],tr2y:['10'],tr2o:[''],tr3x:['','5'],tr3y:['','10'],tr3o:['5 10'],tr4x:['','5'],tr4y:['21'],tr4o:[''],tr5x:['','5'],tr5y:['','21'],tr5o:['21']};
+ let g=0;const ids=Object.keys(want);
+ for(const id of ids){const el=$('#'+id),v=norm(el.value);const ok=want[id].includes(v);el.classList.remove('ok','no');if(v!==''||!want[id].includes(''))el.classList.add(ok?'ok':'no');if(ok)g++}
+ const pct=g===ids.length;const p=$('#fb3');p.className='fb '+(pct?'ok':'no');
+ p.textContent=pct?'Trace correct. Did you notice x stays 5?':`Some boxes need another look (red). Hint: does changing n inside the method change x?`;
+ S.score3=pct?4:0;save();progress()}};
+for(const b of $$('[data-chk]')) b.onclick=()=>CHECK[b.dataset.chk]();
+
+/* ---------- plan builder ---------- */
+const TYPES=['void','int','double','boolean','String'];
+if(!Array.isArray(S.plan)||!S.plan.length) S.plan=[{n:'',p:'',r:'void',j:''},{n:'',p:'',r:'int',j:''},{n:'',p:'',r:'int',j:''},{n:'',p:'',r:'void',j:''}];
+const drawPlan=()=>{
+ $('#plan').innerHTML=S.plan.map((r,i)=>`<tr>
+<td><input data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="e.g. printMenu" aria-label="Method ${i+1} name"></td>
+<td><input data-i="${i}" data-f="p" value="${esc(r.p)}" placeholder="e.g. int option" aria-label="Method ${i+1} parameters"></td>
+<td><select data-i="${i}" data-f="r" aria-label="Method ${i+1} return type">${TYPES.map(t=>`<option${t===r.r?' selected':''}>${t}</option>`).join('')}</select></td>
+<td><input data-i="${i}" data-f="j" value="${esc(r.j)}" placeholder="one job" aria-label="Method ${i+1} job"></td>
+<td><button class="del" data-del="${i}" aria-label="Remove method ${i+1}">✕</button></td></tr>`).join('');
+ for(const el of $$('#plan [data-f]')) el.addEventListener('input',()=>{S.plan[+el.dataset.i][el.dataset.f]=el.value;save();reqs()});
+ for(const b of $$('#plan [data-del]')) b.onclick=()=>{S.plan.splice(+b.dataset.del,1);save();drawPlan()};
+ reqs()};
+const reqs=()=>{
+ const rows=S.plan.filter(r=>r.n.trim());
+ const params=r=>r.p.trim()===''?0:r.p.split(',').filter(x=>x.trim()).length;
+ const R=[
+ ['At least four methods as well as main',rows.filter(r=>r.n.trim()!=='main').length>=4],
+ ['At least one void method',rows.some(r=>r.r==='void')],
+ ['At least one method that returns a value',rows.some(r=>r.r!=='void')],
+ ['At least one method with two or more parameters',rows.some(r=>params(r)>=2)],
+ ['Every method has a job written',rows.length>0&&rows.every(r=>r.j.trim())]];
+ $('#reqs').innerHTML=R.map(x=>`<li class="${x[1]?'met':''}">${x[0]}</li>`).join('');
+ const all=R.every(x=>x[1]);S.planOK=all;
+ $('#planStamp').innerHTML=all?'<span class="stamp">Plan approved: start coding</span>':'';
+ progress()};
+$('#addRow').onclick=()=>{S.plan.push({n:'',p:'',r:'void',j:''});save();drawPlan();$$('#plan input')[S.plan.length*3-3]?.focus()};
+drawPlan();
+
+/* ---------- method machine ---------- */
+let opt=null,price=null,qty=1,sub=0,items=0,lines=[];
+const rp=n=>'Rp '+n.toLocaleString('en-GB');
+$('#keys').innerHTML=MENU.map(m=>`<button data-o="${m[0]}" aria-pressed="false"><b>${m[0]}</b>${esc(m[1])}</button>`).join('');
+const pulse=el=>{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),900)};
+const showLine=()=>{if(price){$('#argLine').innerHTML=`<span class="chip">${price}</span>, <span class="chip">${qty}</span>`;$('#retLine').textContent='returns '+price*qty}};
+for(const b of $$('#keys button')) b.onclick=()=>{
+ opt=+b.dataset.o;$$('#keys button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const m=MENU.find(x=>x[0]===opt);price=m[2]||0;
+ $('#argOpt').innerHTML=`<span class="chip">${opt}</span>`;$('#retPrice').textContent='returns '+price;pulse($('#bxPrice'));
+ if(price){$('#tmsg').textContent='';showLine();pulse($('#bxLine'))}
+ else{$('#argLine').textContent='–';$('#retLine').textContent='returns –';$('#tmsg').textContent='getPrice returned 0, so main prints: "Invalid choice, try again."'}};
+const setQ=d=>{qty=Math.min(10,Math.max(1,qty+d));$('#qv').textContent=qty;if(price){showLine();pulse($('#bxLine'))}};
+$('#qm').onclick=()=>setQ(-1);$('#qp').onclick=()=>setQ(1);
+const drawRc=()=>{$('#rsub').textContent=rp(sub);$('#rlines').innerHTML=lines.length?lines.map(l=>`<div class="row"><span>${l[1]} × ${esc(l[0])}</span><span>${rp(l[2])}</span></div>`).join(''):'<span style="color:#666">No items yet</span>'};
+$('#addB').onclick=()=>{if(!price){$('#tmsg').textContent=opt===null?'Pick an item first.':'Option 7 is not on the menu. Pick 1 to 4.';return}
+ const m=MENU.find(x=>x[0]===opt);const t=price*qty;sub+=t;items+=qty;lines.push([m[1],qty,t]);
+ $('#tmsg').textContent=`subtotal = subtotal + lineTotal(${price}, ${qty})  →  running total ${rp(sub)}`;drawRc()};
+$('#rcB').onclick=()=>{const nm=(S.name||'Ayu').trim()||'Ayu';
+ $('#rlines').innerHTML=`<div>=== Receipt ===</div><div>printReceipt("${esc(nm)}", ${items}, ${sub})</div><div>Customer: ${esc(nm)}</div><div>Items: ${items}</div><div>Subtotal: ${rp(sub)}</div>`;
+ $('#tmsg').textContent='printReceipt is void: it prints, but returns nothing.'};
+$('#clrB').onclick=()=>{opt=null;price=null;qty=1;sub=0;items=0;lines=[];$('#qv').textContent=1;$('#argOpt').textContent='–';$('#retPrice').textContent='returns –';$('#argLine').textContent='–';$('#retLine').textContent='returns –';$('#tmsg').textContent='';$$('#keys button').forEach(x=>x.setAttribute('aria-pressed','false'));drawRc()};
+
+/* ---------- progress ticks on tabs ---------- */
+function progress(){
+ const d={explore:(S.rd0||S.rd1||S.rd2||S.rd3)&&(S.wt0||S.wt1)&&NOTES.every(n=>filled(n[0])),
+ check:S.score1===3&&S.score2===2&&S.score3===4&&['q4','q5','q6a','q6b'].every(filled),
+ build:S.planOK&&S.t1&&S.t2&&S.t3,reflect:['q7a1','q7a2','q7b'].every(filled)};
+ for(const a of $$('nav.steps a')) a.classList.toggle('done',!!d[a.dataset.s])}
+progress();
+
+/* ---------- 40-minute timer ---------- */
+const MARKS=[[0,'explore'],[3,'explore'],[10,'check'],[17,'build'],[35,'reflect']];
+let left=40*60,tick=null;
+const showClock=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=`${m}:${String(s).padStart(2,'0')}`;
+ const used=40*60-left;$('#barI').style.width=(used/2400*100)+'%';
+ const min=used/60;let cur='explore';for(const m2 of MARKS) if(min>=m2[0]) cur=m2[1];
+ $$('nav.steps a').forEach(a=>a.classList.toggle('now',tick!==null&&a.dataset.s===cur))};
+$('#tB').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('#tB').textContent='Resume';showClock();return}
+ if(left<=0)left=40*60;$('#tB').textContent='Pause';tick=setInterval(()=>{left--;if(left<=0){left=0;clearInterval(tick);tick=null;$('#tB').textContent='Restart';$('#clock').textContent='Time!'}else showClock()},1000);showClock()};
+showClock();
+
+/* ---------- jump links open info drawers ---------- */
+const openHash=()=>{const h=location.hash.slice(1);const d=h&&document.getElementById(h);if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'start'})}};
+window.addEventListener('hashchange',openHash);openHash();
+for(const b of $$('[data-go]')) b.onclick=()=>document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'});
+
+/* ---------- copy ---------- */
+const copy=async(t,out)=>{try{await navigator.clipboard.writeText(t);out.textContent='Copied.'}catch(e){out.textContent='Copy blocked here: select the text and press Ctrl+C or Cmd+C.'}};
+$('#cpCode').onclick=()=>copy(STARTER,$('#cpMsg'));
+$('#cpAll').onclick=()=>{const v=k=>String(S[k]||'').trim()||'(no answer)';
+ const tr=TRACE.map(t=>`  ${t[0]}  x=${v(t[1])}  y=${v(t[2])}  output=${v(t[3])}`).join('\n');
+ const plan=S.plan.filter(r=>r.n.trim()).map(r=>`  ${r.r} ${r.n}(${r.p})  –  ${r.j}`).join('\n')||'  (no plan)';
+ const txt=`Methods worksheet – ${v('name')}
+STEP 1 NOTES
+${NOTES.map(n=>`- ${n[1]} ${v(n[0])}`).join('\n')}
+
+STEP 2
+1. (a) ${v('q1a')} (b) ${v('q1b')} (c) ${v('q1c')}
+2. (a) ${v('q2a')} (b) ${v('q2b')}
+3. Trace:
+${tr}
+4. ${v('q4')}
+5. ${v('q5')}
+6. (a) ${v('q6a')}
+   (b) ${v('q6b')}
+
+STEP 3 PLAN
+${plan}
+Tests passed: normal ${S.t1?'yes':'no'}, invalid ${S.t2?'yes':'no'}, boundary ${S.t3?'yes':'no'}
+Challenges: ${['c1','c2','c3'].filter(k=>S[k]).map(k=>({c1:'valid quantity',c2:'new menu item',c3:'own idea'})[k]).join(', ')||'none'}
+Challenge notes: ${v('cnote')}
+
+STEP 4
+7(a) 1. ${v('q7a1')}
+     2. ${v('q7a2')}
+7(b) ${v('q7b')}`;
+ copy(txt,$('#allMsg'))};
+
+/* ---------- backups ---------- */
+const APP='y12-methods-till';
+const pack=()=>JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S});
+const clean=d=>{const o={};if(!d||typeof d!=='object')return o;
+ for(const [k,v] of Object.entries(d)){if(!/^[a-z0-9]{1,12}$/i.test(k))continue;
+  if(k==='plan'){if(Array.isArray(v))o.plan=v.slice(0,20).map(r=>({n:String(r&&r.n||'').slice(0,80),p:String(r&&r.p||'').slice(0,200),r:TYPES.includes(r&&r.r)?r.r:'void',j:String(r&&r.j||'').slice(0,300)}));continue}
+  if(typeof v==='string')o[k]=v.slice(0,20000);else if(typeof v==='boolean'||typeof v==='number')o[k]=v}
+ return o};
+const refresh=()=>{for(const el of $$('input[data-k],textarea[data-k]')){const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]==null?'':S[k]}
+ for(const a of $$('.res a'))a.classList.toggle('seen',!!S[a.dataset.k]);
+ if(!Array.isArray(S.plan)||!S.plan.length)S.plan=[{n:'',p:'',r:'void',j:''},{n:'',p:'',r:'int',j:''},{n:'',p:'',r:'int',j:''},{n:'',p:'',r:'void',j:''}];
+ drawPlan();progress()};
+const bkMsg=(t,ok)=>{const m=$('#bkMsg');m.className='fb '+(ok?'ok':'no');m.textContent=t};
+const restore=text=>{let o;try{o=JSON.parse(String(text).trim())}catch(e){bkMsg('That is not a backup from this website. Check you copied all of it.',false);return}
+ if(!o||o.app!==APP||typeof o.data!=='object'){bkMsg('That backup is not from the Methods: Canteen Till website.',false);return}
+ S=clean(o.data);save();refresh();
+ const when=o.saved?new Date(o.saved):null;
+ bkMsg('Your work is back'+(when&&!isNaN(when)?' (saved '+when.toLocaleDateString('en-GB')+' at '+hhmm(when)+')':'')+'. It is now saved on this device too.',true)};
+let DL=null;
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const fileName=()=>{const nm=String(S.name||'my').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'my';return 'methods-till-'+nm+'-'+new Date().toISOString().slice(0,10)+'.json'};
+$('#bkFile').onclick=()=>{if(DL){DL.save({filename:fileName(),data:pack()}).then(()=>bkMsg('Saved. Keep the file somewhere safe, such as Google Drive.',true)).catch(e=>{const c=e&&e.code;
+  if(c==='declined')bkMsg('Not saved: the download was cancelled.',false);
+  else if(c==='rate_limited')bkMsg('Wait a moment, then try again.',false);
+  else bkMsg('Downloads are not available here. Use Copy backup code instead.',false)});return}
+ try{const b=new Blob([pack()],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');
+ a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ bkMsg('Download started. Keep the file somewhere safe, such as Google Drive. If nothing downloaded, use Copy backup code.',true)}catch(e){bkMsg('Downloads are blocked here. Use Copy backup code instead.',false)}};
+$('#bkOpen').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>500000){bkMsg('That file is too big to be a backup.',false);return}
+ const r=new FileReader();r.onload=()=>restore(r.result);r.onerror=()=>bkMsg('That file could not be opened.',false);r.readAsText(f);e.target.value=''};
+$('#bkCopy').onclick=()=>copy(pack(),$('#bkMsg'));
+$('#bkLoad').onclick=()=>{const t=$('#bkText').value;if(!t.trim()){bkMsg('Paste your backup code into the box first.',false);return}restore(t);$('#bkText').value=''};
+}
+</script>
+</body>
+</html>
