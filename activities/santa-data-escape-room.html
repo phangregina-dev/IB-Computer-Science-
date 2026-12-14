@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rescue Santa's corrupted data</title>
+<meta name="claude:search" content="A festive five-lock escape room for IB Diploma Computer Science students on data representation. Students convert decimal, binary and hexadecimal, read RGB hex colours, calculate image and audio file sizes and decode ASCII to unlock a snowy workshop door. Answers are checked as they type and a completion code is produced to hand in. Similar to a digital breakout or escape-room worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, festive, but exam-honest — every lock is a real IB-style question.
+   IDEA: the locked door of Santa's workshop; each solved lock falls off the door.
+   PICTURE: a big SVG workshop door with five padlocks that open as students solve.
+   COLOUR and TYPE: pine green field, cranberry accent, gold on solved; Mountains of Christmas titles, Nunito body.
+   LAYOUT: door + progress at top, then five lock cards in one column, then the hand-in card. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0c1f19);--card:light-dark(#ffffff,#13302700);--panel:light-dark(#ffffff,#163a2f);--ink:light-dark(#14231d,#eef4ef);--soft:light-dark(#4a5c54,#b5c7bd);--pine:#0f3b2e;--berry:#c8102e;--gold:#f2c14e;--ok:#1f8a4c;--line:light-dark(#d9d3c4,#2b5546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pine);color:#fff;padding:28px 0 32px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,52px);color:#fff}
+.hero p{color:#d6e6dc;margin:12px 0 0;max-width:46ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.door{width:100%;height:auto;display:block;max-height:360px}
+.lk{transition:transform .7s cubic-bezier(.5,-0.3,.6,1.4),opacity .7s}
+.lk.open{transform:translateY(240px) rotate(40deg);opacity:0}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.4px);background-size:60px 60px,37px 37px;opacity:.25;animation:fall 14s linear infinite}
+@keyframes fall{to{background-position:0 600px,20px 400px}}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.door{max-height:260px}}
+</style>
+<header class="hero">
+  <div class="snow"></div>
+  <div class="wrap">
+    <div>
+      <h1>Rescue Santa's corrupted data</h1>
+      <p>A glitch has scrambled the North Pole's computers and locked the workshop door. Open all five locks to get the sleigh out before Christmas Eve.</p>
+      <div class="meta">
+        <span class="chip">IB CS · A1.2 Data representation</span>
+        <span class="chip" id="timer">⏱ 00:00</span>
+        <span class="chip" id="prog">0 / 5 locks open</span>
+      </div>
+    </div>
+    <svg class="door" viewBox="0 0 320 340" role="img" aria-label="Workshop door with five padlocks">
+      <defs>
+        <linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#7a3b1c"/><stop offset="1" stop-color="#9c5228"/></linearGradient>
+        <g id="pad"><path d="M-11 -6v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#c9ced3" stroke-width="5"/><rect x="-17" y="-7" width="34" height="28" rx="5" fill="#f2c14e"/><rect x="-17" y="-7" width="34" height="6" rx="3" fill="#ffe08a"/><circle cy="7" r="3.5" fill="#6b4a12"/><rect x="-1.5" y="8" width="3" height="7" fill="#6b4a12"/></g>
+      </defs>
+      <path d="M20 340V120Q160 10 300 120V340Z" fill="#e8e1d2"/>
+      <path d="M40 340V128Q160 36 280 128V340Z" fill="url(#wd)"/>
+      <g stroke="#6a3216" stroke-width="3" opacity=".7"><line x1="80" y1="80" x2="80" y2="340"/><line x1="120" y1="62" x2="120" y2="340"/><line x1="160" y1="56" x2="160" y2="340"/><line x1="200" y1="62" x2="200" y2="340"/><line x1="240" y1="80" x2="240" y2="340"/></g>
+      <rect x="40" y="200" width="240" height="14" fill="#2b2b2b" opacity=".85"/>
+      <circle cx="160" cy="118" r="30" fill="none" stroke="#1f6b45" stroke-width="10"/>
+      <circle cx="160" cy="88" r="5" fill="#c8102e"/><circle cx="150" cy="90" r="4" fill="#c8102e"/>
+      <g class="lk" id="L1"><use href="#pad" x="70" y="200"/></g>
+      <g class="lk" id="L2"><use href="#pad" x="115" y="200"/></g>
+      <g class="lk" id="L3"><use href="#pad" x="160" y="200"/></g>
+      <g class="lk" id="L4"><use href="#pad" x="205" y="200"/></g>
+      <g class="lk" id="L5"><use href="#pad" x="250" y="200"/></g>
+      <text x="160" y="320" text-anchor="middle" fill="#ffe08a" font-family="Nunito" font-weight="800" font-size="16" id="doorTxt">LOCKED</text>
+    </svg>
+  </div>
+</header>
+
+<style>
+.name{margin:24px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.name label{font-weight:800}
+input,select,textarea{font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lock{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,28px);margin:22px 0;position:relative}
+.lock.done{border-color:var(--ok)}
+.lock h2{font-size:32px;color:var(--berry);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.cmd{font-family:Nunito,sans-serif;font-size:14px;font-weight:800;background:var(--pine);color:#fff;border-radius:6px;padding:3px 10px;white-space:nowrap}
+.syl{font-size:14px;color:var(--soft);margin:4px 0 12px}
+.story{background:light-dark(#fbf3e2,#1d4637);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+.f input{width:12em}
+.st{font-weight:800;min-height:1.5em;margin-top:6px}
+.st.good{color:var(--ok)}.st.bad{color:var(--berry)}
+details.hint{margin-top:10px}details.hint summary{cursor:pointer;color:var(--soft);font-weight:600;min-height:44px;display:flex;align-items:center}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--berry);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.recap{border-left:5px solid var(--gold);background:light-dark(#fffaf0,#10342a);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 12px;font-size:16px}
+.locked{opacity:.45;pointer-events:none;filter:grayscale(.6)}
+.locked::after{content:"🔒 Open the lock above first";position:absolute;inset:auto 0 0 0;text-align:center;font-weight:800;padding:8px;color:var(--soft)}
+code{font-size:15px;background:light-dark(#efeadf,#0f2a22);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+.bits{font:700 clamp(15px,3.4vw,20px)/1.6 ui-monospace,Menlo,monospace;letter-spacing:.04em;background:#0f2a22;color:#9ef0b8;border-radius:12px;padding:12px 16px;word-spacing:.4em;overflow-wrap:anywhere}
+table.ref{border-collapse:collapse;font-size:15px;margin-top:6px}table.ref td,table.ref th{border:1px solid var(--line);padding:4px 10px;text-align:right}
+.swatch{width:84px;height:84px;border-radius:14px;border:3px solid var(--line);flex:none}
+.rud{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+</style>
+<main class="wrap">
+  <div class="name"><label for="who">Your name</label><input id="who" placeholder="First name and surname" autocomplete="name"></div>
+  <p style="color:var(--soft);margin:0">Work out each answer on paper first. Answers are checked as you type. Locks open in order.</p>
+
+  <!-- LOCK 1 -->
+  <section class="lock" id="s1">
+    <h2>Lock 1 · The keypad <span class="cmd">Calculate</span></h2>
+    <p class="syl">A1.2.1 Describe the principal methods of representing data</p>
+    <div class="story">The workshop keypad only accepts codes in binary and hexadecimal. A note from Head Elf Pepper says the door code is <strong>202</strong> in decimal.</div>
+    <div class="row">
+      <label class="f">8-bit binary<input id="a1b" inputmode="numeric" placeholder="e.g. 00000000"></label>
+      <label class="f">Hexadecimal<input id="a1h" placeholder="e.g. 0F" autocapitalize="characters"></label>
+    </div>
+    <div class="st" id="m1"></div>
+    <details class="hint"><summary>Hint</summary>Place values: 128 64 32 16 8 4 2 1. For hex, split the 8 bits into two groups of 4 (nibbles) and convert each one (10 = A … 15 = F).</details>
+  </section>
+
+  <!-- LOCK 2 -->
+  <section class="lock locked" id="s2">
+    <h2>Lock 2 · Rudolph's nose <span class="cmd">Identify</span></h2>
+    <p class="syl">A1.2.1 Describe the principal methods of representing data</p>
+    <div class="story">Rudolph's nose has stopped glowing on the sleigh's display. The glitch log shows its pixel colour as <code>#C81E1E</code>. Identify the red, green and blue values in decimal to reset it.</div>
+    <div class="rud">
+      <div class="swatch" id="sw" style="background:#555"></div>
+      <div class="row" style="margin:0">
+        <label class="f">Red<input id="a2r" inputmode="numeric" style="width:6em"></label>
+        <label class="f">Green<input id="a2g" inputmode="numeric" style="width:6em"></label>
+        <label class="f">Blue<input id="a2u" inputmode="numeric" style="width:6em"></label>
+      </div>
+    </div>
+    <div class="st" id="m2"></div>
+    <details class="hint"><summary>Hint</summary>A hex colour is three pairs: RR GG BB. Each pair is one byte (0–255). C8 = 12 × 16 + 8.</details>
+  </section>
+
+  <!-- LOCK 3 -->
+  <section class="lock locked" id="s3">
+    <h2>Lock 3 · The sleigh-cam <span class="cmd">Calculate</span></h2>
+    <p class="syl">A1.2.2 Explain how binary is used to store data</p>
+    <div class="recap"><strong>Quick recap:</strong> An image is a grid of <strong>pixels</strong>. <strong>Resolution</strong> = width × height in pixels. <strong>Colour depth</strong> = the number of bits used to store the colour of one pixel. More bits per pixel = more colours, but a bigger file.</div>
+    <div class="story">The sleigh-cam takes photos at a resolution of <strong>800 × 600</strong> pixels with a colour depth of <strong>24 bits</strong>. The memory chip must be big enough for one uncompressed photo.</div>
+    <div class="row">
+      <label class="f">File size in bytes<input id="a3" inputmode="numeric" placeholder="bytes"></label>
+    </div>
+    <div class="st" id="m3"></div>
+    <details class="hint"><summary>Hint</summary>Size in bits = width × height × colour depth. Then divide by 8 to get bytes. Ignore metadata.</details>
+  </section>
+
+  <!-- LOCK 4 -->
+  <section class="lock locked" id="s4">
+    <h2>Lock 4 · The elf's message <span class="cmd">Determine</span></h2>
+    <p class="syl">A1.2.2 Explain how binary is used to store data</p>
+    <div class="recap"><strong>Quick recap:</strong> Every character is given a number by a <strong>character set</strong>. <strong>ASCII</strong> gives each character a 7-bit code (stored in one 8-bit byte), e.g. A = 65 = 01000001. <strong>Unicode</strong> uses more bits so it can store characters from every language and emoji.</div>
+    <div class="story">An elf sent one word before the system crashed. It is stored as 8-bit ASCII. Determine the word.</div>
+    <div class="bits">01010011 01001100 01000101 01001001 01000111 01001000</div>
+    <div class="row">
+      <label class="f">The word<input id="a4" autocapitalize="characters" placeholder="word"></label>
+    </div>
+    <div class="st" id="m4"></div>
+    <details class="hint"><summary>Hint: ASCII values</summary>
+      <table class="ref"><tr><th>A</th><td>65</td><th>E</th><td>69</td><th>I</th><td>73</td><th>M</th><td>77</td><th>Q</th><td>81</td></tr><tr><th>B</th><td>66</td><th>F</th><td>70</td><th>J</th><td>74</td><th>N</th><td>78</td><th>R</th><td>82</td></tr><tr><th>C</th><td>67</td><th>G</th><td>71</td><th>K</th><td>75</td><th>O</th><td>79</td><th>S</th><td>83</td></tr><tr><th>D</th><td>68</td><th>H</th><td>72</td><th>L</th><td>76</td><th>P</th><td>80</td><th>T</th><td>84</td></tr></table>
+    </details>
+  </section>
+
+  <!-- LOCK 5 -->
+  <section class="lock locked" id="s5">
+    <h2>Lock 5 · North Pole Radio <span class="cmd">Calculate · Explain</span></h2>
+    <p class="syl">A1.2.2 Explain how binary is used to store data</p>
+    <div class="recap"><strong>Quick recap:</strong> Sound is stored by measuring (<strong>sampling</strong>) the sound wave many times a second. <strong>Sample rate</strong> = samples per second (Hz). <strong>Bit depth</strong> = bits used to store each sample. Higher values = closer to the real sound, but a bigger file.</div>
+    <div class="story">North Pole Radio's 10-second jingle sounds muffled and crackly. It was recorded in mono at a sample rate of <strong>8,000 Hz</strong> with a bit depth of <strong>8 bits</strong>.</div>
+    <div class="row">
+      <label class="f">(a) Calculate the file size in bytes<input id="a5" inputmode="numeric" placeholder="bytes"></label>
+    </div>
+    <div class="row">
+      <label class="f">(b) Which change would best capture the high-pitched sleigh bells?
+        <select id="a5c"><option value="">Choose…</option><option value="x">Shorten the clip to 5 seconds</option><option value="r">Increase the sample rate to 44,100 Hz</option><option value="y">Save it as a text file</option><option value="z">Lower the bit depth to 4 bits</option></select>
+      </label>
+    </div>
+    <div class="st" id="m5"></div>
+    <label class="f" style="margin-top:12px">(c) Explain why increasing the bit depth would reduce the crackle. [2 marks]
+      <textarea id="a5e" rows="3" placeholder="Write 2 linked points"></textarea>
+    </label>
+    <details class="hint"><summary>Hint</summary>(a) Size in bits = sample rate × bit depth × seconds × channels. Then ÷ 8. (c) Think about how many levels each sample can store, and how close each sample is to the real sound wave.</details>
+  </section>
+</main>
+
+<style>
+.finish{background:var(--berry);color:#fff;margin-top:34px;padding:32px 0 40px}
+.finish h2{font-size:clamp(34px,5vw,46px)}
+.finish p{color:#ffe3e7;max-width:60ch}
+.code{font:800 clamp(26px,6vw,40px) ui-monospace,Menlo,monospace;background:#fff;color:var(--berry);border-radius:14px;padding:12px 20px;display:inline-block;margin:10px 0;letter-spacing:.06em}
+.finish button{background:var(--gold);color:#3a2a00}
+.finish pre{background:rgba(0,0,0,.25);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:14px;color:#fff}
+.hide{display:none}
+</style>
+<section class="finish">
+  <div class="wrap">
+    <h2 id="fh">The door is still locked</h2>
+    <p id="fp">Open all five locks to get your completion code.</p>
+    <div id="fin" class="hide">
+      <div class="code" id="code"></div>
+      <p>Copy your hand-in below and paste it into the Google Classroom assignment.</p>
+      <pre id="handin"></pre>
+      <div class="row"><button id="copy">Copy hand-in</button><span id="cmsg" style="font-weight:800"></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const t0=Date.now();let tEnd=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const tick=setInterval(()=>{const s=Math.floor(((tEnd||Date.now())-t0)/1000);$('timer').textContent='⏱ '+fmt(s)},1000);
+const n=v=>v.replace(/[\s,]/g,'');
+const H=v=>{let x=0x811c9dc5;for(const c of new TextEncoder().encode(v)){x^=c;x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,'0')};
+const K={'1b':'920cb6b7','1h':'77da14c9','2r':'c3e7575d','2g':'87f05176','2b':'87f05176','3':'32f05724','4':'67719b2b','5':'6ce8b017','5c':'f70c4715'};
+const is=(v,k)=>v!==''&&H(v)===K[k];
+const solved=[false,false,false,false,false];const hints=new Set();
+document.querySelectorAll('details.hint').forEach((d,i)=>d.addEventListener('toggle',()=>{if(d.open)hints.add(d.closest('.lock').id)}));
+function say(i,ok,msg){const m=$('m'+i);m.className='st '+(ok?'good':'bad');m.textContent=msg}
+function open(i){if(solved[i-1])return;solved[i-1]=true;$('s'+i).classList.add('done');$('L'+i).classList.add('open');
+  const nx=$('s'+(i+1));if(nx)nx.classList.remove('locked');
+  const c=solved.filter(Boolean).length;$('prog').textContent=c+' / 5 locks open';
+  if(c===5)finish();}
+function check(){
+  const b=n($('a1b').value),h=n($('a1h').value).toUpperCase().replace(/^0X/,'');
+  if(is(b,'1b')&&is(h,'1h')){say(1,true,'✔ Click! The keypad accepts the code.');open(1)}
+  else if(b||h){say(1,false,is(b,'1b')?'Binary is right — now the hex.':is(h,'1h')?'Hex is right — check the binary (8 bits).':'Not yet — check your place values.')}
+  const r=n($('a2r').value),g=n($('a2g').value),u=n($('a2u').value);
+  if(!solved[1]&&(r||g||u)){const ok=is(r,'2r')&&is(g,'2g')&&is(u,'2b');
+    $('sw').style.background=`rgb(${+r||0},${+g||0},${+u||0})`;
+    if(ok){say(2,true,'✔ Rudolph\'s nose glows again!');open(2)}else say(2,false,'Watch the swatch — not the right red yet.')}
+  const a3=n($('a3').value);
+  if(a3){if(is(a3,'3')){say(3,true,'✔ Correct — the chip fits. Sleigh-cam online.');open(3)}else say(3,false,a3==='11520000'?'That\'s in bits — convert to bytes.':'Not quite — check width × height × depth.')}
+  const a4=$('a4').value.trim().toUpperCase();
+  if(a4){if(is(a4,'4')){say(4,true,'✔ Message restored — the elves can read it!');open(4)}else say(4,false,'Decode each byte to decimal, then look up the letter.')}
+  const a5=n($('a5').value),c5=$('a5c').value,e5=$('a5e').value.trim();
+  if(a5||c5){const okA=is(a5,'5'),okC=is(c5,'5c');
+    if(okA&&okC&&e5.split(/\s+/).length>=12){say(5,true,'✔ The jingle plays clearly!');open(5)}
+    else if(okA&&okC)say(5,true,'(a) and (b) correct — now write your explanation in (c) to open the lock.');
+    else say(5,false,(okA?'(a) correct. ':a5==='640000'?'(a) is in bits — convert to bytes. ':a5?'(a) not yet. ':'')+(okC?'(b) correct.':c5?'(b) think about which setting captures high frequencies.':''))}
+}
+document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',check));
+function finish(){tEnd=Date.now();clearInterval(tick);const secs=Math.floor((tEnd-t0)/1000);
+  $('doorTxt').textContent='OPEN!';$('fh').textContent='Ho ho ho — the sleigh is free!';
+  $('fp').textContent='You opened all five locks in '+fmt(secs)+'.';
+  const who=$('who').value.trim()||'(no name entered)';
+  let hsh=0;for(const ch of who+secs)hsh=(hsh*31+ch.charCodeAt(0))%46656;
+  const code='XMAS-'+hsh.toString(36).toUpperCase().padStart(3,'0')+'-'+fmt(secs).replace(':','');
+  $('code').textContent=code;
+  $('handin').textContent=`Santa's Data Escape Room — completed\nName: ${who}\nCode: ${code}\nTime: ${fmt(secs)}\nHints opened: ${hints.size}\n\nLock 5(c) Explain:\n${$('a5e').value.trim()}`;
+  $('fin').classList.remove('hide');$('fin').scrollIntoView({behavior:'smooth',block:'center'})}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('handin').textContent);$('cmsg').textContent='Copied ✔'}catch(e){const r=document.createRange();r.selectNodeContents($('handin'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('cmsg').textContent='Text selected — press Ctrl/Cmd + C (or tap Copy).'}});
+}
+</script>
+</body>
+</html>
