@@ -89,6 +89,17 @@ textarea{resize:vertical;min-height:110px}
 .hint{font-size:14px;color:var(--mut)}
 .ms{margin-top:12px;padding:14px;border-radius:8px;background:var(--zone)}
 .ms ul{margin-bottom:6px}
+.afb{margin-top:12px;padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.afb .amk{margin:0 0 8px}
+.afb b.y{color:var(--ok)}.afb b.n{color:var(--no)}
+.pill{display:inline-block;font:600 15px "Space Grotesk";padding:3px 10px;border-radius:6px;margin-right:4px}
+.pill.y{background:var(--okb);color:var(--ok)}.pill.n{background:var(--nob);color:var(--no)}.pill.p{background:color-mix(in srgb,var(--sig) 16%,var(--bg));color:var(--sigt)}
+.afb ul{margin:4px 0 10px;padding-left:0;list-style:none}
+.afb li{padding-left:24px;position:relative;margin:3px 0}
+.afb ul.got li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+.afb ul.miss li::before{content:"→";position:absolute;left:2px;color:var(--sigt);font-weight:700}
+.afb .note{margin:6px 0 0}
+.stale{font-size:14px;color:var(--sigt)}
 /* FDE */
 .fde{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.55fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .cpu,.mem{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
@@ -480,11 +491,11 @@ footer{background:#0b0d12;color:#c7cde0;font-size:14px}
 <div>
 <label for="sname" class="rl">Your name</label>
 <input type="text" id="sname" autocomplete="name">
-<div class="scroll" style="margin-top:14px"><table class="rt"><thead><tr><th>Topic</th><th>Quiz</th><th>IB answers</th></tr></thead><tbody id="rtb"></tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table class="rt"><thead><tr><th>Topic</th><th>Quiz</th><th>IB answers (suggested marks)</th></tr></thead><tbody id="rtb"></tbody></table></div>
 </div>
 <div>
-<p>When you have finished, copy your results and paste them into your Google Classroom submission. Your quiz scores and every IB answer you wrote are included.</p>
-<div class="row"><button class="btn" id="copy">Copy my results</button><button class="btn ghost" id="dl">Download as a file</button></div>
+<p>When you have finished, download your results file and hand it in on Google Classroom. Your quiz scores, every IB answer you wrote and its suggested mark are included.</p>
+<div class="row"><button class="btn" id="dl">Download my results</button></div>
 <p id="cpm" class="cap" aria-live="polite" style="margin-top:8px"></p>
 <textarea id="out" readonly hidden style="margin-top:4px;min-height:200px" aria-label="Your results"></textarea>
 <p id="saveSt" class="key" style="margin-top:16px"></p>
@@ -569,6 +580,107 @@ cld:[
 {t:'Explain',m:3,q:'Explain how user responsibility changes between IaaS, PaaS and SaaS.',s:['IaaS: the user is responsible for the OS, runtime, applications, data and security updates.','PaaS: the provider takes over the OS and runtime; the user is responsible for applications and data.','SaaS: the provider manages almost everything; the user is only responsible for data, accounts and settings.','As user responsibility decreases, so do user control and flexibility.'],n:'1 mark per point, max 3.'}]
 };
 
+/* automatic marking: each mark-scheme point lists the key ideas (groups) an answer needs, plus a guide shown when it is missing */
+const PT=(g,h)=>({g:Array.isArray(g)?g:[g],h});
+const KEY={
+'gpu-0':[PT('co ?-?processor|speciali[sz]|alongside|works? with (the )?cpu|helps? (the )?cpu|separate processor|additional processor','Say what kind of processor a GPU is and how it works with the CPU.'),
+PT('parallel|simultaneous|at the same time|many (calculations|tasks|operations)|thousands of cores|many cores|lots of cores','Mention how a GPU carries out its calculations: one at a time, or many at once?'),
+PT('render|graphic|image|video|display|frame|pixel|visual','State the main job a GPU was designed for.'),
+PT('machine learning|\\bai\\b|artificial intelligence|neural|simulat|crypto|scientific|deep learning|mining','Give another use of a GPU besides graphics.'),
+PT('off ?-?load|free\\w* (up )?(the )?cpu|reduc\\w* (the )?(cpu|workload|load|work)|takes? (work|load|pressure)|lighten|less work for the cpu','Explain what difference a GPU makes to the CPU’s workload.')],
+'gpu-1':[PT(['cpu','general|sequen|wide range|operating system|\\bos\\b|complex|decision|branch|one (task|instruction) at a time|few\\w* (powerful )?cores|runs? (the )?programs|any task|variety'],'Give the purpose of the CPU: what kind of work is it built for?'),
+PT(['gpu','parallel|speciali[sz]|many (simple )?cores|thousands|repetitive|same (operation|calculation)|graphic|large amounts? of data|simultaneous'],'Give the purpose of the GPU, as a clear contrast with the CPU.')],
+'gpu-2':[PT('pixel|independent|separate\\w*|split|divided','Say what an image is made of and whether those parts depend on each other.'),
+PT('thousands|hundreds|many cores|more cores|lots of cores|large number of cores','Compare the number of cores in a GPU and a CPU.'),
+PT('parallel|simultaneous|at the same time|same time|at once','Explain how many pixels or images a GPU can work on at once.'),
+PT(['cpu','sequen|one (at a time|by one|after another)|slower|longer|fewer cores|few cores|in order|less cores'],'Explain why the CPU alone would be slower.'),
+PT('matri|vector|multipl|linear algebra','Name the kind of calculation that AI processing mostly uses.'),
+PT('bandwidth|memory speed|vram|fast memory|move (large|lots)|transfer (large|lots)','Mention how quickly a GPU can move large amounts of data.')],
+'fde-0':[PT(['\\bpc\\b|program counter','\\bmar\\b|memory address register'],'Start with the PC: where is its address copied to?'),
+PT('address bus','Name the bus that carries the address to memory.'),
+PT('control bus|read signal|read (request|command)|signal to read','Say which signal is sent so memory knows to read, and on which bus.'),
+PT('data bus|\\bmdr\\b|memory data register|\\bmbr\\b|memory buffer','Say how the instruction gets back to the CPU and which register receives it.'),
+PT('\\bir\\b|\\bcir\\b|instruction register','Say which register the instruction is copied into to be decoded.'),
+PT(['increment|\\+ ?1|plus one|add\\w* (one|1)|increase|goes up|next instruction|updated','\\bpc\\b|program counter'],'Say what happens to the PC so it is ready for the next instruction.')],
+'fde-1':[PT(['carr|send|transport|transmit|transfer|pass|move|travel','address|location'],'Say what the address bus carries and where to.'),
+PT('one ?-?way|unidirectional|single direction|one direction|only (goes|travels|carries|from|in)','Say which direction(s) the data on the address bus travels.'),
+PT('width|number of (lines|wires|bits)|bits wide|maximum (number|amount|size)|how (many|much) memory|addressable|2\\^|lines','Say what the width of the address bus decides.')],
+'fde-2':[PT('next instruction|next address|address of the next|following instruction|points? to','Say what the PC must always hold.'),
+PT('sequen|one after (another|the other)|in order|consecutive|next (memory )?location|stored (in order|after)','Say how instructions are arranged in memory.'),
+PT('next cycle|following cycle|next fetch|be fetched|can fetch|ready|next time','Say what this means for the next cycle.'),
+PT('same instruction|again|repeat|loop|over and over|stuck','Say what would happen if the PC was not incremented.')],
+'mem-0':[PT('not (be )?(found|in|there|present|available|stored|located)|isn ?t (in|found|there)|absent|missing|cannot (be )?f(i|ou)nd|can ?t (be )?f(i|ou)nd|doesn ?t (find|have|contain)|wasn ?t (in|found)|no(t)? (located )?in (the )?cache','A definition must say where the requested data is NOT, and where it must come from instead.')],
+'mem-1':[PT('volatile|lose\\w*|lost|power','Compare what happens to RAM and ROM when the power is switched off.'),
+PT('read ?-?only|cannot be (changed|written|edited|modified)|can ?t be (changed|written|edited)|written|write|modif|edit','Compare whether each can be written to.'),
+PT('boot|start ?-?up|bios|firmware|bootstrap|programs? (in use|running|currently)|currently (in use|running|open)|open (programs|files|applications)|in use','Compare what each one is used to store.')],
+'mem-2':[PT('frequent|recent|often|commonly|repeated|regularly','Say what kind of data and instructions are stored in cache.'),
+PT('faster|quicker|closer|near|high ?-?speed|speed','Compare cache with RAM: speed and position.'),
+PT('wait|less time|reduc\\w* (the )?(access|time)|quick(er|ly) access\\w*|faster access|don ?t (have|need) to (go|fetch|access)|without (going|fetching)','Explain the effect on how long the CPU waits for data.'),
+PT('bottleneck|performance|speeds? up|efficien|overall speed|runs? faster|faster processing','Link this to the performance of the whole computer.')],
+'mem-3':[PT(['level|hierarch|tier|layer','cost|capacity|size|speed|fast'],'Say how memory is arranged and what changes from level to level.'),
+PT('register|\\bl1\\b|level 1|closest|nearest|smallest','Say which memory is fastest and where it sits.'),
+PT('locality|reuse|re-use|nearby|recent|frequent|again|often','Explain why programs keep asking for the same or nearby data.'),
+PT('\\bhits?\\b|found in (the )?cache|already in (the )?cache','Say where most requests can be served from.'),
+PT('miss|average|only (go|goes|need|when)|less often|rarely|occasionally','Say what happens to the average access time when only some requests go to slower memory.'),
+PT('cheap|capacity|large|cost|storage space','Explain what the bigger, slower levels still give the system.')],
+'sto-0':[PT('ssd|solid ?-?state|nvme|flash','Name a suitable storage type for editing.'),
+PT(['fast|speed|quick|high ?-?performance','read|write|load|open|sav|transfer|access|edit'],'Justify your editing choice: how does its speed help with large photo files?'),
+PT('access time|latency|no moving parts|durab|respons|reliab|robust|lag','Give a second reason for your editing choice, e.g. access time or durability.'),
+PT('\\bnas\\b|network ?-?attached|hdd|hard (disk|drive)|external','Name a suitable storage type for backup.'),
+PT('capacity|cost per|cheap|low cost|price|affordable|large (amount|storage)|terabyte|\\btb\\b|lots of (space|storage)','Justify your backup choice: capacity and cost for many large files.'),
+PT('automatic|raid|off ?-?site|different location|redundan|network|several copies|fire|theft|separate (location|place|building)|another (location|place)','Explain how the backup keeps the photos safe, e.g. automatic backup, RAID or storing it off-site.')],
+'sto-1':[PT('cheap|low cost|inexpensive|small|compact|low power|less power|battery|no moving parts|durab|light|thin','Give one advantage of eMMC for a low-cost tablet.'),
+PT('slow|limited|small\\w* capacity|less (storage|capacity|space)|solder|cannot be (upgraded|replaced|removed)|can ?t be (upgraded|replaced|removed)|upgrad|replace|wear|fixed','Give one disadvantage, e.g. speed, capacity or whether it can be upgraded.')],
+'sto-2':[PT(['both|similar|same|alike|in common','non ?-?volatile|permanent|store|keep|secondary|\\bos\\b|operating system|files|programs|data'],'Compare and contrast needs at least one similarity: what do SSDs and HDDs both do?'),
+PT('fast|speed|quick|slow|access time|read|write','Contrast their speed.'),
+PT('cost|cheap|price|expensive|capacity|per gb|per gigabyte','Contrast their capacity and cost per GB.'),
+PT('moving parts|durab|fragil|damage|knock|drop|shock|mechanical|robust','Contrast how durable they are.'),
+PT('silent|noise|quiet|power|energy|battery|heat','Contrast their noise or power use.')],
+'cmp-0':[PT(['run|consecutive|repeat|same (value|character|colou?r|pixel)|identical','count|number|how many|times|frequency'],'Explain how RLE stores a run of identical values.'),
+PT('long|large (area|block)|lots of (the )?same|many (repeated|identical)|simple|cartoon|logo|icon|black and white|solid|single colou?r|one colou?r|blank|plain','Say which kind of data compresses well, and why.'),
+PT('photo|text|few (repeat|runs)|little repetition|not many|random|varied|short runs|complex|lots of different|detail','Say which kind of data compresses badly, and why.'),
+PT('bigger|larger|increase|grow|more (space|data|characters)|double|1a1b|worse','Explain what can happen to the file size when the runs are very short.')],
+'cmp-1':[PT(['lossless','exact|original|no (data|information|quality)|without (losing|loss|any loss)|fully|perfect|identical|rebuil|restor|recover|reconstruct|nothing is lost|isn ?t lost|not lost'],'Say what lossless compression means for the original data.'),
+PT(['lossy','remov|lost|lose|discard|delet|throw|permanent|cannot (be )?(recover|restor|rebuil)|can ?t (be )?(recover|restor|rebuil)|quality'],'Say what lossy compression does to some of the data, as a clear contrast.')],
+'cmp-2':[PT('7 ?,? ?w ?,? ?3 ?,? ?b ?,? ?2 ?,? ?w|w ?,? ?7 ?,? ?b ?,? ?3 ?,? ?w ?,? ?2','Count each run: how many Ws, then Bs, then Ws? Write count then value for each run.')],
+'cmp-3':[PT('frequen|dct|cosine|wave|coefficient|component','Say what the image data is transformed into.'),
+PT(['detail|high ?-?frequency|fine|notic|eye|can ?t see|perceiv|human|visible','remov|discard|less precis|round|throw|drop|reduc|delet|ignor|quanti[sz]|lost|simplif'],'Say which detail is reduced or removed, and why that detail is chosen.'),
+PT('smaller|less (space|storage|data)|reduc\\w* (the )?(file )?size|fewer (bits|bytes)|compress','Say what happens to the file size.'),
+PT('lossy|cannot (be )?(fully )?(recover|restor|rebuil)|can ?t (be )?(fully )?(recover|restor|rebuil)|permanent|quality','Say whether the original image can be rebuilt exactly.')],
+'cld-0':[PT('paas|platform as a service','Name the cloud service model that best fits developing and testing apps.'),
+PT('runtime|tools|environment|framework|database|deploy|librar|ready ?-?made|pre ?-?(built|configured|installed)|middleware','Justify: what does the platform already provide for developers?'),
+PT(['no need|don ?t (need|have)|doesn ?t (need|have)|without|not (need|have) to|provider (manages|handles|maintains|looks after|takes care)|managed by|no (servers|hardware)','server|hardware|maint|\\bos\\b|operating system|update|infrastructure|manag'],'Justify: who looks after the servers and operating system?'),
+PT('focus|concentrat|just (write|code)|only (write|code|worry|need)|spend (more )?time','Justify: how does this help the developers’ time?'),
+PT('pay|cost|cheap|scal|grow|subscription|money|budget','Justify: mention cost or scaling as the start-up grows.')],
+'cld-1':[PT(['saas|software as a service','complete|ready|finished|application|\\bapps?\\b|browser|end ?-?user|use it|only (manage|responsible)|their (own )?data|settings|gmail|google (docs|drive)|office|365'],'Say what the user gets with SaaS and what they still manage.'),
+PT(['iaas|infrastructure as a service','virtual|hardware|server|storage|network|machine|\\bvms?\\b|install|operating system|\\bos\\b|manag'],'Say what the user gets with IaaS and what they must manage themselves.')],
+'cld-2':[PT(['iaas|infrastructure','\\bos\\b|operating system|runtime|application|software|data|security|update|patch|most|everything|install|manag'],'Say what the user is responsible for in IaaS.'),
+PT(['paas|platform','\\bos\\b|operating system|runtime|application|\\bapps?\\b|code|data|provider|middleware|manag'],'Say how responsibility is split between user and provider in PaaS.'),
+PT(['saas|software as','everything|almost all|most|only (their )?(data|account|setting)|data|account|setting|provider|manag'],'Say what the user is still responsible for in SaaS.'),
+PT('control|flexib|customi|freedom|choice','Explain how the user’s control changes as their responsibility decreases.')]
+};
+const NEED1={'sto-2':0};/* point index that must be present for full marks */
+const norm=t=>' '+t.toLowerCase().replace(/[’‘`]/g,"'").replace(/'/g,' ').replace(/[^a-z0-9+^\-\s]/g,' ').replace(/\s+/g,' ')+' ';
+const segs=t=>t.split(/[.;!?\n]+|\b(?:whereas|while|but|however|unlike|in contrast|on the other hand)\b/i).map(norm);
+function markIB(id,i,txt){const x=IB[id][i],k=id+'-'+i,pts=KEY[k]||[],whole=norm(txt),sg=segs(txt);
+const hit=pts.map(p=>p.g.length===1?new RegExp(p.g[0]).test(whole):sg.some(s=>p.g.every(g=>new RegExp(g).test(s))));
+let sc=Math.min(x.m,hit.filter(Boolean).length);const nf=NEED1[k];if(nf!=null&&!hit[nf]&&sc>=x.m)sc=x.m-1;
+const tips=[];const t=x.t.toLowerCase();
+if((t==='explain'||t==='justify')&&x.m>1&&!/\b(because|so|therefore|this means|which means|as a result|so that|since|this allows|allowing|enables|thus|due to|meaning|which)\b/i.test(txt))tips.push(`<b>${x.t}</b> needs reasons. Link each point with “because”, “so” or “this means”.`);
+if((t==='distinguish'||t==='compare and contrast')&&!/\b(whereas|while|but|however|unlike|on the other hand|in contrast|compared|instead|both|whilst)\b/i.test(txt))tips.push(`<b>${x.t}</b> needs a direct comparison. Use “whereas” or “but” to set the two sides against each other.`);
+if(t==='justify'&&!/\b(recommend|suggest|choose|should|best|would use|i would)\b/i.test(txt)&&x.m>3)tips.push('State your choice clearly before you justify it.');
+if(nf!=null&&!hit[nf])tips.push('Full marks need at least one similarity.');
+return {sc,hit,tips}}
+function fbHTML(id,i,r){const x=IB[id][i],pts=KEY[id+'-'+i]||[],got=r.hit.map((h,j)=>h?j:-1).filter(j=>j>=0),miss=r.hit.map((h,j)=>h?-1:j).filter(j=>j>=0);
+const full=r.sc>=x.m,left=x.m-r.sc;
+let h=`<p class="amk"><span class="pill ${full?'y':r.sc?'p':'n'}">Suggested mark: ${r.sc} / ${x.m}</span>${full?' <b class="y">Well done.</b> Your answer covers enough of the marking points.':r.sc?` <b>Good start.</b> ${left} more mark${left>1?'s':''} available.`:' <b class="n">Not yet.</b> Use the guide below and try again.'}</p>`;
+if(got.length)h+=`<p class="cap"><b>Points you made:</b></p><ul class="got">${got.map(j=>`<li>${x.s[j]||''}</li>`).join('')}</ul>`;
+if(!full&&miss.length)h+=`<p class="cap"><b>To earn more marks${miss.length>left?`, add any ${left} of these`:''}:</b></p><ul class="miss">${miss.map(j=>`<li>${pts[j].h}</li>`).join('')}</ul>`;
+if(r.tips.length)h+=`<p class="cap"><b>Command term:</b></p><ul class="miss">${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+return h+`<p class="cap note">This mark is a guide. It looks for the key ideas in the mark scheme, so check your answer against the mark scheme too. Your teacher gives the final mark.</p>`}
+const ibScore=id=>IB[id].reduce((s,x,i)=>{const a=(S.a[id+'-'+i]||'').trim();return s+(a?markIB(id,i,a).sc:0)},0);
+const ibMax=id=>IB[id].reduce((s,x)=>s+x.m,0);
+
 /* state */
 const K='a1cf-v2';let S={q:{},a:{},n:''};
 let LASTING=false;
@@ -593,9 +705,11 @@ document.querySelectorAll('.quiz').forEach(drawQuiz);
 
 /* IB questions */
 function drawIB(el){const id=el.dataset.ib;
-el.innerHTML=IB[id].map((x,i)=>{const k=id+'-'+i;return `<div class="ibq"><p class="ibh"><span class="term">${x.t}</span><span class="mk">[${x.m} mark${x.m>1?'s':''}]</span>${x.hl?'<span class="lvl hl">HL only: A1.1.3</span>':''}</p><p>${x.q}</p><label class="cap" for="ans-${k}">Your answer</label><textarea id="ans-${k}" data-k="${k}" rows="5"></textarea><div class="ibbar"><span class="hint" id="h-${k}"></span><button class="btn" data-ms="${k}">Show mark scheme</button></div><div class="ms" id="ms-${k}" hidden><p><b>Mark scheme</b></p><ul>${x.s.map(p=>`<li>${p}</li>`).join('')}</ul><p class="cap">${x.n}</p></div></div>`}).join('');
-IB[id].forEach((x,i)=>{const k=id+'-'+i,t=$('ans-'+k);t.value=S.a[k]||'';hint(k)})}
-function hint(k){const n=wc($('ans-'+k).value),need=12,b=document.querySelector(`[data-ms="${k}"]`);b.disabled=n<need;$('h-'+k).textContent=n<need?`Write at least ${need} words to unlock the mark scheme (${n} so far).`:`${n} words. Check your answer against the mark scheme.`}
+el.innerHTML=IB[id].map((x,i)=>{const k=id+'-'+i;return `<div class="ibq"><p class="ibh"><span class="term">${x.t}</span><span class="mk">[${x.m} mark${x.m>1?'s':''}]</span>${x.hl?'<span class="lvl hl">HL only: A1.1.3</span>':''}</p><p>${x.q}</p><label class="cap" for="ans-${k}">Your answer</label><textarea id="ans-${k}" data-k="${k}" rows="5"></textarea><div class="ibbar"><span class="hint" id="h-${k}"></span><span class="row"><button class="btn" data-mk="${k}">Mark my answer</button><button class="btn ghost" data-ms="${k}">Show mark scheme</button></span></div><div class="afb" id="fb-${k}" aria-live="polite" hidden></div><div class="ms" id="ms-${k}" hidden><p><b>Mark scheme</b></p><ul>${x.s.map(p=>`<li>${p}</li>`).join('')}</ul><p class="cap">${x.n}</p></div></div>`}).join('');
+IB[id].forEach((x,i)=>{const k=id+'-'+i,t=$('ans-'+k);t.value=S.a[k]||'';hint(k);if(S.mk&&S.mk[k]&&wc(t.value)>=need(k))showFb(k)})}
+function need(k){const [id,i]=k.split('-'),m=IB[id][+i].m;return m===1?1:m===2?8:12}
+function hint(k){const n=wc($('ans-'+k).value),nd=need(k);document.querySelectorAll(`[data-ms="${k}"],[data-mk="${k}"]`).forEach(b=>b.disabled=n<nd);$('h-'+k).textContent=n<nd?`Write at least ${nd} word${nd>1?'s':''} to unlock marking and the mark scheme (${n} so far).`:`${n} words. Mark your answer, then check the mark scheme.`}
+function showFb(k){const [id,i]=k.split('-'),a=$('ans-'+k).value,box=$('fb-'+k);box.innerHTML=fbHTML(id,+i,markIB(id,+i,a));box.hidden=false;box.dataset.v=a}
 document.querySelectorAll('.ib').forEach(drawIB);
 
 document.addEventListener('click',e=>{
@@ -603,10 +717,12 @@ const o=e.target.closest('.opt');
 if(o){const el=o.closest('.quiz'),id=el.dataset.q,i=+o.closest('.q').dataset.i;if(S.q[id][i]!=null)return;S.q[id][i]=+o.dataset.j;mark(el,id,i);score(id);save();return}
 const r=e.target.closest('[data-reset]');
 if(r){const id=r.dataset.reset;S.q[id]=[];save();drawQuiz(r.closest('.quiz'));return}
+const mk=e.target.closest('[data-mk]');
+if(mk){const k=mk.dataset.mk;S.mk=S.mk||{};S.mk[k]=1;showFb(k);save();table();return}
 const m=e.target.closest('[data-ms]');
 if(m){const box=$('ms-'+m.dataset.ms);box.hidden=!box.hidden;m.textContent=box.hidden?'Show mark scheme':'Hide mark scheme'}
 });
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S.a[k]=e.target.value;hint(k);save();table()}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S.a[k]=e.target.value;hint(k);const b=$('fb-'+k);if(!b.hidden&&b.dataset.v!==e.target.value&&!b.querySelector('.stale'))b.insertAdjacentHTML('afterbegin','<p class="stale">You have changed your answer. Press Mark my answer again.</p>');save();table()}});
 
 /* GPU race */
 const pxc=$('pxc'),pxg=$('pxg'),N=128;
@@ -625,13 +741,13 @@ const RN=[['PC','Program counter'],['MAR','Memory address reg.'],['MDR','Memory 
 const MEAN={LOAD:'Copy the value at that address into the accumulator.',ADD:'Add the value at that address to the accumulator.',STORE:'Copy the accumulator into that address.',HALT:'Stop the program.'};
 function gen(){let r={PC:0,MAR:'–',MDR:'–',IR:'–',AC:0},m=[...M0],out=[];
 const P=(st,d,bus,hi,cell)=>out.push({st,d,bus,hi,cell,r:{...r},m:[...m]});
-P('','The program is loaded into memory at addresses 0 to 3, and its data at 5 and 6. The PC holds 0. Press Next step.',[],['PC'],null);
+PT('','The program is loaded into memory at addresses 0 to 3, and its data at 5 and 6. The PC holds 0. Press Next step.',[],['PC'],null);
 for(let g=0;g<10;g++){const a=r.PC;
 r.MAR=a;P('Fetch',`The address in the PC (${a}) is copied into the MAR and placed on the address bus.`,['addr'],['PC','MAR'],a);
 r.MDR=m[a];P('Fetch',`A read signal goes on the control bus. The instruction "${m[a]}" at address ${a} travels along the data bus into the MDR.`,['ctrl','data'],['MDR'],a);
 r.IR=r.MDR;r.PC=a+1;P('Fetch',`The instruction is copied from the MDR into the IR. The PC is incremented to ${r.PC}, ready for the next cycle.`,[],['IR','PC'],null);
 const [op,x]=String(r.IR).split(' '),n=+x;
-P('Decode',`The control unit decodes the IR. Opcode: ${op}${x?`. Operand: ${x}`:''}. ${MEAN[op]}`,[],['IR','CU'],null);
+PT('Decode',`The control unit decodes the IR. Opcode: ${op}${x?`. Operand: ${x}`:''}. ${MEAN[op]}`,[],['IR','CU'],null);
 if(op==='HALT'){P('Execute','HALT: the program stops. Without it, the CPU would fetch from address '+r.PC+' and the cycle would repeat.',[],['CU'],null);break}
 r.MAR=n;
 if(op==='STORE'){P('Execute',`The operand ${n} is copied into the MAR and placed on the address bus.`,['addr'],['MAR'],n);
@@ -744,25 +860,24 @@ scen($('cldS'),[
 $('sname').value=S.n||'';
 $('sname').addEventListener('input',e=>{S.n=e.target.value;save()});
 function table(){Object.keys(TOP).forEach(id=>{const e=$('st-'+id),n=(S.q[id]||[]).filter(v=>v!=null).length;if(e)e.textContent=n?qScore(id)+'/'+Q[id].length:''});const tb=$('rtb');if(!tb)return;tb.innerHTML=Object.keys(TOP).map(id=>{const a=S.q[id]||[],n=a.filter(v=>v!=null).length,w=IB[id].filter((_,i)=>wc(S.a[id+'-'+i]||'')>0).length;
-return `<tr><td>${TOP[id]}</td><td>${n?qScore(id)+' / '+Q[id].length:'–'}</td><td>${w} / ${IB[id].length}</td></tr>`}).join('')}
+return `<tr><td>${TOP[id]}</td><td>${n?qScore(id)+' / '+Q[id].length:'–'}</td><td>${w} / ${IB[id].length} answered · ${ibScore(id)} / ${ibMax(id)} marks</td></tr>`}).join('')}
 table();
-function report(){let t=`A1 Computer fundamentals: results\nName: ${S.n||''}\n`;let tot=0,max=0;
+function report(){let t=`A1 Computer fundamentals: results\nName: ${S.n||''}\n`;let tot=0,max=0,ibt=0,ibm=0;
 Object.keys(TOP).forEach(id=>{const s=qScore(id);tot+=s;max+=Q[id].length;t+=`\n${TOP[id]}\nQuiz: ${s} / ${Q[id].length}\n`;
-IB[id].forEach((x,i)=>{t+=`\nQ${i+1} (${x.t}, ${x.m} marks): ${x.q}\nAnswer: ${(S.a[id+'-'+i]||'').trim()||'(not answered)'}\n`})});
-return t+`\nTotal quiz score: ${tot} / ${max}\n`}
+IB[id].forEach((x,i)=>{const a=(S.a[id+'-'+i]||'').trim(),sc=a?markIB(id,i,a).sc:0;ibt+=sc;ibm+=x.m;t+=`\nQ${i+1} (${x.t}, ${x.m} marks): ${x.q}\nAnswer: ${a||'(not answered)'}\nSuggested mark: ${sc} / ${x.m}\n`})});
+return t+`\nTotal quiz score: ${tot} / ${max}\nTotal suggested IB mark: ${ibt} / ${ibm} (automatic guide; teacher to confirm)\n`}
 async function copyText(t,box,msg,okMsg){box.value=t;
 try{await navigator.clipboard.writeText(t);msg.textContent=okMsg;return}catch(e){}
 box.hidden=false;box.focus();box.select();try{box.setSelectionRange(0,t.length)}catch(e){}
 let ok=false;try{ok=document.execCommand('copy')}catch(e){}
 msg.textContent=ok?okMsg:'Your browser blocked copying. The text is selected below: press Cmd+C (or tap and hold, then Copy).'}
-$('copy').onclick=()=>{$('out').hidden=true;copyText(report(),$('out'),$('cpm'),'Copied. Paste it into Google Classroom.')};
-$('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download=`A1 results ${(S.n||'student').replace(/[^\w ]/g,'')}.txt`;document.body.appendChild(a);a.click();a.remove();$('cpm').textContent='Download started. If nothing downloads, use Copy my results instead.'}catch(e){$('cpm').textContent='Downloads are blocked here. Use Copy my results instead.'}};
+$('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download=`A1 results ${(S.n||'student').replace(/[^\w ]/g,'')}.txt`;document.body.appendChild(a);a.click();a.remove();$('cpm').textContent='Download started. Upload the file to Google Classroom.'}catch(e){$('cpm').textContent='Downloads are blocked here. Open this page in a new tab and try again.'}};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,'')))));
 $('pcCopy').onclick=()=>copyText('A1CF:'+enc(S),$('pc'),$('pcm'),'Progress code copied. Keep it somewhere safe.');
 $('pcLoad').onclick=()=>{try{const t=$('pc').value.trim().replace(/^A1CF:/,'');const o=dec(t);if(!o||typeof o!=='object'||!o.q||!o.a)throw 0;
 const q={},a={};Object.keys(Q).forEach(id=>{q[id]=Array.isArray(o.q[id])?o.q[id].slice(0,Q[id].length).map(v=>Number.isInteger(v)?v:null):[];IB[id].forEach((_,i)=>{const v=o.a[id+'-'+i];if(typeof v==='string')a[id+'-'+i]=v})});
-S={q,a,n:typeof o.n==='string'?o.n:''};save();$('sname').value=S.n;
+S={q,a,n:typeof o.n==='string'?o.n:'',mk:(o.mk&&typeof o.mk==='object')?o.mk:{}};save();$('sname').value=S.n;
 document.querySelectorAll('.quiz').forEach(drawQuiz);document.querySelectorAll('.ib').forEach(drawIB);table();$('pcm').textContent='Your work is back.'}
 catch(e){$('pcm').textContent='That code did not work. Check you pasted all of it.'}};
 $('saveSt').innerHTML=LASTING?'<b>Saving is on.</b> Your work is saved in this browser, so you can close the page and come back on this device.':STORE?'<b>Saving only lasts until you close this tab.</b> Copy your results or your progress code before you leave.':'<b>This page can’t save here.</b> Finish in one go, or copy your progress code before you leave. The page will warn you if you try to close it.';
