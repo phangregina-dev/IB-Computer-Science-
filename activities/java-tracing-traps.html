@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracing traps: 10 Java examples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14234F;--red:#C8102E;--bg:#F8F6F1;--card:#FFFFFF;--text:#1B2236;--muted:#5A6275;--line:#DDD8CC;--codebg:#F1EEE6;
+--trap-bg:#FDF1D8;--trap-tx:#7A4E05;--ok-bg:#E5F2E3;--ok-tx:#245A1E;--bad-bg:#FBE6E8;--bad-tx:#8E1023;--new:#E3E8F5;--hl:#ECE6FA;--hl-tx:#4A2D8F}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1528;--card:#161E36;--text:#E9ECF4;--muted:#A3AAC0;--line:#2C3657;--codebg:#1B2440;
+--trap-bg:#3A2C0E;--trap-tx:#F5CF7E;--ok-bg:#16301A;--ok-tx:#A6DB9E;--bad-bg:#3A1219;--bad-tx:#F5A9B4;--new:#22305A;--hl:#2C2350;--hl-tx:#CBB9F7}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{background:var(--navy);color:#fff;padding:22px 20px 18px;border-bottom:4px solid var(--red)}
+header h1{margin:0;font-size:24px;font-weight:700}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px;margin-bottom:16px}
+.how ol{margin:6px 0 0;padding-left:20px}
+#pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+button{font-family:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--navy)}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+h2{margin:0;font-size:20px}
+.badge{font-size:12px;padding:2px 10px;border-radius:6px;background:var(--codebg);color:var(--muted);font-weight:500}
+.badge.hl{background:var(--hl);color:var(--hl-tx)}
+pre.code{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;background:var(--codebg);border-radius:8px;padding:10px 0;margin:12px 0 6px;overflow-x:auto}
+.ln{display:block;padding:0 14px;white-space:pre}
+.ln.trap{background:var(--trap-bg);color:var(--trap-tx)}
+.key{font-size:13px;color:var(--muted);margin:0 0 14px}
+.sw{display:inline-block;width:11px;height:11px;background:var(--trap-bg);border:1px solid var(--trap-tx);margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th{text-align:left;font-weight:500;color:var(--muted);border-bottom:2px solid var(--navy);padding:7px 9px}
+td{font-family:"JetBrains Mono",monospace;padding:7px 9px;border-bottom:1px solid var(--line);white-space:pre-wrap;vertical-align:top}
+tr.new td{background:var(--new)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.step{margin-left:auto;font-size:14px;color:var(--muted)}
+.box{border-radius:8px;padding:10px 14px;font-size:15px;margin-top:10px}
+.box pre{font-family:"JetBrains Mono",monospace;margin:4px 0 0;font-size:14px;white-space:pre-wrap}
+.out{background:var(--ok-bg);color:var(--ok-tx)}.tip{background:var(--trap-bg);color:var(--trap-tx)}.bad{background:var(--bad-bg);color:var(--bad-tx)}
+.predict{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.predict textarea{flex:1;min-width:200px;font-family:"JetBrains Mono",monospace;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);resize:vertical;min-height:36px}
+</style>
+</head>
+<body>
+<header><h1>Tracing traps</h1><p>10 Java examples of the things that lose marks in IB Computer Science trace questions</p></header>
+<main>
+<div class="how"><b>How to use this</b>
+<ol><li>Choose an example and read the whole code. Find the line you think is the trap.</li>
+<li>Write your prediction of the output in the box.</li>
+<li>Press <b>Next step</b> to build the trace table one row at a time, and check your answer.</li></ol></div>
+<div id="pills"></div>
+<div id="panel" class="card"></div>
+</main>
+<script>
+const EX=[
+{t:"Loop bounds",lvl:"SL",code:["int sum = 0;","for (int i = 1; i <= 7; i += 3) {","    sum = sum + i;","}","System.out.println(sum);"],trap:[1],
+cols:["i","i <= 7?","sum","note"],rows:[["–","–","0","start"],["1","true","1",""],["4","true","5",""],["7","true","12","7 is included"],["10","false","12","loop ends"]],
+out:"12",tip:"The condition uses <=, so the loop still runs when i is exactly 7. Write down the counter for every pass, including the one that fails.",wrong:"5 (stopping before 7), or 22 (running one pass too many)"},
+{t:"Integer division and %",lvl:"SL",code:["int n = 473;","while (n > 0) {","    System.out.print(n % 10 + \" \");","    n = n / 10;","}"],trap:[2,3],
+cols:["n","n > 0?","n % 10","output so far"],rows:[["473","true","3","3 "],["47","true","7","3 7 "],["4","true","4","3 7 4 "],["0","false","–","loop ends"]],
+out:"3 7 4",tip:"int / int throws away the decimal part (473 / 10 = 47, not 47.3). % gives the remainder, which here is the last digit, so the digits come out in reverse.",wrong:"47.3 in the n column, or 4 7 3 (original order)"},
+{t:"Boundary comparisons",lvl:"SL",code:["int[] scores = {49, 50, 80};","for (int i = 0; i < scores.length; i++) {","    if (scores[i] > 80) {","        System.out.println(\"Distinction\");","    } else if (scores[i] >= 50) {","        System.out.println(\"Pass\");","    } else {","        System.out.println(\"Fail\");","    }","}"],trap:[2,4],
+cols:["i","scores[i]","> 80?",">= 50?","output"],rows:[["0","49","false","false","Fail"],["1","50","false","true","Pass"],["2","80","false","true","Pass"]],
+out:"Fail\nPass\nPass",tip:"Test the boundary values carefully: 80 > 80 is false, 50 >= 50 is true. Only the first true branch runs, and then the rest are skipped.",wrong:"Distinction for 80, or Fail for 50"},
+{t:"Early exit (break)",lvl:"SL",code:["int[] data = {3, 8, 5, 12, 6};","int pos = -1;","for (int i = 0; i < data.length; i++) {","    if (data[i] > 7) {","        pos = i;","        break;","    }","}","System.out.println(pos);"],trap:[5],
+cols:["i","data[i]","> 7?","pos"],rows:[["–","–","–","-1"],["0","3","false","-1"],["1","8","true","1   break: loop ends"]],
+out:"1",tip:"break leaves the loop immediately, so later matches (12) are never reached. pos stores the index, not the value.",wrong:"3 (index of the last match), or 8 (the value instead of the index)"},
+{t:"Nested loops",lvl:"SL",code:["for (int i = 1; i <= 3; i++) {","    for (int j = i; j <= 3; j++) {","        System.out.print(i + \"\" + j + \" \");","    }","}"],trap:[1],
+cols:["i","j","output"],rows:[["1","1","11"],["1","2","12"],["1","3","13"],["2","2","22   j restarts at i"],["2","3","23"],["3","3","33"]],
+out:"11 12 13 22 23 33",tip:"The inner loop restarts from the beginning on every outer pass, and here it starts at j = i, not 1. Count the expected rows first: 3 + 2 + 1 = 6.",wrong:"nine pairs (assuming j always starts at 1)"},
+{t:"Array changed in place",lvl:"SL",code:["int[] a = {5, 1, 4, 2};","for (int i = 0; i < a.length - 1; i++) {","    if (a[i] > a[i + 1]) {","        int temp = a[i];","        a[i] = a[i + 1];","        a[i + 1] = temp;","    }","}","for (int i = 0; i < a.length; i++) {","    System.out.print(a[i] + \" \");","}"],trap:[1,2],
+cols:["i","a[i] > a[i+1]?","array after"],rows:[["–","–","[5, 1, 4, 2]"],["0","5 > 1  true","[1, 5, 4, 2]"],["1","5 > 4  true","[1, 4, 5, 2]"],["2","5 > 2  true","[1, 4, 2, 5]"],["3","3 < 3 false","loop ends"]],
+out:"1 4 2 5",tip:"Always compare using the array as it is now, not the original. The 5 moves along each pass. a.length - 1 stops a[i + 1] going out of bounds. One pass does not fully sort the array.",wrong:"1 2 4 5 (assuming the array ends up sorted)"},
+{t:"References (aliasing)",lvl:"SL",code:["int[] a = {1, 2, 3};","int[] b = a;","int[] c = {1, 2, 3};","b[0] = 9;","c[1] = 8;","System.out.println(a[0] + \" \" + a[1]);"],trap:[1],
+cols:["after line","a","b","c"],rows:[["int[] b = a","[1, 2, 3]","same array as a","–"],["int[] c = ...","[1, 2, 3]","same array as a","[1, 2, 3]"],["b[0] = 9","[9, 2, 3]","same array as a","[1, 2, 3]"],["c[1] = 8","[9, 2, 3]","same array as a","[1, 8, 3]"]],
+out:"9 2",tip:"b = a copies the reference, not the array: a and b are two names for one array. c is a separate array, so changing c doesn't affect a.",wrong:"1 2 (treating b as a copy), or 9 8"},
+{t:"String concatenation",lvl:"SL",code:["int a = 2;","int b = 3;","System.out.println(a + b + \" points\");","System.out.println(\"points \" + a + b);"],trap:[2,3],
+cols:["line","step (left to right)","result"],rows:[["3","2 + 3","5  (int addition)"],["3","5 + \" points\"","\"5 points\""],["4","\"points \" + 2","\"points 2\"  (now a String)"],["4","\"points 2\" + 3","\"points 23\""]],
+out:"5 points\npoints 23",tip:"+ is worked out left to right. Two numbers are added, but once a String is involved, + joins text, so 2 and 3 become \"23\".",wrong:"points 5"},
+{t:"Polymorphism",lvl:"HL",code:["class Animal {","    String sound() { return \"...\"; }","    String speak() { return \"I say \" + sound(); }","}","class Dog extends Animal {","    String sound() { return \"Woof\"; }","}","class Puppy extends Dog {","    String speak() { return \"Yip! \" + super.speak(); }","}","Animal[] pets = {new Animal(), new Dog(), new Puppy()};","for (int i = 0; i < pets.length; i++) {","    System.out.println(pets[i].speak());","}"],trap:[2,8],
+cols:["i","actual type","speak() from","sound() from","output"],rows:[["0","Animal","Animal","Animal","I say ..."],["1","Dog","Animal (inherited)","Dog","I say Woof"],["2","Puppy","Puppy, then super: Animal","Dog (inherited)","Yip! I say Woof"]],
+out:"I say ...\nI say Woof\nYip! I say Woof",tip:"The object's actual type decides which version runs, even when the call is inside an inherited method. Dog has no speak(), so Animal's runs, but its sound() call still goes to Dog's.",wrong:"I say ... for the Dog (using the declared type Animal)"},
+{t:"Recursion",lvl:"HL",code:["static int f(int n) {","    if (n <= 1) {","        return 1;","    }","    return n + f(n - 2);","}","System.out.println(f(7));"],trap:[1,4],
+cols:["call (stack)","n <= 1?","returns"],rows:[["f(7)","false","7 + f(5) ... waits"],["  f(5)","false","5 + f(3) ... waits"],["    f(3)","false","3 + f(1) ... waits"],["      f(1)","true","1   base case"],["    f(3)","","3 + 1 = 4"],["  f(5)","","5 + 4 = 9"],["f(7)","","7 + 9 = 16"]],
+out:"16",tip:"Nothing is added on the way down. Each call waits until the base case returns, then the values are worked back up the stack in reverse order.",wrong:"15 (forgetting the base case value 1)"}
+];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let cur=0,shown=0;const guesses={};
+const pills=document.getElementById("pills"),panel=document.getElementById("panel");
+EX.forEach((e,i)=>{const b=document.createElement("button");b.textContent=(i+1)+". "+e.t;b.onclick=()=>{cur=i;shown=0;render()};pills.appendChild(b)});
+function render(){
+ [...pills.children].forEach((b,i)=>b.classList.toggle("on",i===cur));
+ const e=EX[cur];
+ let h=`<div style="display:flex;align-items:center;gap:10px"><h2>${cur+1}. ${e.t}</h2><span class="badge ${e.lvl==="HL"?"hl":""}">${e.lvl}</span></div>`;
+ h+=`<pre class="code">${e.code.map((l,i)=>`<span class="ln${shown>0&&e.trap.includes(i)?" trap":""}">${esc(l)||" "}</span>`).join("")}</pre>`;
+ h+=shown>0?`<p class="key"><span class="sw"></span>Highlighted lines contain the trap</p>`:`<p class="key">Which line do you think is the trap? It will be highlighted once you start.</p>`;
+ h+=`<div class="predict"><label for="g">Your prediction:</label><textarea id="g" rows="1" placeholder="Write the output here">${esc(guesses[cur]||"")}</textarea></div>`;
+ h+=`<div class="tw" style="margin-top:14px"><table><thead><tr>${e.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+ e.rows.forEach((r,i)=>{if(i<shown)h+=`<tr class="${i===shown-1?"new":""}">${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`});
+ h+=`</tbody></table></div>`;
+ h+=`<div class="ctrl"><button class="primary" id="nx">Next step &rarr;</button><button id="al">Show all</button><button id="rs">Reset</button><span class="step">Step ${shown} of ${e.rows.length}</span></div>`;
+ if(shown>=e.rows.length){
+  h+=`<div class="box out"><b>Output</b><pre>${esc(e.out)}</pre></div>`;
+  h+=`<div class="box tip"><b>The trap: </b>${esc(e.tip)}</div>`;
+  h+=`<div class="box bad"><b>Common wrong answer: </b>${esc(e.wrong)}</div>`;
+ }
+ panel.innerHTML=h;
+ document.getElementById("g").oninput=ev=>{guesses[cur]=ev.target.value};
+ document.getElementById("nx").onclick=()=>{if(shown<e.rows.length){shown++;render()}};
+ document.getElementById("al").onclick=()=>{shown=e.rows.length;render()};
+ document.getElementById("rs").onclick=()=>{shown=0;render()};
+}
+render();
+</script>
+</body>
+</html>

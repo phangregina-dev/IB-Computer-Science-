@@ -11,6 +11,18 @@ A free, single-page study site for the **new IB Diploma Computer Science course*
 - **Exam technique:** command terms, answer structures and common errors
 - **84 practice questions** with mark-scheme notes (24 are HL only), including a Java section on B2.3.4 functions and modularization
 
+## Interactive activities
+
+The **Activities** page links to five lesson activities, kept as standalone pages in `activities/`:
+
+- `a1-computer-fundamentals.html` — A1 explorer (GPU, fetch–decode–execute, primary memory, storage, compression, cloud)
+- `java-for-ib-cs.html` — every Theme B point with compiled Java examples
+- `java-tracing-traps.html` — 10 Java trace questions with step-by-step trace tables
+- `methods-canteen-till.html` — B2.3.4 methods lesson (Canteen Till)
+- `address-book-arrays.html` — guided Paper 2 question on arrays, scope and linear search
+
+Each topic page (A1, B2, B3, B4) also links to its activities. Teacher answer pages are not published here.
+
 ## Features
 
 - **SL / HL switch** hides HL-only questions and the B4 section

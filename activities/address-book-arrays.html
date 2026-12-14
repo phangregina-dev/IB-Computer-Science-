@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Address Book Arrays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, step-by-step exam practice; short instructions, one step at a time.
+   IDEA: an old mobile phone's address book: rows of contacts in numbered slots, with a count of entries in use.
+   PICTURE: a working "shift-left machine": an array of slots you can step through a deletion one loop pass at a time.
+   COLOUR and TYPE: deep phone-screen teal-black, lit-screen mint, warning red for the old copy; Archivo wide + JetBrains Mono.
+   LAYOUT: machine across the top, sticky part tabs, each worksheet part a band of guided steps, the info pack as a drawer of sections. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1416);--paper:light-dark(#ffffff,#172024);--ink:light-dark(#10181b,#eef4f3);
+--soft:light-dark(#566166,#a9b6b8);--line:light-dark(#d6dcdc,#2c3a3e);--scr:#0f2a2e;--scrInk:#d9fff3;--mint:#7df0c9;--mintInk:#0f2a2e;
+--red:light-dark(#c62839,#ff6b7a);--ok:light-dark(#17784a,#5fd08f);--band:light-dark(#f2f6f5,#131b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:116%;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:700;margin-top:1.2em}
+p,li{max-width:72ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.92em;background:light-dark(#eef2f1,#22302f);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#10181b;color:#eef4f3;padding:16px;border-radius:10px;font-size:14px;line-height:1.6;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;color:inherit}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{font-size:16px;border:2px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:88px;resize:vertical}
+label{font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+input.ok{border-color:var(--ok)}input.no{border-color:var(--red)}
+.fb{font-weight:700;min-height:1.4em;margin:8px 0 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+/* header + machine */
+.top{background:var(--scr);color:var(--scrInk)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.top p{color:#b9e6da}
+.top code{background:rgba(255,255,255,.1);color:var(--scrInk)}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.who div{flex:1 1 200px}
+.who input{background:#fff;color:#10181b;border-color:var(--mint)}
+.who label{color:var(--scrInk)}
+.who button{background:var(--mint);color:var(--mintInk);border-color:var(--mint)}
+.mach{background:#0a1d20;border:2px solid #24464b;border-radius:18px;padding:18px}
+.mach h3{margin:0 0 4px;font-size:15px;font-stretch:100%;color:#8fc9ba;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0 6px}
+.slot{border:2px solid #2d5a60;border-radius:8px;text-align:center;padding:6px 2px 8px;font-family:"JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.slot small{display:block;font-size:11px;color:#7fb3a6}
+.slot b{display:block;font-size:20px;color:#fff;min-height:1.3em}
+.slot.out{opacity:.45;border-style:dashed}
+.slot.w{background:var(--mint);border-color:var(--mint)}.slot.w b,.slot.w small{color:var(--mintInk)}
+.slot.r{border-color:#9be7ff}
+.slot.old{border-color:var(--red);border-style:dashed;opacity:.85}.slot.old b{color:#ffb3bd}
+.ptr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font:600 12px "JetBrains Mono",monospace;color:var(--mint);text-align:center;min-height:18px}
+.vars{display:flex;gap:16px;flex-wrap:wrap;font:600 15px "JetBrains Mono",monospace;margin:10px 0}
+.vars span{background:#15333a;border-radius:6px;padding:4px 10px}
+.code{background:#061416;border-radius:10px;padding:10px 12px;font:13.5px/1.7 "JetBrains Mono",monospace;overflow-x:auto;white-space:pre}
+.code .ln{display:block;border-radius:4px;padding:0 6px}
+.code .ln.on{background:#24464b;color:#fff}
+.say{min-height:3em;color:#d9fff3;margin:10px 0 4px;font-size:15px}
+.mctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mctl select{width:auto;background:#15333a;color:#fff;border-color:#2d5a60}
+.mctl button{background:#15333a;color:#fff;border-color:#2d5a60}
+.mctl button.go{background:var(--mint);color:var(--mintInk);border-color:var(--mint)}
+.mctl button:disabled{opacity:.4;cursor:default}
+.log{margin-top:10px;max-height:190px;overflow:auto}
+.log table{font:12.5px "JetBrains Mono",monospace;color:#d9fff3}
+.log th{color:#8fc9ba;font-size:12px}.log td,.log th{border-color:#24464b;padding:4px 6px}
+/* tabs */
+nav.parts{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.parts .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);align-items:center}
+nav.parts a{flex:none;text-decoration:none;font-weight:700;padding:8px 11px;border-radius:999px;font-size:15px;white-space:nowrap}
+nav.parts a.done::after{content:" ✓";color:var(--ok)}
+.saved{margin-left:auto;flex:none;font:600 13px "JetBrains Mono",monospace;padding:5px 10px;border-radius:999px;white-space:nowrap;color:var(--soft)}
+.saved.ok{color:var(--ok)}.saved.no{background:var(--red);color:#fff}
+.warn{background:var(--red);color:#fff;padding:12px max(5vw,16px);font-weight:600;margin:0}.warn[hidden]{display:none}
+/* parts */
+section.part{border-bottom:2px dashed var(--line)}
+section.part:nth-of-type(even){background:var(--band)}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.mk{font:600 14px "JetBrains Mono",monospace;color:var(--soft);white-space:nowrap}
+.qtext{font-size:18px;font-weight:600;border-left:5px solid var(--mintInk);padding-left:12px;margin:6px 0 14px}
+:root[data-theme=dark] .qtext{border-color:var(--mint)}
+.stp{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.stp>b:first-child{display:block;margin-bottom:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.inl{display:inline-block;width:auto;min-width:6ch;padding:4px 8px;font:15px "JetBrains Mono",monospace}
+pre .inl{background:#1f2c30;color:#fff;border-color:#3b5257;padding:1px 6px;font-size:14px;border-radius:5px}
+pre .inl.ok{border-color:#5fd08f}pre .inl.no{border-color:#ff6b7a}
+.starter{background:light-dark(#eef7f3,#18282a);border-radius:10px;padding:10px 14px;margin:10px 0;color:var(--soft)}
+.starter b{color:var(--ink)}
+.ans{margin-top:10px}
+.ck{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400}
+.ck input{width:22px;height:22px;flex:none}
+.opts{display:flex;gap:16px;flex-wrap:wrap}
+.opts label{display:flex;gap:8px;align-items:center;font-weight:400;min-height:40px}
+.opts input{width:20px;height:20px}
+.trace input{font:15px "JetBrains Mono",monospace;padding:6px;min-width:62px}
+.trace td{padding:4px}
+.help{color:var(--soft);font-size:14px}
+.copyrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+/* info drawer */
+details.info{background:var(--paper);border:2px solid var(--line);border-radius:14px;margin:10px 0}
+details.info summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:18px;font-stretch:112%;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.info summary::after{content:"+";font-size:22px;line-height:1}
+details.info[open] summary::after{content:"–"}
+details.info .in{padding:0 16px 16px}
+.bk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer;position:relative}
+.filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+details.paste summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{background:var(--scr);color:var(--scrInk)}footer p{margin:0}
+@media(max-width:860px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.slot b{font-size:15px}.slots,.ptr{gap:3px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+<div>
+<p class="mono" style="margin:0 0 8px;font-size:14px">Year 12 IB Computer Science · Java · Paper 2 practice</p>
+<h1>Address Book Arrays: a guided exam question</h1>
+<p>Work through a real Paper 2 question (May 2006 SL, Question 1) one step at a time. It practises arrays, scope, tracing, methods and linear search. 20 marks, about 40 minutes.</p>
+<p><b>Warm up with the machine:</b> pick an index and step through how a deletion shifts items one place to the left.</p>
+<div class="who"><div><label for="nm">Your name</label><input id="nm" data-k="name" autocomplete="name"></div><button data-go="warm">Start</button></div>
+</div>
+<div class="mach" aria-label="Shift-left machine: step through deleting an item from an array">
+<h3>Shift-left machine · removeAt(scores, index)</h3>
+<div class="slots" id="slots"></div>
+<div class="ptr" id="ptr" aria-hidden="true"></div>
+<div class="vars"><span>count = <b id="vCount">5</b></span><span>j = <b id="vJ">–</b></span><span>j &lt; count? <b id="vCond">–</b></span></div>
+<div class="code" id="mcode"></div>
+<p class="say" id="say" role="status">Choose an index to delete, then press Start.</p>
+<div class="mctl"><label for="mIdx" style="color:#d9fff3">index</label><select id="mIdx"></select><button class="go" id="mStart">Start</button><button id="mNext" disabled>Next step</button><button id="mReset">Reset</button></div>
+<div class="log"><table><thead><tr><th>index</th><th>j</th><th>j &lt; count?</th><th>change</th></tr></thead><tbody id="mlog"></tbody></table></div>
+</div>
+</div></header>
+
+<nav class="parts" aria-label="Question parts"><div class="wrap">
+<a href="#warm" data-p="warm">Warm-up</a><a href="#pa" data-p="pa">(a)</a><a href="#pb" data-p="pb">(b)</a><a href="#pc" data-p="pc">(c)</a><a href="#pd" data-p="pd">(d)</a><a href="#pe" data-p="pe">(e)</a><a href="#pf" data-p="pf">(f)</a><a href="#info">Info pack</a><a href="#handin">Hand in</a>
+<span id="saveSt" class="saved" role="status">Saving on</span>
+</div>
+<p class="warn" id="warn" hidden>This browser is not saving your answers (are you in private browsing?). Before you leave, use <a href="#handin">Save my work</a> or Copy all my answers.</p>
+</nav>
+
+<main>
+<section class="part band" id="warm"><div class="wrap">
+<div class="head"><h2>Before you start: the array</h2></div>
+<p>The array <code>names</code> has room for 100 names, but only 6 are in use. The global variable <code>entries</code> stores how many are in use.</p>
+<pre><code>String[] names = new String[100];</code></pre>
+<div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6 to 99</th></tr></thead>
+<tbody><tr><td><code>names</code></td><td>sara</td><td>surita</td><td>juan</td><td>alvaro</td><td>nicole</td><td>peter</td><td>empty</td></tr></tbody></table></div>
+<p><code>entries</code> = 6</p>
+<div class="stp"><b>Warm-up questions</b>
+<div class="row">
+<div><label for="w1">1. What is in <code>names[3]</code>?</label><input id="w1" data-k="w1"></div>
+<div><label for="w2">2. Index of the last name in use?</label><input id="w2" data-k="w2" inputmode="numeric"></div>
+<div><label for="w3">3. Write that index using <code>entries</code></label><input id="w3" data-k="w3" placeholder="entries ..."></div>
+<div><label for="w4">4. Where should a 7th name go?</label><input id="w4" data-k="w4" inputmode="numeric"></div>
+</div>
+<div class="copyrow"><button data-chk="warm">Check</button><span class="help">Help: <a href="#i3">Info 3</a></span></div><p class="fb" id="fb-warm" role="status"></p>
+</div>
+<p>The method <code>delete()</code> removes one name, then moves every name after it one place to the <b>left</b>:</p>
+<pre><code>// the data item with index 'position' is deleted from the names array
+public void delete(String[] names, int position) {
+    int i = position + 1;
+    while (i &lt; entries) {
+        names[i - 1] = names[i];
+        i = i + 1;
+    }
+    entries = entries - 1;
+}</code></pre>
+</div></section>
+
+<section class="part band" id="pa"><div class="wrap">
+<div class="head"><h2>Part (a)</h2><span class="mk">[2 marks]</span></div>
+<p class="qtext">Explain what the information in the method signature tells us about the method delete().</p>
+<p>The signature is the first line: <code>public void delete(String[] names, int position)</code>. <span class="help">Help: <a href="#i1">Info 1</a></span></p>
+<div class="stp"><b>Step 1. What does each part tell you?</b>
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Part</th><th>What it tells us</th></tr></thead><tbody>
+<tr><td><code>public</code></td><td><input data-k="a1" aria-label="What public tells us"></td></tr>
+<tr><td><code>void</code></td><td><input data-k="a2" aria-label="What void tells us"></td></tr>
+<tr><td><code>delete</code></td><td><input data-k="a3" aria-label="What the name delete tells us"></td></tr>
+<tr><td><code>String[] names</code></td><td><input data-k="a4" aria-label="What String[] names tells us"></td></tr>
+<tr><td><code>int position</code></td><td><input data-k="a5" aria-label="What int position tells us"></td></tr>
+</tbody></table></div></div>
+<div class="stp"><b>Step 2. Write your answer</b>
+<p>"Explain" needs a reason: say what each point means <b>for this method</b>.</p>
+<p class="starter"><b>Sentence starters:</b> "The method is <code>void</code>, so it ___." "It takes two parameters: ___ and ___, which ___."</p>
+<textarea data-k="aAns" aria-label="Answer to part (a)"></textarea></div>
+</div></section>
+
+<section class="part band" id="pb"><div class="wrap">
+<div class="head"><h2>Part (b)</h2><span class="mk">[3 marks]</span></div>
+<p class="qtext">Explain what is meant by the scope of a variable, by referring to the variable i in the method delete().</p>
+<p class="help">Help: <a href="#i2">Info 2</a></p>
+<div class="stp"><b>Step 1. Find where <code>i</code> is declared. Copy the line.</b><input data-k="b1" class="mono" aria-label="Line where i is declared"></div>
+<div class="stp"><b>Step 2. Is <code>i</code> local or global?</b>
+<div class="opts"><label><input type="radio" name="b2" data-k="b2" value="local"> local</label><label><input type="radio" name="b2" data-k="b2" value="global"> global</label></div>
+<div class="copyrow"><button data-chk="b">Check steps 1 and 2</button></div><p class="fb" id="fb-b" role="status"></p></div>
+<div class="stp"><b>Step 3. Three questions, one mark each</b>
+<label for="b3">What does scope mean in general?</label><input id="b3" data-k="b3">
+<label for="b4" style="display:block;margin-top:8px">Which part of the program can use <code>i</code>?</label><input id="b4" data-k="b4">
+<label for="b5" style="display:block;margin-top:8px">When does <code>i</code> exist, and what happens when <code>delete()</code> ends?</label><input id="b5" data-k="b5"></div>
+<div class="stp"><b>Step 4. Write your answer</b>
+<p class="starter"><b>Sentence starters:</b> "The scope of a variable is ___." "The variable <code>i</code> is declared inside ___, so ___." "When the method ends, ___."</p>
+<textarea data-k="bAns" aria-label="Answer to part (b)"></textarea></div>
+</div></section>
+
+<section class="part band" id="pc"><div class="wrap">
+<div class="head"><h2>Part (c)</h2><span class="mk">[3 marks]</span></div>
+<p class="qtext">Complete the trace table for the algorithm given the method call delete(names, 3).</p>
+<p class="help">Help: <a href="#i4">Info 4</a> has a fully worked trace with different data. The machine at the top shows the same idea.</p>
+<div class="stp"><b>Step 1. Before the loop</b>
+<div class="row"><div><label for="c1"><code>i = position + 1</code> =</label><input id="c1" data-k="c1" inputmode="numeric"></div><div><label for="c2"><code>entries</code> =</label><input id="c2" data-k="c2" inputmode="numeric"></div></div></div>
+<div class="stp"><b>Step 2. Predict</b>
+<div class="row"><div><label for="c3">Which name will be deleted?</label><input id="c3" data-k="c3"></div><div><label for="c4">Which name will appear twice at the end?</label><input id="c4" data-k="c4"></div></div>
+<div class="copyrow"><button data-chk="c1">Check steps 1 and 2</button></div><p class="fb" id="fb-c1" role="status"></p></div>
+<div class="stp"><b>Step 3. Complete the trace table</b>
+<p>Each time round the loop, fill in a new row. Only write a value when it <b>changes</b>: leave the other boxes empty. The last row is when the loop condition becomes false.</p>
+<div style="overflow-x:auto"><table class="trace"><thead><tr><th>position</th><th>i</th><th>names[0]</th><th>names[1]</th><th>names[2]</th><th>names[3]</th><th>names[4]</th><th>names[5]</th></tr></thead>
+<tbody><tr><td>3</td><td></td><td>sara</td><td>surita</td><td>juan</td><td>alvaro</td><td>nicole</td><td>peter</td></tr></tbody><tbody id="trc"></tbody></table></div>
+<div class="copyrow"><button data-chk="c2">Check trace table</button></div><p class="fb" id="fb-c2" role="status"></p>
+<p class="help">Hint: the code writes to <code>names[i - 1]</code>, one place to the left of <code>i</code>.</p></div>
+</div></section>
+
+<section class="part band" id="pd"><div class="wrap">
+<div class="head"><h2>Part (d)</h2><span class="mk">[2 marks]</span></div>
+<p class="qtext">Outline how the use of the variable entries can prevent the displaying or printing of duplicate names from this array.</p>
+<p class="help">Help: <a href="#i3">Info 3</a> and the end of <a href="#i4">Info 4</a></p>
+<div class="stp"><b>Step 1. Look at your trace table</b>
+<div class="row"><div><label for="d1">Which name appears twice?</label><input id="d1" data-k="d1"></div><div><label for="d2">At which two indexes?</label><input id="d2" data-k="d2" placeholder="e.g. 1 and 2"></div><div><label for="d3"><code>entries</code> after the method?</label><input id="d3" data-k="d3" inputmode="numeric"></div></div></div>
+<div class="stp"><b>Step 2. Complete the loop so it prints only the names in use</b>
+<pre><code>for (int i = 0; i &lt; <input class="inl" data-k="d4" size="9" aria-label="Loop limit">; i++) {
+    System.out.println(names[i]);
+}</code></pre>
+<div class="row"><div><label for="d5">Last index it prints?</label><input id="d5" data-k="d5" inputmode="numeric"></div><div><label for="d6">Is the duplicate printed?</label><input id="d6" data-k="d6" placeholder="yes or no"></div></div>
+<div class="copyrow"><button data-chk="d">Check steps 1 and 2</button></div><p class="fb" id="fb-d" role="status"></p></div>
+<div class="stp"><b>Step 3. Write your answer</b>
+<p class="starter"><b>Sentence starter:</b> "Because <code>entries</code> is reduced by 1, a loop that only goes up to <code>entries</code> ___, so ___."</p>
+<textarea data-k="dAns" aria-label="Answer to part (d)"></textarea></div>
+</div></section>
+
+<section class="part band" id="pe"><div class="wrap">
+<div class="head"><h2>Part (e)</h2><span class="mk">[4 marks]</span></div>
+<p>A mobile phone uses two <b>parallel arrays</b>, <code>names</code> and <code>numbers</code>, to store up to 100 entries. <code>names[0] = "sara"</code> and <code>numbers[0] = "68594753"</code> belong to the same person. All empty positions are at the end. <span class="help">Help: <a href="#i5">Info 5</a></span></p>
+<p class="qtext">Construct the method addEntry() that adds a new entry (name and number) to the address book, if it is not yet full. Assume that the global variable entries stores the current number of entries.</p>
+<div class="stp"><b>Step 1. Plan</b>
+<label for="e1">What two values does the method need (its parameters)?</label><input id="e1" data-k="e1">
+<label for="e2" style="display:block;margin-top:8px">Does it return anything? What return type?</label><input id="e2" data-k="e2">
+<label for="e3" style="display:block;margin-top:8px">How do you know the address book is full?</label><input id="e3" data-k="e3">
+<label for="e4" style="display:block;margin-top:8px">At which index does the new entry go?</label><input id="e4" data-k="e4">
+<label for="e5" style="display:block;margin-top:8px">What must change after the entry is added?</label><input id="e5" data-k="e5"></div>
+<div class="stp"><b>Step 2. Fill in the blanks</b>
+<pre><code>public void addEntry(String name, String <input class="inl" data-k="eb1" size="8" aria-label="Second parameter name">) {
+    if (entries &lt; <input class="inl" data-k="eb2" size="12" aria-label="Size limit">) {
+        names[<input class="inl" data-k="eb3" size="8" aria-label="Index for name">] = name;
+        numbers[<input class="inl" data-k="eb4" size="8" aria-label="Index for number">] = number;
+        entries = <input class="inl" data-k="eb5" size="12" aria-label="New value of entries">;
+    } else {
+        System.out.println("<input class="inl" data-k="eb6" size="20" aria-label="Message when full">");
+    }
+}</code></pre>
+<div class="copyrow"><button data-chk="e">Check blanks</button></div><p class="fb" id="fb-e" role="status"></p></div>
+<div class="stp"><b>Step 3. Test it in your head</b>
+<div class="row"><div><label for="e6">With <code>entries = 6</code>, where does the new entry go?</label><input id="e6" data-k="e6" inputmode="numeric"></div><div><label for="e7"><code>entries</code> afterwards?</label><input id="e7" data-k="e7" inputmode="numeric"></div><div><label for="e8">What happens when <code>entries = 100</code>?</label><input id="e8" data-k="e8"></div></div></div>
+</div></section>
+
+<section class="part band" id="pf"><div class="wrap">
+<div class="head"><h2>Part (f)</h2><span class="mk">[6 marks]</span></div>
+<p>When the phone receives a call, <code>findName()</code> searches the address book for the caller's number. If it is found, it returns the caller's name. If not, it returns a suitable message. <span class="help">Help: <a href="#i6">Info 6</a></span></p>
+<p class="qtext">Construct the method findName().</p>
+<div class="stp"><b>Step 1. Plan</b>
+<label for="f1">What does the method receive? Give its type and a name.</label><input id="f1" data-k="f1">
+<label for="f2" style="display:block;margin-top:8px">What does it return, and what type is that?</label><input id="f2" data-k="f2">
+<label for="f3" style="display:block;margin-top:8px">Linear or binary search? Why?</label><input id="f3" data-k="f3">
+<label for="f4" style="display:block;margin-top:8px">Which indexes should the loop check?</label><input id="f4" data-k="f4">
+<p style="margin:10px 0 0;font-weight:600">How do you compare two strings in Java?</p>
+<div class="opts"><label><input type="radio" name="f5" data-k="f5" value="=="> <code>==</code></label><label><input type="radio" name="f5" data-k="f5" value="equals"> <code>.equals()</code></label></div>
+<label for="f6" style="display:block;margin-top:8px">Where does the "not found" message go: inside the loop or after it? Why?</label><input id="f6" data-k="f6"></div>
+<div class="stp"><b>Step 2. Describe the steps in your own words first</b><textarea data-k="f7" aria-label="Steps in your own words"></textarea></div>
+<div class="stp"><b>Step 3. Fill in the blanks</b>
+<pre><code>public <input class="inl" data-k="fb1" size="8" aria-label="Return type"> findName(String <input class="inl" data-k="fb2" size="8" aria-label="Parameter name">) {
+    for (int i = 0; i &lt; <input class="inl" data-k="fb3" size="8" aria-label="Loop limit">; i++) {
+        if (numbers[i].<input class="inl" data-k="fb4" size="8" aria-label="Comparison method">(number)) {
+            return <input class="inl" data-k="fb5" size="10" aria-label="Value returned when found">;
+        }
+    }
+    return "<input class="inl" data-k="fb6" size="20" aria-label="Not found message">";
+}</code></pre>
+<div class="copyrow"><button data-chk="f">Check blanks</button></div><p class="fb" id="fb-f" role="status"></p></div>
+<div class="stp"><b>Step 4. Check your method</b>
+<label class="ck"><input type="checkbox" data-k="fc1"> <span>The header has a <code>String</code> parameter and returns a <code>String</code></span></label>
+<label class="ck"><input type="checkbox" data-k="fc2"> <span>The loop starts at 0 and stops before <code>entries</code>, not before 100</span></label>
+<label class="ck"><input type="checkbox" data-k="fc3"> <span>The numbers are compared with <code>.equals()</code></span></label>
+<label class="ck"><input type="checkbox" data-k="fc4"> <span>The name is returned from the same index as the matching number</span></label>
+<label class="ck"><input type="checkbox" data-k="fc5"> <span>The "not found" message is returned only after the loop has checked every entry</span></label></div>
+<div class="stp"><b>Step 5. Test it</b>
+<p>With <code>names[0] = "sara"</code> and <code>numbers[0] = "68594753"</code>:</p>
+<div class="row"><div><label for="f8"><code>findName("68594753")</code> returns</label><input id="f8" data-k="f8"></div><div><label for="f9"><code>findName("12345678")</code> returns</label><input id="f9" data-k="f9"></div></div></div>
+</div></section>
+
+<section class="part band" id="info"><div class="wrap">
+<div class="head"><h2>Information pack</h2></div>
+<p>Open a section when you are stuck. The examples use different data from the question, so read them, then apply the same idea.</p>
+
+<details class="info" id="i1"><summary>1. Reading a method signature</summary><div class="in">
+<p>The <b>signature</b> is the first line of a method. It tells you how to use the method without reading its body.</p>
+<pre><code>public int countPasses(int[] marks, int limit)</code></pre>
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Part</th><th>Example</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>Access modifier</td><td><code>public</code></td><td>The method can be called from other classes</td></tr>
+<tr><td>Return type</td><td><code>int</code></td><td>It sends back a whole number. <code>void</code> would mean it sends nothing back.</td></tr>
+<tr><td>Name</td><td><code>countPasses</code></td><td>What the method does: counts how many marks are passes</td></tr>
+<tr><td>Parameters</td><td><code>int[] marks, int limit</code></td><td>It needs an array of marks, and the pass mark to compare against</td></tr>
+</tbody></table></div>
+<p><code>int[]</code> with square brackets means an <b>array</b> of integers; <code>String[]</code> is an array of strings.</p>
+<p><b>How to explain a signature (2 marks):</b> give each point <b>and</b> what it means for that method, e.g. "It returns an <code>int</code>, which is the number of passes it counted."</p>
+</div></details>
+
+<details class="info" id="i2"><summary>2. Scope: local and global variables</summary><div class="in">
+<p>The <b>scope</b> of a variable is the part of the program where it can be used.</p>
+<pre><code>public class Results {
+    static int[] scores = new int[50];   // GLOBAL: in the class, outside all methods
+    static int count = 0;                // GLOBAL
+
+    public static int countPasses(int[] marks, int limit) {
+        int passes = 0;                  // LOCAL to countPasses
+        for (int i = 0; i &lt; count; i++) {   // i is LOCAL too
+            if (marks[i] &gt;= limit) {
+                passes++;
+            }
+        }
+        return passes;
+    }
+}</code></pre>
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th></th><th>Local (e.g. passes, i)</th><th>Global (e.g. count)</th></tr></thead><tbody>
+<tr><td>Declared</td><td>Inside a method</td><td>In the class, outside all methods</td></tr>
+<tr><td>Can be used</td><td>Only inside that method</td><td>By every method in the class</td></tr>
+<tr><td>Exists</td><td>Only while the method runs; destroyed when it ends</td><td>The whole time the program runs</td></tr>
+</tbody></table></div>
+<p><b>How to explain scope (3 marks):</b> say what scope means, then use the variable in the question: <b>where</b> it is declared, <b>who</b> can use it, and <b>when</b> it exists.</p>
+</div></details>
+
+<details class="info" id="i3"><summary>3. Partly filled arrays and a count variable</summary><div class="in">
+<p>An array has a fixed size, but often only some of it is in use. A separate variable, such as <code>count</code>, stores <b>how many</b> items are in use.</p>
+<pre><code>static int[] scores = new int[50];   // room for 50
+static int count = 5;                // only 5 in use</code></pre>
+<ol><li>The items in use are at indexes <b>0 to count − 1</b>.</li><li>The <b>next free slot</b> is at index <b>count</b>.</li><li>Loops go up to <code>count</code>, <b>not</b> up to the size of the array.</li></ol>
+<pre><code>for (int i = 0; i &lt; count; i++) {
+    System.out.println(scores[i]);   // prints only the scores in use
+}</code></pre>
+<p>If a loop went up to 50, it would also print slots that are not in use, or old values left behind.</p>
+</div></details>
+
+<details class="info" id="i4"><summary>4. Deleting by shifting items left</summary><div class="in">
+<p>To delete an item from the middle, copy every later item <b>one place to the left</b>, then reduce <code>count</code> by 1.</p>
+<pre><code>public static void removeAt(int[] a, int index) {
+    int j = index + 1;
+    while (j &lt; count) {
+        a[j - 1] = a[j];     // copy the item one place to the left
+        j = j + 1;
+    }
+    count = count - 1;
+}</code></pre>
+<p><b>Worked trace:</b> <code>removeAt(scores, 1)</code> with scores 72, 45, 88, 60, 91 and <code>count</code> = 5. This deletes 45.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>index</th><th>j</th><th>j &lt; count?</th><th>a[0]</th><th>a[1]</th><th>a[2]</th><th>a[3]</th><th>a[4]</th></tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td>72</td><td>45</td><td>88</td><td>60</td><td>91</td></tr>
+<tr><td></td><td>2</td><td>true</td><td></td><td>88</td><td></td><td></td><td></td></tr>
+<tr><td></td><td>3</td><td>true</td><td></td><td></td><td>60</td><td></td><td></td></tr>
+<tr><td></td><td>4</td><td>true</td><td></td><td></td><td></td><td>91</td><td></td></tr>
+<tr><td></td><td>5</td><td>false</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>After the method: 72, 88, 60, 91, <b>91</b> and <code>count</code> = 4.</p>
+<ul><li>Start a new row each time a variable changes.</li><li>Only write a value when it <b>changes</b>.</li><li>Check the loop condition with the <b>current</b> values.</li><li>The code writes to <code>a[j - 1]</code>, one place left of <code>j</code>.</li></ul>
+<p><b>Notice the last item:</b> 91 is now at index 3 <b>and</b> index 4, because the loop never clears the last old slot. That is fine: <code>count</code> is now 4, so a loop that stops at <code>count</code> never reaches the old copy.</p>
+</div></details>
+
+<details class="info" id="i5"><summary>5. Parallel arrays and adding an entry</summary><div class="in">
+<p><b>Parallel arrays</b> are arrays where the <b>same index</b> describes the same thing: <code>items[1]</code> and <code>prices[1]</code> are both about iced tea.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2 to 19</th></tr></thead><tbody>
+<tr><td><code>items</code></td><td>Nasi goreng</td><td>Iced tea</td><td>not in use</td></tr>
+<tr><td><code>prices</code></td><td>25000</td><td>8000</td><td>not in use</td></tr></tbody></table></div>
+<pre><code>public static void addItem(String item, int price) {
+    if (itemCount &lt; items.length) {      // 1. check there is room
+        items[itemCount] = item;         // 2. next free slot...
+        prices[itemCount] = price;       //    ...in BOTH arrays, SAME index
+        itemCount = itemCount + 1;       // 3. one more in use
+    } else {
+        System.out.println("The menu is full");
+    }
+}</code></pre>
+<p><b>Common mistakes:</b> adding to only one array; adding 1 to the counter <b>before</b> storing; not checking for a full array, which causes an <code>ArrayIndexOutOfBoundsException</code>.</p>
+</div></details>
+
+<details class="info" id="i6"><summary>6. Linear search and comparing strings</summary><div class="in">
+<p>A <b>linear search</b> checks each item in turn from index 0 until it finds a match or runs out. With parallel arrays, <b>search one array</b> and <b>return from the other</b>.</p>
+<pre><code>public static int findPrice(String item) {
+    for (int i = 0; i &lt; itemCount; i++) {      // only the items in use
+        if (items[i].equals(item)) {           // compare strings with .equals()
+            return prices[i];                  // found: return from the OTHER array
+        }
+    }
+    return -1;                                 // after the loop: not found
+}</code></pre>
+<p><code>findPrice("Iced tea")</code> returns 8000; <code>findPrice("Pizza")</code> returns −1.</p>
+<p><b>Why "not found" goes after the loop:</b> inside the loop, in an <code>else</code>, the method would give up after the first item.</p>
+<pre><code>String a = "tea";
+String b = new String("tea");
+System.out.println(a == b);        // false: == checks if they are the same object
+System.out.println(a.equals(b));   // true:  .equals() checks the characters</code></pre>
+<p><b>Big O:</b> linear search is O(n) in the worst case.</p>
+</div></details>
+
+<details class="info" id="i7"><summary>7. Command terms and exam tips</summary><div class="in">
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Term</th><th>What to do</th><th>Parts</th></tr></thead><tbody>
+<tr><td>Explain</td><td>A detailed account with reasons: what and why</td><td>(a), (b)</td></tr>
+<tr><td>Outline</td><td>A brief account: the point and a short reason</td><td>(d)</td></tr>
+<tr><td>Trace</td><td>Follow the algorithm and record the values</td><td>(c)</td></tr>
+<tr><td>Construct</td><td>Write the code</td><td>(e), (f)</td></tr>
+</tbody></table></div>
+<p><b>Use the marks as a guide:</b> 2 marks usually means two points. A 6-mark Construct usually gives marks for the header, the loop, the comparison, the return when found, and the result when not found.</p>
+<p><b>Syntax:</b> small mistakes are not normally penalised, but errors that change what the code does, such as <code>==</code> instead of <code>.equals()</code> for strings, can lose marks.</p>
+</div></details>
+</div></section>
+
+<section class="part band" id="handin"><div class="wrap">
+<div class="head"><h2>Hand in and keep your work safe</h2></div>
+<div class="stp"><b>Hand in on Google Classroom</b>
+<ol><li>Press <b>Copy all my answers</b>, then paste them into your Google Classroom assignment.</li><li>If you wrote the methods in NetBeans, upload your <code>.java</code> file too.</li></ol>
+<div class="copyrow"><button class="pri" id="cpAll">Copy all my answers</button><span id="allMsg" class="help" role="status"></span></div>
+<p class="help">Your answers are saved in this browser as you type. They are not sent to your teacher until you hand them in.</p></div>
+<div class="stp"><b>Keep a backup of your work</b>
+<p>Your work is saved on <b>this device, in this browser</b> only. To carry on at home or on another device, save a backup and open it there.</p>
+<div class="bk"><button class="pri" id="bkFile">Save my work to a file</button><label class="filebtn">Open saved work<input type="file" id="bkOpen" accept=".json,application/json"></label></div>
+<p class="help">If nothing downloads, use a backup code: copy it, paste it into a Google Doc, and paste it back here later.</p>
+<div class="bk"><button id="bkCopy">Copy backup code</button></div>
+<details class="paste"><summary>Paste a backup code</summary><label for="bkText">Backup code</label><textarea id="bkText" spellcheck="false"></textarea><div class="bk"><button id="bkLoad">Load this code</button></div></details>
+<p class="fb" id="bkMsg" role="status"></p></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p>Question adapted from IB Computer Science, May 2006, Standard Level Paper 2, Question 1. All Java examples were compiled and run.</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='y12-addressbook',APP='y12-addressbook';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S));ok=localStorage.getItem(KEY)!==null}catch(e){ok=false}
+ const el=$('#saveSt');el.className='saved '+(ok?'ok':'no');el.textContent=ok?'Saved '+hhmm(new Date()):'Not saving';$('#warn').hidden=ok};
+{let ok=true;try{localStorage.setItem('__t','1');ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t')}catch(e){ok=false}
+ if(!ok){$('#warn').hidden=false;$('#saveSt').className='saved no';$('#saveSt').textContent='Not saving'}}
+
+/* ---------- trace table inputs ---------- */
+const TCOLS=['i','n0','n1','n2','n3','n4','n5'];
+$('#trc').innerHTML=[1,2,3].map(r=>'<tr><td></td>'+TCOLS.map(c=>`<td><input data-k="t${r}${c}" aria-label="Row ${r+1} ${c==='i'?'i':'names['+c.slice(1)+']'}"></td>`).join('')+'</tr>').join('');
+
+/* ---------- bind fields ---------- */
+const bind=()=>{for(const el of $$('[data-k]')){const k=el.dataset.k;
+ if(el.type==='checkbox'){el.checked=!!S[k];el.onchange=()=>{S[k]=el.checked;save();progress()}}
+ else if(el.type==='radio'){el.checked=S[k]===el.value;el.onchange=()=>{if(el.checked){S[k]=el.value;save();progress()}}}
+ else{el.value=S[k]==null?'':S[k];el.oninput=()=>{S[k]=el.value;save();progress()}}}};
+bind();
+
+/* ---------- checks ---------- */
+const N=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[;"']/g,'');
+const NS=v=>N(v).replace(/\s/g,'');
+const mark=(k,ok)=>{const el=$(`[data-k="${k}"]`);if(!el||el.type==='radio')return ok?1:0;el.classList.remove('ok','no');el.classList.add(ok?'ok':'no');return ok?1:0};
+const say=(id,g,t,hint)=>{const p=$('#fb-'+id);p.className='fb '+(g===t?'ok':'no');p.textContent=g===t?`All ${t} correct.`:`${g} of ${t} correct. ${hint}`;S['sc_'+id]=g===t;save();progress()};
+const CHK={
+warm(){let g=0;g+=mark('w1',N(S.w1)==='alvaro');g+=mark('w2',N(S.w2)==='5');g+=mark('w3',['entries-1'].includes(NS(S.w3)));g+=mark('w4',N(S.w4)==='6');say('warm',g,4,'Remember: indexes start at 0, and entries counts the names in use.')},
+b(){let g=0;g+=mark('b1',/^inti=position\+1$/.test(NS(S.b1)));g+=S.b2==='local'?1:0;say('b',g,2,'Look inside delete() for the line that starts with int.')},
+c1(){let g=0;g+=mark('c1',N(S.c1)==='4');g+=mark('c2',N(S.c2)==='6');g+=mark('c3',N(S.c3)==='alvaro');g+=mark('c4',N(S.c4)==='peter');say('c1',g,4,'position is 3, so i starts one higher.')},
+c2(){const want={1:{i:'4',n3:'nicole'},2:{i:'5',n4:'peter'},3:{i:'6'}};let g=0,t=0;
+ for(const r of [1,2,3])for(const c of TCOLS){const k='t'+r+c,v=N(S[k]),w=want[r][c]||'';t++;
+  const ok=v===w||(w===''&&v==='')||(w===''&&c!=='i'&&cur(r,c)===v);const el=$(`[data-k="${k}"]`);el.classList.remove('ok','no');if(v!==''||w!=='')el.classList.add(ok?'ok':'no');if(ok)g++}
+ const p=$('#fb-c2');const all=g===t;p.className='fb '+(all?'ok':'no');
+ p.textContent=all?'Trace table correct. Notice that peter is now at index 4 and index 5.':'Some boxes need another look (red). Each pass copies names[i] into names[i - 1].';S.sc_c2=all;save();progress()},
+d(){let g=0;g+=mark('d1',N(S.d1)==='peter');g+=mark('d2',/4\D+5/.test(N(S.d2)));g+=mark('d3',N(S.d3)==='5');g+=mark('d4',NS(S.d4)==='entries');g+=mark('d5',N(S.d5)==='4');g+=mark('d6',N(S.d6)==='no');say('d',g,6,'Use the last row of your trace table and the new value of entries.')},
+e(){let g=0;g+=mark('eb1',NS(S.eb1)==='number');g+=mark('eb2',['100','names.length','numbers.length'].includes(NS(S.eb2)));g+=mark('eb3',NS(S.eb3)==='entries');g+=mark('eb4',NS(S.eb4)==='entries');g+=mark('eb5',['entries+1'].includes(NS(S.eb5)));g+=mark('eb6',N(S.eb6).length>2);say('e',g,6,'The new entry goes in the first empty slot, at index entries.')},
+f(){let g=0;g+=mark('fb1',N(S.fb1)==='string');g+=mark('fb2',NS(S.fb2)==='number');g+=mark('fb3',NS(S.fb3)==='entries');g+=mark('fb4',NS(S.fb4)==='equals');g+=mark('fb5',NS(S.fb5)==='names[i]');g+=mark('fb6',N(S.fb6).length>2);say('f',g,6,'Search numbers, but return from names at the same index.')}};
+const BASE=['sara','surita','juan','alvaro','nicole','peter'];
+function cur(r,c){const a=BASE.slice();if(r>=2)a[3]='nicole';if(r>=3)a[4]='peter';return a[+c.slice(1)]}
+for(const b of $$('[data-chk]'))b.onclick=()=>CHK[b.dataset.chk]();
+
+/* ---------- progress ticks ---------- */
+const has=k=>String(S[k]||'').trim().length>2;
+function progress(){const d={warm:S.sc_warm,pa:has('aAns'),pb:has('bAns'),pc:S.sc_c2,pd:has('dAns'),pe:S.sc_e,pf:S.sc_f};
+ for(const a of $$('nav.parts a[data-p]'))a.classList.toggle('done',!!d[a.dataset.p])}
+progress();
+
+/* ---------- info links open drawers ---------- */
+const openHash=()=>{const d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'start'})}};
+window.addEventListener('hashchange',openHash);openHash();
+for(const b of $$('[data-go]'))b.onclick=()=>document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'});
+
+/* ---------- shift-left machine ---------- */
+const START=[72,45,88,60,91],SIZE=8;
+const CODE=['public static void removeAt(int[] a, int index) {','    int j = index + 1;','    while (j < count) {','        a[j - 1] = a[j];','        j = j + 1;','    }','    count = count - 1;','}'];
+let A,cnt,j,idx,phase,line,oldAt;
+$('#mcode').innerHTML=CODE.map((l,i)=>`<span class="ln" data-l="${i}">${esc(l)}</span>`).join('');
+const draw=(w,r)=>{$('#slots').innerHTML=A.map((v,i)=>{let c='slot';if(i>=cnt&&!(oldAt===i))c+=' out';if(oldAt===i)c+=' old';if(i===w)c+=' w';if(i===r)c+=' r';
+  return `<div class="${c}"><small>[${i}]</small><b>${v==null?'':v}</b></div>`}).join('');
+ $('#ptr').innerHTML=A.map((_,i)=>`<span>${phase==='run'&&i===j?'j':''}</span>`).join('');
+ $('#vCount').textContent=cnt;$('#vJ').textContent=j==null?'–':j;
+ $$('#mcode .ln').forEach(s=>s.classList.toggle('on',+s.dataset.l===line))};
+const log=(a,b,c,d)=>{$('#mlog').insertAdjacentHTML('beforeend',`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`);const L=$('.log');L.scrollTop=L.scrollHeight};
+const reset=()=>{A=START.concat(Array(SIZE-START.length).fill(null));cnt=5;j=null;phase='ready';line=-1;oldAt=null;
+ $('#mIdx').innerHTML=A.slice(0,cnt).map((_,i)=>`<option>${i}</option>`).join('');$('#mIdx').disabled=false;
+ $('#vCond').textContent='–';$('#mlog').innerHTML='';$('#say').textContent='Choose an index to delete, then press Start.';$('#mStart').disabled=false;$('#mNext').disabled=true;draw()};
+$('#mStart').onclick=()=>{idx=+$('#mIdx').value;j=idx+1;phase='run';line=1;$('#mIdx').disabled=true;$('#mStart').disabled=true;$('#mNext').disabled=false;
+ log(idx,'','',`start: deleting ${A[idx]}`);log('',j,'','j = index + 1');$('#say').textContent=`j = index + 1 = ${j}. Press Next step to check the loop condition.`;draw()};
+let sub='cond';
+$('#mNext').onclick=()=>{
+ if(phase!=='run')return;
+ if(sub==='cond'){line=2;const t=j<cnt;$('#vCond').textContent=String(t);
+  if(t){sub='copy';$('#say').textContent=`Is j < count? ${j} < ${cnt} is true, so the loop body runs.`;draw(null,j)}
+  else{sub='end';$('#say').textContent=`Is j < count? ${j} < ${cnt} is false, so the loop ends.`;log('',j,'false','loop ends');draw()}
+  return}
+ if(sub==='copy'){line=3;const v=A[j];A[j-1]=v;log('',j,'true',`a[${j-1}] = a[${j}] → ${v}`);$('#say').textContent=`a[${j-1}] = a[${j}]: ${v} is copied one place to the left.`;sub='inc';draw(j-1,j);return}
+ if(sub==='inc'){line=4;j=j+1;sub='cond';$('#say').textContent=`j = j + 1, so j is now ${j}.`;log('',j,'','j = j + 1');draw();return}
+ if(sub==='end'){line=6;cnt=cnt-1;oldAt=cnt;phase='done';sub='cond';j=null;$('#mNext').disabled=true;$('#vCond').textContent='–';
+  log('','','',`count = ${cnt}`);$('#say').textContent=`count = count − 1 = ${cnt}. The old copy of ${A[cnt]} is still in a[${cnt}], but it is no longer counted. Press Reset to try another index.`;draw()}};
+$('#mReset').onclick=()=>{sub='cond';reset()};
+reset();
+
+/* ---------- copy all answers ---------- */
+const copy=async(t,out)=>{try{await navigator.clipboard.writeText(t);out.textContent='Copied.'}catch(e){out.textContent='Copy blocked here: select the text and press Ctrl+C or Cmd+C.'}};
+$('#cpAll').onclick=()=>{const v=k=>String(S[k]||'').trim()||'(blank)';
+ const tr=[1,2,3].map(r=>'  i='+v('t'+r+'i')+'  '+[0,1,2,3,4,5].map(n=>`names[${n}]=`+v('t'+r+'n'+n)).join('  ')).join('\n');
+ const txt=`Address Book Arrays – ${v('name')}
+WARM-UP: ${v('w1')} | ${v('w2')} | ${v('w3')} | ${v('w4')}
+
+(a) public: ${v('a1')} | void: ${v('a2')} | delete: ${v('a3')} | String[] names: ${v('a4')} | int position: ${v('a5')}
+Answer: ${v('aAns')}
+
+(b) Line: ${v('b1')} | ${S.b2||'(blank)'}
+Scope: ${v('b3')} | Who: ${v('b4')} | When: ${v('b5')}
+Answer: ${v('bAns')}
+
+(c) i starts at ${v('c1')}, entries ${v('c2')}; deleted ${v('c3')}; twice ${v('c4')}
+${tr}
+
+(d) ${v('d1')} at ${v('d2')}; entries ${v('d3')}; loop to ${v('d4')}; last index ${v('d5')}; duplicate printed ${v('d6')}
+Answer: ${v('dAns')}
+
+(e) Plan: ${v('e1')} | ${v('e2')} | ${v('e3')} | ${v('e4')} | ${v('e5')}
+public void addEntry(String name, String ${v('eb1')}) {
+    if (entries < ${v('eb2')}) {
+        names[${v('eb3')}] = name;
+        numbers[${v('eb4')}] = number;
+        entries = ${v('eb5')};
+    } else {
+        System.out.println("${v('eb6')}");
+    }
+}
+Test: ${v('e6')} | ${v('e7')} | ${v('e8')}
+
+(f) Plan: ${v('f1')} | ${v('f2')} | ${v('f3')} | ${v('f4')} | compare with ${S.f5||'(blank)'} | ${v('f6')}
+Steps: ${v('f7')}
+public ${v('fb1')} findName(String ${v('fb2')}) {
+    for (int i = 0; i < ${v('fb3')}; i++) {
+        if (numbers[i].${v('fb4')}(number)) {
+            return ${v('fb5')};
+        }
+    }
+    return "${v('fb6')}";
+}
+Test: ${v('f8')} | ${v('f9')}`;
+ copy(txt,$('#allMsg'))};
+
+/* ---------- backups ---------- */
+const pack=()=>JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S});
+const clean=d=>{const o={};if(!d||typeof d!=='object')return o;for(const [k,v] of Object.entries(d)){if(!/^[a-z0-9_]{1,12}$/i.test(k))continue;
+ if(typeof v==='string')o[k]=v.slice(0,20000);else if(typeof v==='boolean'||typeof v==='number')o[k]=v}return o};
+const bkMsg=(t,ok)=>{const m=$('#bkMsg');m.className='fb '+(ok?'ok':'no');m.textContent=t};
+const restore=text=>{let o;try{o=JSON.parse(String(text).trim())}catch(e){bkMsg('That is not a backup from this website. Check you copied all of it.',false);return}
+ if(!o||o.app!==APP||typeof o.data!=='object'){bkMsg('That backup is not from the Address Book Arrays website.',false);return}
+ S=clean(o.data);save();bind();progress();const w=o.saved?new Date(o.saved):null;
+ bkMsg('Your work is back'+(w&&!isNaN(w)?' (saved '+w.toLocaleDateString('en-GB')+' at '+hhmm(w)+')':'')+'. It is now saved on this device too.',true)};
+let DL=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const fileName=()=>{const nm=String(S.name||'my').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'my';return 'address-book-'+nm+'-'+new Date().toISOString().slice(0,10)+'.json'};
+$('#bkFile').onclick=()=>{if(DL){DL.save({filename:fileName(),data:pack()}).then(()=>bkMsg('Saved. Keep the file somewhere safe, such as Google Drive.',true)).catch(e=>{const c=e&&e.code;
+  bkMsg(c==='declined'?'Not saved: the download was cancelled.':c==='rate_limited'?'Wait a moment, then try again.':'Downloads are not available here. Use Copy backup code instead.',false)});return}
+ try{const b=new Blob([pack()],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  bkMsg('Download started. Keep the file somewhere safe, such as Google Drive. If nothing downloaded, use Copy backup code.',true)}catch(e){bkMsg('Downloads are blocked here. Use Copy backup code instead.',false)}};
+$('#bkOpen').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>500000){bkMsg('That file is too big to be a backup.',false);return}
+ const r=new FileReader();r.onload=()=>restore(r.result);r.onerror=()=>bkMsg('That file could not be opened.',false);r.readAsText(f);e.target.value=''};
+$('#bkCopy').onclick=()=>copy(pack(),$('#bkMsg'));
+$('#bkLoad').onclick=()=>{const t=$('#bkText').value;if(!t.trim()){bkMsg('Paste your backup code into the box first.',false);return}restore(t);$('#bkText').value=''};
+}
+</script>
+</body>
+</html>
