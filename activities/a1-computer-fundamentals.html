@@ -193,7 +193,7 @@ footer{background:#0b0d12;color:#c7cde0;font-size:14px}
 <div class="wrap">
 <h1>A1 Computer fundamentals</h1>
 <p>Explore six parts of a computer system. For each one: read the notes, try the working model, take the quiz, then answer the IB-style questions in your own words.</p>
-<ol class="how"><li>Read</li><li>Try the model</li><li>Quiz</li><li>Answer IB questions</li><li>Copy results to Google Classroom</li></ol>
+<ol class="how"><li>Read</li><li>Try the model</li><li>Quiz</li><li>Answer IB questions</li><li>Mark your answers, then download your results for Google Classroom</li></ol>
 <div class="board" aria-label="Topic map">
 <a class="chip" href="#gpu"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M14 14h6v6h-6zM28 14h6v6h-6zM14 28h6v6h-6zM28 28h6v6h-6z" fill="currentColor"/></svg><span class="c">A1.1.2</span><span class="t">The GPU</span><span class="g">Processing</span><span class="lv">SL and HL</span></a>
 <a class="chip" href="#fde"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M38 24a14 14 0 1 1-4-9.9"/><path d="M36 6v9h-9"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg><span class="c">A1.1.5</span><span class="t">Fetch, decode, execute</span><span class="g">Processing</span><span class="lv">SL and HL</span></a>
@@ -880,7 +880,7 @@ const q={},a={};Object.keys(Q).forEach(id=>{q[id]=Array.isArray(o.q[id])?o.q[id]
 S={q,a,n:typeof o.n==='string'?o.n:'',mk:(o.mk&&typeof o.mk==='object')?o.mk:{}};save();$('sname').value=S.n;
 document.querySelectorAll('.quiz').forEach(drawQuiz);document.querySelectorAll('.ib').forEach(drawIB);table();$('pcm').textContent='Your work is back.'}
 catch(e){$('pcm').textContent='That code did not work. Check you pasted all of it.'}};
-$('saveSt').innerHTML=LASTING?'<b>Saving is on.</b> Your work is saved in this browser, so you can close the page and come back on this device.':STORE?'<b>Saving only lasts until you close this tab.</b> Copy your results or your progress code before you leave.':'<b>This page can’t save here.</b> Finish in one go, or copy your progress code before you leave. The page will warn you if you try to close it.';
+$('saveSt').innerHTML=LASTING?'<b>Saving is on.</b> Your work is saved in this browser, so you can close the page and come back on this device.':STORE?'<b>Saving only lasts until you close this tab.</b> Download your results or copy your progress code before you leave.':'<b>This page can’t save here.</b> Finish in one go, or copy your progress code before you leave. The page will warn you if you try to close it.';
 /* views */
 const VW=[['map','Home'],['gpu','A1.1.2 GPU'],['fde','A1.1.5 FDE cycle'],['mem','A1.1.4 Primary memory'],['sto','A1.1.7 Storage'],['cmp','A1.1.8 Compression'],['cld','A1.1.9 Cloud'],['terms','Command terms'],['results','My results']];
 const IDS=VW.map(v=>v[0]);
