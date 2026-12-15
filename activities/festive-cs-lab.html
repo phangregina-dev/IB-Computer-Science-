@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festive CS Lab</title>
+<meta name="claude:search" content="A Christmas activity website for a Year 13 IB Diploma Computer Science class at SL and HL. Six activities sit under wrapped presents: Java coding puzzles, a Santa SQL database with live query checking, a Secret Santa public-key encryption game, an elf workshop OOP design task, a naughty-or-nice decision tree builder and a revision escape room. A teacher-answers switch reveals mark schemes and Java solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1714);--ink:light-dark(#17201c,#eef2ee);--mute:light-dark(#5b6661,#a7b3ad);--pine:#123d30;--pine2:light-dark(#e7f0ec,#173329);--red:#c8102e;--redsoft:light-dark(#fbe7ea,#3a1219);--gold:#e2b13c;--card:light-dark(#ffffff,#16211d);--line:light-dark(#dfe4e0,#2a3832);--code:light-dark(#f3f5f3,#0b120f);--ok:light-dark(#1d7a46,#5fd18e);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+pre,.scroll{overflow-x:auto}code,pre,textarea.sql{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--pine);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.t{display:none}body.teacher .t{display:block}
+.t{border-left:4px solid var(--gold);background:light-dark(#fff8e6,#2a2412);padding:14px 18px;border-radius:0 12px 12px 0;margin:14px 0}
+.t h4{margin:0 0 6px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--pine);color:#fff;padding:26px 0 0;position:relative;overflow:hidden}
+header .top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(34px,5.5vw,52px);margin:0}
+header p{margin:6px 0 0;color:#cfe3da;max-width:60ch}
+#tbtn{background:#fff;color:var(--pine)}
+body.teacher #tbtn{background:var(--gold);color:#1b1404}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#ffffff55 1.2px,transparent 1.6px),radial-gradient(#ffffff33 1px,transparent 1.4px);background-size:46px 46px,31px 31px;background-position:0 0,12px 20px}
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,22px);align-items:end;margin-top:28px;padding-bottom:0;position:relative}
+.shelf::after{content:"";position:absolute;left:-20px;right:-20px;bottom:0;height:14px;background:#7a4b26;border-top:4px solid #9c6535}
+.gift{background:none;border:0;padding:0 0 14px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;border-radius:0;transition:transform .2s}
+.gift:hover,.gift[aria-current=true]{transform:translateY(-8px)}
+.box{width:100%;position:relative;border-radius:6px;box-shadow:inset 0 -10px 0 #0002}
+.box::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:14%;transform:translateX(-50%);background:var(--rib)}
+.box::after{content:"";position:absolute;left:-4%;right:-4%;top:0;height:22%;background:var(--lid);border-radius:5px;box-shadow:0 3px 0 #0003}
+.bow{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:44px;height:22px;z-index:1}
+.bow::before,.bow::after{content:"";position:absolute;top:0;width:22px;height:20px;border:5px solid var(--rib);border-radius:50% 50% 50% 0}
+.bow::before{left:0;transform:rotate(-20deg)}.bow::after{right:0;border-radius:50% 50% 0 50%;transform:rotate(20deg)}
+.gift b{font-size:clamp(12px,1.6vw,15px);line-height:1.2;text-align:center;font-weight:600}
+.gift small{font-size:12px;color:#bcd6cb;margin-top:-6px}
+.gift[aria-current=true] b{color:var(--gold)}
+@media(max-width:640px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}.shelf::after{display:none}}
+</style>
+<header>
+  <div class="snow"></div>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Festive CS Lab</h1>
+        <p>Year 13 IB Computer Science, SL and HL. Pick a present to open an activity.</p>
+      </div>
+      
+    </div>
+    <nav class="shelf" id="shelf"></nav>
+  </div>
+</header>
+
+<style>
+main{padding:34px 0 60px}
+.view{display:none}.view.on{display:block}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.pill{background:var(--pine2);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
+.pill.r{background:var(--redsoft)}
+.lead{font-size:17px;max-width:70ch;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 20px}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q:first-of-type{border-top:0}
+.ct{font-weight:600;color:var(--red)}
+.mk{float:right;color:var(--mute);font-size:14px;margin-left:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;line-height:1.45}
+pre.input{max-height:220px}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 42px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+</style>
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="view" id="v-home">
+  <h2>Six activities, one festive week</h2>
+  <p class="lead">Each activity uses real syllabus content and the exam's command terms, so the fun still counts as mock revision. Your teacher will tell you which present to open.</p>
+  <div class="card scroll">
+    <table class="stack">
+      <thead><tr><th>Activity</th><th>Topic</th><th>Level</th><th>Time</th><th>Main command terms</th></tr></thead>
+      <tbody id="ovt"></tbody>
+    </table>
+  </div>
+  </section>
+
+<!-- ADVENT -->
+<section class="view" id="v-advent">
+  <h2>Code Advent: five days in the workshop</h2>
+  <div class="meta"><span class="pill">B2.1–B2.5 Programming</span><span class="pill">SL and HL</span><span class="pill">45–60 min</span><span class="pill r">Construct · Trace</span></div>
+  <p class="lead">Each day has a short puzzle. <span class="ct">Construct</span> a Java program in NetBeans that reads the input and prints the answer. Part 2 is a bonus.</p>
+  <div class="card">
+    <h3>How to set up</h3>
+    <ol class="steps">
+      <li>Make a new Java project in NetBeans.</li>
+      <li>Press <b>Copy input</b>, then paste it into a new text file called <code>day1.txt</code> (or day2.txt and so on). Save it in the main project folder, next to <code>src</code>, not inside it.</li>
+      <li>Read the file with <code>new Scanner(new File("day1.txt"))</code>. Add <code>throws Exception</code> to <code>main</code>.</li>
+      <li>Type your answer in the box and press <b>Check</b>.</li>
+    </ol>
+  </div>
+  <div id="days"></div>
+  </section>
+
+<!-- SANTA DB -->
+<section class="view" id="v-santa">
+  <h2>Santa's database: case files</h2>
+  <div class="meta"><span class="pill">A3.2, A3.3 Databases</span><span class="pill">SL and HL</span><span class="pill">Cases 3 and 6: HL (GROUP BY)</span><span class="pill">45 min</span><span class="pill r">Construct · Identify · Outline · Explain</span></div>
+  <p class="lead">The North Pole database is a mess, and Christmas Eve is close. Solve the case files. The SQL ones are checked against the live database below.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>The tables</h3>
+      <div id="schema"></div>
+    </div>
+    <div class="card">
+      <h3>Try any query</h3>
+      <textarea class="sql" id="play" rows="5" style="width:100%">SELECT * FROM Child;</textarea>
+      <div class="row"><button id="playrun">Run</button><button class="ghost" id="reset">Reset database</button><span class="msg" id="dbmsg">Loading the database engine…</span></div>
+      <div class="scroll" id="playout"></div>
+    </div>
+  </div>
+  <div class="card" id="cases"></div>
+  </section>
+
+<!-- SECRET SANTA -->
+<section class="view" id="v-secret">
+  <h2>Secret Santa with public keys</h2>
+  <div class="meta"><span class="pill">A2.4.4 Cryptography</span><span class="pill">SL and HL</span><span class="pill">40 min</span><span class="pill r">Distinguish · Explain · Outline</span></div>
+  <p class="lead">Everyone makes a key pair. You post your public key for the whole class to see, and you keep your private key secret. Your Secret Santa uses your public key to send you a clue that only you can read.</p>
+  <div class="card">
+    <h3>How it runs</h3>
+    <ol class="steps">
+      <li>Pick a prime pair in the Key maker. Write your private key <b>d</b> on a scrap of paper and keep it hidden.</li>
+      <li>Post your name and public key <b>(n, e)</b> on the board or the class Padlet.</li>
+      <li>Draw your Secret Santa name. Write a 3–6 letter clue about their gift, then encrypt it with <b>their</b> public key.</li>
+      <li>Post the numbers under their name. They decrypt with their private key and guess the gift.</li>
+    </ol>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>1. Key maker</h3>
+      <label for="pq">Prime pair (p, q)</label>
+      <div class="row"><select id="pq"></select></div>
+      <div id="keys"></div>
+    </div>
+    <div class="card">
+      <h3>2. Encrypt a clue</h3>
+      <div class="row"><input id="en" inputmode="numeric" placeholder="n" style="width:90px" aria-label="n"><input id="ee" inputmode="numeric" placeholder="e" style="width:90px" aria-label="e"></div>
+      <input id="emsg" placeholder="Clue, letters only, e.g. BOOK" style="width:100%" aria-label="Clue">
+      <div class="row"><button id="encb">Encrypt</button><button class="ghost" id="encc">Copy numbers</button></div>
+      <pre id="eout">Numbers appear here.</pre>
+      <h3 style="margin-top:18px">3. Decrypt</h3>
+      <div class="row"><input id="dn" inputmode="numeric" placeholder="n" style="width:90px" aria-label="n"><input id="dd" inputmode="numeric" placeholder="d" style="width:90px" aria-label="d"></div>
+      <input id="dmsg" placeholder="Numbers, e.g. 17 9 9 31" style="width:100%" aria-label="Numbers">
+      <div class="row"><button id="decb">Decrypt</button></div>
+      <pre id="dout">Letters appear here.</pre>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Worked example (by hand)</h3>
+    <p>p = 5, q = 11, so n = 55. Public key e = 3, private key d = 27. Letters are numbered A = 1 to Z = 26.</p>
+    <p>Encrypt H (8): 8³ = 512, and 512 mod 55 = <b>17</b>. Decrypt: 17²⁷ mod 55 = <b>8</b>, which is H again.</p>
+  </div>
+  <div class="card" id="secretq"></div>
+  </section>
+
+<!-- ELF WORKSHOP -->
+<section class="view" id="v-elf">
+  <h2>The Elf Workshop: OOP design</h2>
+  <div class="meta"><span class="pill">B3.1 OOP, B2.2 queues</span><span class="pill">SL and HL: tasks a–e</span><span class="pill">HL: tasks f–h (B3.2)</span><span class="pill">50 min</span><span class="pill r">Construct · Explain · State · Outline · Justify</span></div>
+  <div class="card">
+    <h3>The scenario</h3>
+    <p>Santa's workshop is replacing its paper records with a Java program.</p>
+    <ul>
+      <li>Every <b>toy</b> has a name, a weight in kg, and whether it has been wrapped. A new toy is never wrapped. Wrapping any toy takes 5 minutes.</li>
+      <li>An <b>electronic toy</b> is a toy that also has a number of batteries. Each battery adds 2 minutes to its wrapping time, because batteries must be wrapped separately.</li>
+      <li>A <b>sleigh</b> holds a list of toys and has a maximum load in kg. A toy cannot be added if it would make the sleigh too heavy. The sleigh can work out the total wrapping time of its load.</li>
+      <li>Toys must be delivered in the same order they were loaded.</li>
+    </ul>
+  </div>
+  <div class="card" id="elfq"></div>
+  <div class="t" id="elfans"></div>
+</section>
+
+<!-- NICE LIST -->
+<section class="view" id="v-nice">
+  <h2>The Naughty-or-Nice classifier</h2>
+  <div class="meta"><span class="pill">A4.1, A4.4: SL and HL</span><span class="pill">A4.3 decision trees: HL</span><span class="pill">40 min</span><span class="pill r">Identify · Outline · Explain · Discuss</span></div>
+  <p class="lead">Santa wants a decision tree to sort children automatically. One elf, Grumble, labelled all the training data. Build the tree from the training data, then test it on four new children.</p>
+  <div class="grid2">
+    <div class="card scroll">
+      <h3>Training data (14 children)</h3>
+      <table id="train"></table>
+    </div>
+    <div class="card">
+      <h3>Build your tree</h3>
+      <label for="root">First question (root)</label>
+      <div class="row"><select id="root"></select></div>
+      <div id="tree"></div>
+      <div class="row"><button id="testb">Test on new children</button></div>
+      <div id="testout"></div>
+    </div>
+  </div>
+  <div class="card" id="niceq"></div>
+  </section>
+
+<!-- ESCAPE ROOM -->
+<section class="view" id="v-escape">
+  <h2>Escape the workshop</h2>
+  <div class="meta"><span class="pill">Mixed revision: A1, A2, A3, B2</span><span class="pill">SL and HL, plus HL bonus</span><span class="pill">30–40 min</span><span class="pill r">Calculate · State · Identify</span></div>
+  <p class="lead">Six locked presents. Each answer opens one present and shows one digit. Put the digits together, in order, to unlock the workshop door.</p>
+  <div class="grid2" id="locks"></div>
+  <div class="card">
+    <h3>The workshop door</h3>
+    <div class="row"><input id="door" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Door code" style="width:160px"><button id="doorb">Unlock</button><span class="msg" id="doormsg"></span></div>
+  </div>
+  <div class="t" id="escans"></div>
+</section>
+
+</main>
+
+<style>
+footer{background:var(--pine);color:#cfe3da;padding:22px 0;font-size:14px}
+</style>
+<footer><div class="wrap">Festive CS Lab · original activities for IB DP Computer Science (first assessment 2027) · all names and data are made up</div></footer>
+
+<script type="text/plain" id="java-days"></script>
+<script type="text/plain" id="java-elf"></script>
+<script type="text/plain" id="santa-sql">CREATE TABLE Child (child_id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, behaviour_score INTEGER);
+CREATE TABLE Gift (gift_id INTEGER PRIMARY KEY, gift_name TEXT, category TEXT, weight_kg REAL);
+CREATE TABLE Elf (elf_id INTEGER PRIMARY KEY, elf_name TEXT, department TEXT, years_service INTEGER);
+CREATE TABLE Wish (child_id INTEGER REFERENCES Child(child_id), gift_id INTEGER REFERENCES Gift(gift_id), elf_id INTEGER REFERENCES Elf(elf_id), status TEXT, PRIMARY KEY (child_id, gift_id));
+CREATE TABLE SantaNotes (child_name TEXT, city TEXT, gifts TEXT, elf TEXT, elf_department TEXT);
+INSERT INTO Child VALUES (1,'Ayu','Jakarta',12,88),(2,'Ben','London',10,42),(3,'Citra','Bandung',13,95),(4,'Dewi','Jakarta',11,37),(5,'Ethan','Kingston',14,71),(6,'Farah','Surabaya',9,55),(7,'Gilang','Jakarta',15,64),(8,'Hana','Oslo',8,29),(9,'Ivan','London',12,90),(10,'Jade','Kingston',13,48);
+INSERT INTO Gift VALUES (1,'Bike','Outdoor',12.5),(2,'Kite','Outdoor',0.4),(3,'Robot kit','Electronics',1.5),(4,'Headphones','Electronics',0.3),(5,'Chess set','Games',1.2),(6,'Puzzle','Games',0.8),(7,'Coding book','Books',0.6),(8,'Lump of coal','Other',0.2);
+INSERT INTO Elf VALUES (1,'Pip','Workshop',4),(2,'Tinsel','Wrapping',7),(3,'Sprocket','Workshop',2),(4,'Holly','Wrapping',3),(5,'Jingle','Delivery',9),(6,'Frost','Wrapping',5);
+INSERT INTO Wish VALUES (1,3,1,'made'),(1,7,3,'wrapped'),(2,8,4,'pending'),(3,5,1,'wrapped'),(3,4,3,'made'),(4,1,1,'pending'),(5,3,3,'pending'),(6,2,2,'wrapped'),(7,4,1,'made'),(8,6,6,'pending'),(9,5,2,'wrapped'),(9,1,1,'made'),(10,2,4,'pending');
+INSERT INTO SantaNotes VALUES ('Ayu','Jakarta','Robot kit, Coding book','Pip','Workshop'),('Ben','London','Lump of coal','Holly','Wrapping'),('Citra','Bandung','Chess set, Headphones','Pip','Workshop');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-asm.js" defer></script>
+<script>
+{
+const STU=true;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=(term,marks,text,extra='',ans='')=>`<div class="q"><span class="mk">[${marks}]</span><p><span class="ct">${term}</span> ${text}</p>${extra}${ans&&!STU?`<div class="t"><h4>Mark scheme</h4>${ans}</div>`:''}</div>`;
+const copy=(txt,btn)=>{try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy input',1500)},()=>{btn.textContent='Select and copy the box'})}catch(e){btn.textContent='Select and copy the box'}};
+
+/* ---------- navigation ---------- */
+const acts=[
+ {id:'advent',name:'Code Advent',sub:'Java puzzles',c:'#c8102e',rib:'#f2c94c',lid:'#a50d25',h:120,topic:'B2.1–B2.5',lvl:'SL + HL',time:'45–60 min',terms:'Construct, Trace'},
+ {id:'santa',name:"Santa's Database",sub:'SQL case files',c:'#f4f1ea',rib:'#c8102e',lid:'#e4ddcf',h:96,topic:'A3.2, A3.3 Databases',lvl:'SL + HL (cases 3 and 6 HL)',time:'45 min',terms:'Construct, Identify, Outline, Explain'},
+ {id:'secret',name:'Secret Santa',sub:'Public keys',c:'#e2b13c',rib:'#c8102e',lid:'#c99a2c',h:132,topic:'A2.4.4 Cryptography',lvl:'SL + HL',time:'40 min',terms:'Distinguish, Explain, Outline'},
+ {id:'elf',name:'Elf Workshop',sub:'OOP design',c:'#2f6fb0',rib:'#ffffff',lid:'#245a91',h:108,topic:'B3.1, B2.2 (HL: B3.2)',lvl:'SL + HL',time:'50 min',terms:'Construct, Explain, State, Outline, Justify'},
+ {id:'nice',name:'Naughty or Nice',sub:'Decision tree',c:'#7d3c98',rib:'#e2b13c',lid:'#683180',h:90,topic:'A4.1, A4.4 (HL: A4.3)',lvl:'Tree building HL',time:'40 min',terms:'Identify, Outline, Explain, Discuss'},
+ {id:'escape',name:'Escape Room',sub:'Mixed revision',c:'#c8102e',rib:'#ffffff',lid:'#a50d25',h:124,topic:'A1, A2, A3, B2 (HL bonus)',lvl:'SL + HL',time:'30–40 min',terms:'Calculate, State, Identify'}];
+$('#shelf').innerHTML=acts.map(a=>`<button class="gift" data-id="${a.id}" aria-label="${a.name}"><span class="box" style="height:${a.h}px;background:${a.c};--rib:${a.rib};--lid:${a.lid}"><span class="bow"></span></span><b>${a.name}</b><small>${a.sub}</small></button>`).join('');
+$('#ovt').innerHTML=acts.map(a=>`<tr><td><a href="#${a.id}">${a.name}</a></td><td>${a.topic}</td><td>${a.lvl}</td><td>${a.time}</td><td>${a.terms}</td></tr>`).join('');
+const show=()=>{const h=location.hash.slice(1);const id=acts.some(a=>a.id===h)?h:'home';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));document.querySelectorAll('.gift').forEach(g=>g.setAttribute('aria-current',g.dataset.id===id));if(id==='santa')loadDb()};
+$('#shelf').addEventListener('click',e=>{const g=e.target.closest('.gift');if(!g)return;location.hash=g.dataset.id;setTimeout(()=>$('main').scrollIntoView({behavior:'smooth'}),30)});
+addEventListener('hashchange',show);
+false&&$('#tbtn').addEventListener('click',()=>{const on=document.body.classList.toggle('teacher');$('#tbtn').textContent='Teacher answers: '+(on?'on':'off');$('#tbtn').setAttribute('aria-pressed',on)});
+
+/* ---------- advent ---------- */
+const D={"d1": {"input": "8\n21\n33\n33\n7\n15\n39\n40\n36\n27\n37\n36\n32\n38\n29\n16\n1\n40\n6\n8\n19\n7\n29\n1\n32\n21\n14\n26\n17\n23", "p1": 332, "p2": 8}, "d2": {"input": "vkuorcu\noiimeyrtt\nxtjjm\nyponxdlo\nynkzohxlp\noovapgue\nysdtqlnen\nrtmsn\nhoksiovro\nlfiwhabe\nmvoznjzfh\nouwnvlos\nimzvdmt\nhmzelwunc\njdfuxlem\nampoz\nvfgdqbuoh\neaisppu\ntueognpe\niclsezevv\nookveov\nkycbw\nzuaaoni\nizdnmmqv\nflqimqggt", "p1": 10, "p2": 8}, "d3": {"input": "Dasher 3 32\nDancer 5 22\nPrancer 11 23\nVixen 10 32\nComet 10 21\nCupid 5 53\nDonner 6 53\nBlitzen 5 30\nRudolph 5 44", "p1": 320, "p2": "Vixen"}, "d4": {"input": ".##.#.....PP\n#.P..PP.....\n..P.#.......\n........#...\n............\n.#.#........\n..P.#..P#...\n#...#......#\n............\n..#..###.#..", "p1": 2, "p2": 6}, "d5": {"input": "ADD 12\nADD 43\nADD 35\nADD 26\nADD 10\nSHIP\nSHIP\nADD 27\nSHIP\nSHIP\nADD 38\nSHIP\nSHIP\nSHIP\nADD 33\nADD 22\nADD 49\nADD 4\nADD 1\nADD 16\nADD 15\nADD 10\nADD 26\nADD 24\nADD 15\nADD 18\nSHIP\nSHIP\nSHIP\nADD 36", "p1": 295, "p2": 10}};
+const javaDays=$('#java-days').textContent.split('//==SPLIT==\n');
+const days=[
+ {t:'Day 1 · The present pile',s:'Each line of input is the weight of one present in kg. Sleigh A only carries presents with an even weight.',p1:'<span class="ct">Construct</span> a program that outputs the total weight of all the even-weight presents.',p2:'Output the line number (starting at 1) of the heaviest present. If two presents tie, use the first one.'},
+ {t:'Day 2 · Chimney codes',s:'Each chimney has a code. A code is <b>valid</b> if it has at least two vowels (a, e, i, o, u) and no letter appears twice in a row.',p1:'<span class="ct">Construct</span> a program that outputs how many codes are valid.',p2:'Output how many valid codes start with a consonant.'},
+ {t:'Day 3 · The reindeer race',s:'Each line gives a reindeer\'s name, its speed in metres per second, and how many seconds it runs. Distance = speed × seconds.',p1:'<span class="ct">Construct</span> a program that outputs the furthest distance run.',p2:'Output the name of the winning reindeer.'},
+ {t:'Day 4 · The wrapping floor',s:'The input is a grid. <code>P</code> is a present, <code>#</code> is a roll of tape and <code>.</code> is empty floor. A present is <b>taped</b> if a tape roll is directly above, below, left or right of it (not diagonal).',p1:'<span class="ct">Construct</span> a program that outputs how many presents are taped.',p2:'Output how many presents are not taped.'},
+ {t:'Day 5 · The toy conveyor',s:'<code>ADD x</code> puts a toy worth x points on the back of the conveyor. <code>SHIP</code> sends out the toy at the front.',p1:'<span class="ct">Construct</span> a program that outputs the total points of all shipped toys.',p2:'Output how many toys are still on the conveyor at the end. <i>HL extension: write your own linked-list queue class instead of using <code>LinkedList</code>.</i>'}];
+$('#days').innerHTML=days.map((d,i)=>{const k='d'+(i+1),v=D[k];return `<div class="card"><h3>${d.t}</h3><p>${d.s}</p><p><b>Part 1.</b> ${d.p1}</p><p><b>Part 2 (bonus).</b> ${d.p2}</p>
+ <div class="row"><button class="ghost cp" data-k="${k}">Copy input</button><span style="color:var(--mute);font-size:14px">${v.input.split('\n').length} lines</span></div>
+ <pre class="input">${esc(v.input)}</pre>
+ <div class="row"><input data-k="${k}" data-p="p1" placeholder="Part 1 answer" aria-label="${d.t} part 1 answer" style="width:170px"><button class="chk">Check</button><span class="msg"></span></div>
+ <div class="row"><input data-k="${k}" data-p="p2" placeholder="Part 2 answer" aria-label="${d.t} part 2 answer" style="width:170px"><button class="chk">Check</button><span class="msg"></span></div>
+ ${STU?'':`<div class="t"><h4>Answers</h4>Part 1: <b>${esc(v.p1)}</b> · Part 2: <b>${esc(v.p2)}</b><details><summary>Model Java solution</summary><pre>${esc(javaDays[i]||'')}</pre></details></div>`}</div>`}).join('');
+$('#days').addEventListener('click',e=>{
+ const b=e.target;if(b.classList.contains('cp')){copy(D[b.dataset.k].input,b);return}
+ if(b.classList.contains('chk')){const inp=b.previousElementSibling,m=b.nextElementSibling,want=String(D[inp.dataset.k][inp.dataset.p]).toLowerCase(),got=inp.value.trim().toLowerCase();
+  if(!got){m.textContent='Type an answer first.';m.className='msg';return}
+  const ok=got===want;m.textContent=ok?'Correct! A star for your team.':'Not yet. Check your logic with the first few lines.';m.className='msg '+(ok?'ok':'bad')}});
+
+/* ---------- santa db ---------- */
+const SQLTXT=$('#santa-sql').textContent;
+const tables=[['Child','child_id (PK), name, city, age, behaviour_score'],['Gift','gift_id (PK), gift_name, category, weight_kg'],['Elf','elf_id (PK), elf_name, department, years_service'],['Wish','child_id, gift_id, elf_id, status (pending, made or wrapped)'],['SantaNotes','child_name, city, gifts, elf, elf_department (Santa\'s old notebook)']];
+$('#schema').innerHTML=tables.map(t=>`<p style="margin:0 0 10px"><b>${t[0]}</b><br><code>${t[1]}</code></p>`).join('')+'<p style="color:var(--mute);font-size:14px;margin:0">Sample data, made up for this activity. Run <code>SELECT * FROM Wish;</code> to see a table.</p>';
+const cases=[
+ {term:'Identify',m:2,txt:'the primary key of the <code>Wish</code> table and one foreign key in it.',ans:'Primary key: the composite key (child_id, gift_id) [1]. Foreign key: any one of child_id (refers to Child), gift_id (refers to Gift) or elf_id (refers to Elf) [1].'},
+ {term:'Construct',m:3,txt:'an SQL query that lists the names of all children who live in Jakarta, in alphabetical order.',model:"SELECT name FROM Child WHERE city = 'Jakarta' ORDER BY name;",ordered:true,ans:'SELECT name FROM Child [1]; WHERE city = \'Jakarta\' [1]; ORDER BY name (ASC) [1].'},
+ {hl:1,term:'Construct',m:3,txt:'an SQL query that shows each gift category and the number of gifts in it.',model:'SELECT category, COUNT(*) FROM Gift GROUP BY category;',ans:'SELECT category [1]; COUNT(*) or COUNT(gift_id) [1]; GROUP BY category [1].'},
+ {term:'Construct',m:4,txt:'an SQL query that lists each child\'s name next to the name of every gift they wished for.',model:'SELECT Child.name, Gift.gift_name FROM Child JOIN Wish ON Child.child_id = Wish.child_id JOIN Gift ON Wish.gift_id = Gift.gift_id;',ans:'Selects name and gift_name [1]; uses all three tables [1]; joins Child to Wish on child_id [1]; joins Wish to Gift on gift_id [1]. Accept WHERE-clause joins.'},
+ {term:'Construct',m:4,txt:'an SQL query that lists the names of children with a behaviour score below 50 whose wish is still pending.',model:"SELECT Child.name FROM Child JOIN Wish ON Child.child_id = Wish.child_id WHERE Child.behaviour_score < 50 AND Wish.status = 'pending';",ans:'SELECT name [1]; joins Child and Wish on child_id [1]; behaviour_score &lt; 50 [1]; AND status = \'pending\' [1].'},
+ {hl:1,term:'Construct',m:4,txt:'an SQL query that shows each elf\'s name and how many wishes they are handling.',model:'SELECT Elf.elf_name, COUNT(*) FROM Elf JOIN Wish ON Elf.elf_id = Wish.elf_id GROUP BY Elf.elf_name;',ans:'Selects elf_name [1]; COUNT [1]; join on elf_id [1]; GROUP BY elf_name or elf_id [1]. Jingle has no wishes, so is correctly left out by an inner join.'},
+ {term:'Construct',m:2,txt:'an SQL statement that moves the elf Sprocket to the Wrapping department.',update:true,ans:"UPDATE Elf SET department = 'Wrapping' [1]; WHERE elf_name = 'Sprocket' or WHERE elf_id = 3 [1]. No WHERE clause scores 0 for the second mark, because it changes every elf."},
+ {term:'Outline',m:2,txt:'why the <code>SantaNotes</code> table is not in first normal form (1NF). Run <code>SELECT * FROM SantaNotes;</code> to see it.',ans:'The gifts column holds more than one value in a cell, e.g. "Robot kit, Coding book" [1], so the data is not atomic / there is a repeating group [1].'},
+ {term:'Explain',m:2,txt:'one advantage of making <code>elf_id</code> in <code>Wish</code> a foreign key.',ans:'It enforces referential integrity [1], so a wish cannot be assigned to an elf who does not exist in the Elf table, keeping the data consistent [1].'}];
+$('#cases').innerHTML='<h3>Case files</h3>'+cases.map((c,i)=>q(c.term,c.m,`<b>Case ${i+1}${c.hl?' (HL)':''}.</b> `+c.txt,(c.model||c.update)?`<textarea class="sql" rows="3" style="width:100%" data-i="${i}" aria-label="Case ${i+1} SQL"></textarea><div class="row"><button class="cchk" data-i="${i}">Run and check</button><span class="msg"></span></div><div class="scroll out"></div>`:'',c.ans+(c.model?`<br>Model: <code>${esc(c.model)}</code>`:''))).join('');
+let SQL=null,db=null,loading=false;
+const fresh=()=>{db=new SQL.Database();db.exec(SQLTXT)};
+function loadDb(){if(SQL||loading)return;loading=true;let tries=0;const fail=()=>{$('#dbmsg').textContent='The database engine could not load. Check the internet connection and reload.';$('#dbmsg').className='msg bad'};const tryInit=()=>{if(!window.initSqlJs){if(++tries>150){fail();return}setTimeout(tryInit,200);return}initSqlJs().then(S=>{SQL=S;fresh();$('#dbmsg').textContent='Database ready.';$('#dbmsg').className='msg ok'}).catch(()=>{$('#dbmsg').textContent='The database engine could not load. Check the internet connection and reload.';$('#dbmsg').className='msg bad'})};tryInit()}
+const tableHtml=res=>!res.length?'<p style="color:var(--mute)">Done. No rows returned.</p>':res.map(r=>`<table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.values.map(v=>`<tr>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+const run=s=>db.exec(s);
+$('#playrun').addEventListener('click',()=>{if(!db)return;try{$('#playout').innerHTML=tableHtml(run($('#play').value))}catch(e){$('#playout').innerHTML=`<p class="msg bad">${esc(e.message)}</p>`}});
+$('#reset').addEventListener('click',()=>{if(!SQL)return;fresh();$('#dbmsg').textContent='Database reset.';$('#dbmsg').className='msg ok'});
+const rowsOf=res=>res.length?res[res.length-1].values.map(r=>JSON.stringify(r.map(x=>typeof x==='number'?x:String(x)))):[];
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('.cchk');if(!b)return;const c=cases[b.dataset.i],ta=b.parentElement.previousElementSibling,m=b.nextElementSibling,out=b.parentElement.nextElementSibling;
+ if(!db){m.textContent='The database is still loading.';m.className='msg';return}
+ try{
+  if(c.update){run(ta.value);const r=run("SELECT elf_name, department FROM Elf ORDER BY elf_id")[0].values;const ok=r[2][1]==='Wrapping'&&r.filter(x=>x[1]==='Wrapping').length===4&&r[0][1]==='Workshop';out.innerHTML=tableHtml(run('SELECT * FROM Elf'));m.textContent=ok?'Correct! Sprocket now wraps presents.':'Not quite. Check the Elf table, then press Reset database and try again.';m.className='msg '+(ok?'ok':'bad');return}
+  const got=run(ta.value);out.innerHTML=tableHtml(got);const want=run(c.model);let g=rowsOf(got),w=rowsOf(want);if(!c.ordered){g=g.sort();w=w.sort()}
+  const ok=g.length===w.length&&g.every((x,i)=>x===w[i]);m.textContent=ok?'Case solved!':'Those rows do not match yet. Check your columns, joins and conditions.';m.className='msg '+(ok?'ok':'bad')
+ }catch(err){m.textContent='SQL error: '+err.message;m.className='msg bad'}});
+
+/* ---------- secret santa ---------- */
+const pairs=[[5,11],[5,13],[7,11],[7,13],[3,17],[5,17],[7,17],[11,13]];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const inv=(e,m)=>{let [a,b,x0,x1]=[e,m,1,0];while(b){const t=Math.floor(a/b);[a,b]=[b,a-t*b];[x0,x1]=[x1,x0-t*x1]}return ((x0%m)+m)%m};
+const pw=(b,e,m)=>{let r=1n,B=BigInt(b)%BigInt(m),E=BigInt(e),M=BigInt(m);while(E>0n){if(E&1n)r=r*B%M;B=B*B%M;E>>=1n}return Number(r)};
+$('#pq').innerHTML=pairs.map((p,i)=>`<option value="${i}">p = ${p[0]}, q = ${p[1]}</option>`).join('');
+const mk=()=>{const [p,qq]=pairs[$('#pq').value],n=p*qq,phi=(p-1)*(qq-1);let e=3;while(gcd(e,phi)!==1)e+=2;let d=inv(e,phi);if(d===e){e+=2;while(gcd(e,phi)!==1)e+=2;d=inv(e,phi)}
+ $('#keys').innerHTML=`<table><tbody><tr><td>n = p × q</td><td><b>${n}</b></td></tr><tr><td>Public key</td><td><b>(n = ${n}, e = ${e})</b> share this</td></tr><tr><td>Private key</td><td><b>d = ${d}</b> keep this secret</td></tr></tbody></table>`};
+$('#pq').addEventListener('change',mk);mk();
+let lastEnc='';
+$('#encb').addEventListener('click',()=>{const n=+$('#en').value,e=+$('#ee').value,t=$('#emsg').value.toUpperCase().replace(/[^A-Z]/g,'');if(!(n>26&&e>0&&t)){$('#eout').textContent='Enter n (more than 26), e and a clue made of letters.';return}lastEnc=[...t].map(c=>pw(c.charCodeAt(0)-64,e,n)).join(' ');$('#eout').textContent=lastEnc});
+$('#encc').addEventListener('click',e=>{if(!lastEnc)return;try{navigator.clipboard.writeText(lastEnc).then(()=>{e.target.textContent='Copied'})}catch(err){}});
+$('#decb').addEventListener('click',()=>{const n=+$('#dn').value,d=+$('#dd').value,nums=$('#dmsg').value.trim().split(/[\s,]+/).filter(Boolean).map(Number);if(!(n>26&&d>0&&nums.length)){$('#dout').textContent='Enter n, d and the numbers.';return}$('#dout').textContent=nums.map(x=>{const v=pw(x,d,n);return v>=1&&v<=26?String.fromCharCode(64+v):'?'}).join('')});
+$('#secretq').innerHTML='<h3>Questions</h3>'+[
+ q('Distinguish',2,'between symmetric and asymmetric encryption.','','Symmetric uses the same (one shared) key to encrypt and decrypt [1]. Asymmetric uses a pair of keys: a public key to encrypt and a different, private key to decrypt [1].'),
+ q('Explain',2,'why you could post your public key on the board without risk.','','The public key can only encrypt messages, not decrypt them [1]. Only the matching private key, which you kept secret, can decrypt, so seeing the public key does not let anyone read your messages [1].'),
+ q('Explain',2,'one weakness of encrypting a clue one letter at a time.','','The same letter always encrypts to the same number [1], so repeated numbers show repeated letters and an attacker can use frequency analysis to guess the message [1].'),
+ q('Outline',2,'why your Secret Santa needed your public key and not their own.','','The message must be encrypted with the recipient\'s public key [1], so that only the recipient\'s private key can decrypt it [1].')].join('');
+
+/* ---------- elf workshop ---------- */
+$('#elfq').innerHTML='<h3>SL and HL</h3>'+[
+ q('Construct',3,'a UML class diagram for the <code>Toy</code> class.<br><b>a.</b>','','Class name Toy [1]; three private attributes with types: − name : String, − weightKg : double, − wrapped : boolean [1]; public methods with return types: + Toy(name, weightKg), + getName() : String, + isWrapped() : boolean, + wrap() : void, + getWrappingTime() : int [1].'),
+ q('Construct',5,'the Java class <code>Toy</code>, with a constructor, accessor methods, a <code>wrap()</code> method and <code>getWrappingTime()</code>.<br><b>b.</b>','','Private attributes [1]; constructor sets name and weight [1]; sets wrapped to false [1]; accessors return the attributes [1]; wrap() sets wrapped to true and getWrappingTime() returns 5 [1].'),
+ q('Explain',2,'why the attributes of <code>Toy</code> are declared private.<br><b>c.</b>','','Encapsulation: other classes cannot change the data directly [1], so it can only change through the class\'s own methods, which protects it from invalid values / accidental changes [1].'),
+ q('State',2,'the output of this code.<br><b>d.</b>','<pre>Toy t = new Toy("Kite", 0.4);\nSystem.out.println(t.isWrapped());\nt.wrap();\nSystem.out.println(t.getName() + " " + t.isWrapped());</pre>','<code>false</code> [1] then <code>Kite true</code> [1].'),
+ q('Justify',3,'the use of a queue, rather than a stack, to store the toys for delivery.<br><b>e.</b>','','Toys must be delivered in the order they were loaded [1]; a queue is first in, first out, so the first toy loaded is the first delivered [1]; a stack is last in, first out, so it would deliver in reverse order [1].')].join('')+
+ '<h3 style="margin-top:20px">HL only</h3>'+[
+ q('Construct',4,'the Java class <code>ElectronicToy</code>, which inherits from <code>Toy</code> and overrides <code>getWrappingTime()</code>.<br><b>f.</b>','','extends Toy [1]; private batteries attribute [1]; constructor calls super(name, weightKg) [1]; overridden getWrappingTime() returns 5 + 2 × batteries, e.g. using super.getWrappingTime() [1].'),
+ q('Outline',2,'the relationship between <code>Sleigh</code> and <code>Toy</code>.<br><b>g.</b>','','Aggregation ("has-a") [1]: a sleigh holds toys, but a toy can exist without the sleigh / is created outside it [1].'),
+ q('Explain',3,'how polymorphism lets <code>Sleigh</code> work out the total wrapping time of a load that has both toys and electronic toys. State the total for a load of one Kite and one Robot with 3 batteries.<br><b>h.</b>','','The list holds Toy references, which can point to Toy or ElectronicToy objects [1]; calling getWrappingTime() runs the version that matches the object\'s actual class, at run time [1]; total = 5 + (5 + 6) = <b>16</b> minutes [1].')].join('');
+if(!STU)$('#elfans').innerHTML=`<h4>Model answers</h4><p><b>a. UML</b></p><pre>┌──────────────────────────────┐
+│ Toy                          │
+├──────────────────────────────┤
+│ - name : String              │
+│ - weightKg : double          │
+│ - wrapped : boolean          │
+├──────────────────────────────┤
+│ + Toy(name, weightKg)        │
+│ + getName() : String         │
+│ + getWeightKg() : double     │
+│ + isWrapped() : boolean      │
+│ + wrap() : void              │
+│ + getWrappingTime() : int    │
+└──────────────────────────────┘</pre><p><b>b, f and the Sleigh class (tested in Java)</b></p><pre>${esc($('#java-elf').textContent)}</pre>`;
+
+/* ---------- nice list ---------- */
+const F=[['kind','Kind to others?'],['chores','Does chores?'],['homework','Homework on time?'],['bedtime','In bed on time?']];
+const train=[['Ari',1,1,1,0,'Nice'],['Bea',1,0,1,1,'Nice'],['Cal',1,1,0,0,'Nice'],['Dina',1,0,0,1,'Naughty'],['Eko',0,1,1,1,'Nice'],['Fei',0,0,1,0,'Naughty'],['Gus',0,0,0,1,'Naughty'],['Hal',0,0,0,0,'Naughty'],['Ina',1,1,1,1,'Nice'],['Jon',0,0,1,1,'Naughty'],['Kai',1,0,1,0,'Nice'],['Lia',0,1,1,0,'Nice'],['Max',1,1,0,1,'Nice'],['Nia',0,0,0,0,'Naughty']];
+const test=[['Oki',1,0,0,0,'Naughty'],['Pia',0,1,1,1,'Nice'],['Quin',1,1,0,1,'Nice'],['Rae',0,0,1,1,'Nice']];
+const yn=v=>v?'Yes':'No';
+$('#train').innerHTML=`<thead><tr><th>Child</th>${F.map(f=>`<th>${f[0]}</th>`).join('')}<th>Label</th></tr></thead><tbody>${train.map(r=>`<tr><td>${r[0]}</td>${[1,2,3,4].map(i=>`<td>${yn(r[i])}</td>`).join('')}<td><b>${r[5]}</b></td></tr>`).join('')}</tbody>`;
+const opt=(sel,leaf)=>(leaf?'<option value="-1">Stop here (leaf)</option>':'')+F.map((f,i)=>`<option value="${i}"${sel===i?' selected':''}>${f[1]}</option>`).join('');
+$('#root').innerHTML=opt(-2,false);
+const br=[-1,-1];
+const count=rows=>{const n=rows.filter(r=>r[5]==='Nice').length;return {n,b:rows.length-n,maj:n>=rows.length-n?'Nice':'Naughty'}};
+const predict=r=>{const ri=+$('#root').value,v=r[ri+1],s=br[v?0:1];const pool=train.filter(t=>t[ri+1]===v);if(s<0)return count(pool).maj;return count(pool.filter(t=>t[s+1]===r[s+1])).maj};
+const drawTree=()=>{const ri=+$('#root').value;let html='',right=0;
+ [[1,0],[0,1]].forEach(([v,k])=>{const pool=train.filter(t=>t[ri+1]===v),c=count(pool),s=br[k];
+  html+=`<div class="card" style="margin:10px 0;padding:14px"><b>${F[ri][1]} ${yn(v)}</b>: ${c.n} Nice, ${c.b} Naughty<div class="row"><select data-k="${k}" aria-label="Branch ${yn(v)}">${opt(s,true)}</select></div>`;
+  if(s<0){html+=`Leaf predicts <b>${c.maj}</b>`;right+=Math.max(c.n,c.b)}
+  else [1,0].forEach(w=>{const sub=pool.filter(t=>t[s+1]===w),cc=count(sub);right+=Math.max(cc.n,cc.b);html+=`<div style="padding-left:14px;border-left:3px solid var(--line);margin:6px 0">${F[s][1]} ${yn(w)}: ${cc.n} Nice, ${cc.b} Naughty → <b>${sub.length?cc.maj:'Nice (no data)'}</b></div>`});
+  html+='</div>'});
+ $('#tree').innerHTML=html+`<p><b>Training accuracy: ${right} of 14</b></p>`;$('#testout').innerHTML=''};
+$('#root').addEventListener('change',()=>{br[0]=br[1]=-1;drawTree()});
+$('#tree').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;br[+s.dataset.k]=+s.value;drawTree()});
+drawTree();
+$('#testb').addEventListener('click',()=>{let ok=0;const rows=test.map(r=>{const p=predict(r);if(p===r[5])ok++;return `<tr><td>${r[0]}</td>${[1,2,3,4].map(i=>`<td>${yn(r[i])}</td>`).join('')}<td>${p}</td><td>${r[5]}</td><td>${p===r[5]?'✓':'✗'}</td></tr>`}).join('');
+ $('#testout').innerHTML=`<div class="scroll"><table><thead><tr><th>Child</th>${F.map(f=>`<th>${f[0]}</th>`).join('')}<th>Tree says</th><th>Actual</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p><b>Test accuracy: ${ok} of 4</b></p>`});
+$('#niceq').innerHTML='<h3>Questions</h3>'+[
+ q('Identify',1,'the type of machine learning used to build this tree.','','Supervised learning (classification) [1].'),
+ q('Outline',2,'<b>(HL)</b> the purpose of the four test children.','','To check how well the model works on data it has not seen before [1], giving a fair measure of its accuracy / showing if it has overfitted [1].'),
+ q('Explain',3,'<b>(HL)</b> why your tree may score well on the training data but worse on the test data.','','The training set is very small (14 records) [1]; the tree learns patterns that fit these children only / overfits, including exceptions like Dina [1]; new children may not follow the same pattern, so predictions are wrong more often [1].'),
+ q('Discuss',6,'whether Santa should use this classifier to decide which children get presents.','','Points for: fast and consistent [1]; treats every child by the same rules [1]. Points against: all labels come from one elf, so Grumble\'s bias is built into the model [1]; small data set gives low accuracy (2 of 4 on test) [1]; four yes/no features ignore context, e.g. why homework was late [1]. Reasoned conclusion, e.g. use it only to support a human decision [1].')].join('');
+
+/* ---------- escape room ---------- */
+const locks=[
+ {tag:'A1.2.1',term:'Calculate',txt:'the number of 1 bits in the 8-bit binary form of denary 151.',a:'5',why:'151 = 10010111, which has five 1 bits.'},
+ {tag:'B2.3',term:'State',txt:'the value of <code>total</code> after this code runs.<pre>int total = 0;\nfor (int i = 1; i &lt;= 4; i++) {\n    if (i % 2 == 0) total += i;\n    else total -= 1;\n}</pre>',a:'4',why:'−1 + 2 − 1 + 4 = 4.'},
+ {tag:'A2.2.4',term:'Calculate',txt:'the number of usable host addresses in a subnet with the mask 255.255.255.248.',a:'6',why:'248 leaves 3 host bits: 2³ = 8 addresses, minus the network and broadcast addresses = 6.'},
+ {tag:'A3.3',term:'State',txt:'how many rows this query returns, using the Elf table: Pip (Workshop, 4 years), Tinsel (Wrapping, 7), Sprocket (Workshop, 2), Holly (Wrapping, 3), Jingle (Delivery, 9), Frost (Wrapping, 5).<pre>SELECT elf_name FROM Elf\nWHERE department = \'Wrapping\'\nAND years_service &gt;= 3;</pre>',a:'3',why:'Tinsel, Holly and Frost.'},
+ {tag:'B2.2',term:'State',txt:'the value at the front of the queue after: enqueue 9, enqueue 2, enqueue 7, dequeue, enqueue 1, dequeue.',a:'7',why:'9 and then 2 leave from the front, so 7 is at the front.'},
+ {tag:'A2.3.1',term:'State',txt:'how many bytes make up one IPv4 address.',a:'4',why:'An IPv4 address is 32 bits, which is 4 bytes.'},
+ {tag:'HL bonus · B2.4 recursion',term:'State',txt:'the value returned by <code>f(5)</code>.<pre>static int f(int n) {\n    if (n &lt;= 1) return 1;\n    return n * f(n - 2);\n}</pre>',a:'15',why:'5 × 3 × 1 = 15. Bonus: worth a golden star, not part of the door code.',hl:true}];
+$('#locks').innerHTML=locks.map((l,i)=>`<div class="card" style="${l.hl?'border:2px solid var(--gold)':''}"><div class="row" style="margin-top:0;justify-content:space-between"><b>${l.hl?'Golden present':'Present '+(i+1)}</b><span class="pill">${l.tag}</span></div><p><span class="ct">${l.term}</span> ${l.txt}</p><div class="row"><input data-i="${i}" placeholder="Answer" aria-label="Present ${i+1} answer" style="width:120px"><button class="lk" data-i="${i}">Open</button><span class="msg"></span></div></div>`).join('');
+$('#locks').addEventListener('click',e=>{const b=e.target.closest('.lk');if(!b)return;const l=locks[b.dataset.i],v=b.previousElementSibling.value.trim(),m=b.nextElementSibling;const ok=(l.raw||[l.a]).includes(v);
+ m.textContent=ok?(l.hl?'Golden star earned!':'Open! Your digit is '+l.a):'Still locked. Try again.';m.className='msg '+(ok?'ok':'bad')});
+const CODE=locks.filter(l=>!l.hl).map(l=>l.a).join('');
+$('#doorb').addEventListener('click',()=>{const ok=$('#door').value.trim()===CODE;$('#doormsg').textContent=ok?'The door swings open. You escaped. Merry Christmas!':'The door stays shut. Check your digits and their order.';$('#doormsg').className='msg '+(ok?'ok':'bad')});
+if(!STU)$('#escans').innerHTML='<h4>Answers</h4><table class="stack"><thead><tr><th>Present</th><th>Answer</th><th>Working</th></tr></thead><tbody>'+locks.map((l,i)=>`<tr><td>${l.hl?'Golden (HL)':i+1}</td><td><b>${l.a}</b></td><td>${l.why}</td></tr>`).join('')+`</tbody></table><p>Door code: <b>${CODE}</b></p>`;
+
+show();
+}
+</script>
+</body>
+</html>

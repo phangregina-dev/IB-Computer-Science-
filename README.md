@@ -42,6 +42,7 @@ Standalone lesson pages in [`activities/`](activities), linked from the Activiti
 | [`java-tracing-traps.html`](activities/java-tracing-traps.html) | 10 Java trace questions with step-by-step trace tables |
 | [`methods-canteen-till.html`](activities/methods-canteen-till.html) | B2.3.4 functions and modularization (Canteen Till) |
 | [`address-book-arrays.html`](activities/address-book-arrays.html) | Paper 2 style question on arrays, scope and linear search |
+| [`festive-cs-lab.html`](activities/festive-cs-lab.html) | Year 13 Christmas: Java puzzles, Santa SQL, Secret Santa keys, Elf OOP, decision tree, escape room |
 
 Teacher answer pages are not published in this repository.
 
