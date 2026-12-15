@@ -6,7 +6,9 @@
 
 A free study site for the **new IB Diploma Computer Science course** (first assessment May 2027), covering SL and HL. Every code example is shown in both **Java and Python**, the two languages the IB sets Paper 2 in.
 
-**Live site:** https://phangregina-dev.github.io/ib-computer-science-2027/
+**Live site:** https://ibcs.hueofhope.com (also at https://phangregina-dev.github.io/ib-computer-science-2027/)
+
+**What's new:** see the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -17,6 +19,7 @@ A free study site for the **new IB Diploma Computer Science course** (first asse
 - [Running locally](#running-locally)
 - [Deployment](#deployment)
 - [Syllabus accuracy](#syllabus-accuracy)
+- [Changelog](CHANGELOG.md)
 - [Licence](#licence)
 
 ## What's inside
@@ -62,6 +65,8 @@ Teacher answer pages are not published in this repository.
 ├── index.html              # The full study site (single page)
 ├── index-1.html            # Redirect kept so older links still work
 ├── activities/             # Standalone interactive lesson activities
+├── CHANGELOG.md            # Dated list of changes, newest first
+├── CLAUDE.md               # Maintenance checklist for every update
 └── .github/workflows/
     └── static.yml          # Deploys to GitHub Pages on every push to main
 ```
