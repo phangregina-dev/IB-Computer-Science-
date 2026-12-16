@@ -6,6 +6,7 @@ All notable changes to the site, newest first. Each entry lists what students wi
 
 - **Festive CS Lab:** every written question now has a box to type in. Answers are saved in the browser, and a **Copy my answers** button copies them with your name, ready to paste into Google Classroom. Elf Workshop task letters now appear at the start of each question.
 - **Activities page:** updated the Festive CS Lab hand-in instructions.
+- **Festive CS Lab, Elf Workshop task a:** students can now build the UML class diagram in a builder that draws the diagram and checks it automatically against the three mark points, or draw it (or upload a photo of a paper diagram) on a drawing pad for the teacher to mark.
 
 ## 2026-12-15
 

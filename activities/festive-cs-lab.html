@@ -79,6 +79,18 @@ main{padding:34px 0 60px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 20px}
 .q{border-top:1px solid var(--line);padding:16px 0}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:8px}
+.urow{display:grid;grid-template-columns:58px minmax(0,1.3fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}.urow input,.urow select{width:100%;padding:8px}
+.urow button{padding:0;background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+[hidden]{display:none!important}
+.hint{color:var(--mute);font-size:14px}
+.umt.on,.dt.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.umlbox{border:2px solid var(--ink);border-radius:4px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;background:var(--card)}
+.umlbox>div{padding:8px 12px;min-height:34px}.umlbox>div+div{border-top:2px solid var(--ink)}.umlbox .cn{text-align:center;font-weight:600}
+.fb{margin:4px 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+#d-can{width:100%;height:420px;border:1.5px solid var(--line);border-radius:10px;background:#fff;touch-action:none;display:block}
+.upl{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;font-weight:600}
+#d-out img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 textarea.ans{width:100%;display:block;line-height:1.5;resize:vertical}textarea.ans.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
 .q:first-of-type{border-top:0}
 .ct{font-weight:600;color:var(--red)}
@@ -354,8 +366,27 @@ $('#secretq').innerHTML='<h3>Questions</h3>'+[
  q('Outline',2,'why your Secret Santa needed your public key and not their own.','','The message must be encrypted with the recipient\'s public key [1], so that only the recipient\'s private key can decrypt it [1].')].join('');
 
 /* ---------- elf workshop ---------- */
+const UMLQ=`<div class="uml">
+<div class="row" role="tablist"><button class="ghost umt on" data-m="b" role="tab" aria-selected="true">Build it (auto-checked)</button><button class="ghost umt" data-m="d" role="tab" aria-selected="false">Draw or upload</button></div>
+<div class="um-b"><div class="ugrid">
+ <div>
+  <label for="u-name"><b>Class name</b></label><input id="u-name" class="uin" style="width:100%">
+  <p style="margin:14px 0 4px"><b>Attributes</b> <span class="hint">e.g. − speed : int</span></p><div id="u-attr"></div><button class="ghost uadd" data-t="attr">+ Add attribute</button>
+  <p style="margin:14px 0 4px"><b>Methods</b> <span class="hint">e.g. + getSpeed() : int. Leave the type blank for the constructor.</span></p><div id="u-meth"></div><button class="ghost uadd" data-t="meth">+ Add method</button>
+ </div>
+ <div><p style="margin:0 0 6px"><b>Your diagram</b></p><div class="umlbox" id="u-prev"></div>
+  <div class="row"><button id="u-chk">Check my diagram</button><button class="ghost" id="u-clr">Start again</button></div><div id="u-fb"></div></div>
+</div></div>
+<div class="um-d" hidden>
+ <div class="row"><button class="ghost dt on" data-tool="pen">Pen</button><button class="ghost dt" data-tool="eraser">Eraser</button><button class="ghost" id="d-undo">Undo</button><button class="ghost" id="d-clear">Clear</button><label class="upl">Upload a photo<input type="file" accept="image/*" id="d-file" hidden></label></div>
+ <canvas id="d-can" aria-label="Drawing area for your UML diagram"></canvas>
+ <div class="row"><button id="d-pic">Make a picture to hand in</button></div>
+ <div id="d-out"></div>
+ <p class="hint">Drawings and photos are not marked automatically. Your teacher will mark them.</p>
+</div>
+<textarea class="ans" id="u-txt" hidden aria-hidden="true"></textarea></div>`;
 $('#elfq').innerHTML='<h3>SL and HL</h3>'+[
- q('Construct',3,'a UML class diagram for the <code>Toy</code> class.<br><b>a.</b>','','Class name Toy [1]; three private attributes with types: − name : String, − weightKg : double, − wrapped : boolean [1]; public methods with return types: + Toy(name, weightKg), + getName() : String, + isWrapped() : boolean, + wrap() : void, + getWrappingTime() : int [1].'),
+ q('Construct',3,'a UML class diagram for the <code>Toy</code> class.<br><b>a.</b>',UMLQ,'Class name Toy [1]; three private attributes with types: − name : String, − weightKg : double, − wrapped : boolean [1]; public methods with return types: + Toy(name, weightKg), + getName() : String, + isWrapped() : boolean, + wrap() : void, + getWrappingTime() : int [1].'),
  q('Construct',5,'the Java class <code>Toy</code>, with a constructor, accessor methods, a <code>wrap()</code> method and <code>getWrappingTime()</code>.<br><b>b.</b>','','Private attributes [1]; constructor sets name and weight [1]; sets wrapped to false [1]; accessors return the attributes [1]; wrap() sets wrapped to true and getWrappingTime() returns 5 [1].'),
  q('Explain',2,'why the attributes of <code>Toy</code> are declared private.<br><b>c.</b>','','Encapsulation: other classes cannot change the data directly [1], so it can only change through the class\'s own methods, which protects it from invalid values / accidental changes [1].'),
  q('State',2,'the output of this code.<br><b>d.</b>','<pre>Toy t = new Toy("Kite", 0.4);\nSystem.out.println(t.isWrapped());\nt.wrap();\nSystem.out.println(t.getName() + " " + t.isWrapped());</pre>','<code>false</code> [1] then <code>Kite true</code> [1].'),
@@ -379,6 +410,58 @@ if(!STU)$('#elfans').innerHTML=`<h4>Model answers</h4><p><b>a. UML</b></p><pre>�
 │ + getWrappingTime() : int    │
 └──────────────────────────────┘</pre><p><b>b, f and the Sleigh class (tested in Java)</b></p><pre>${esc($('#java-elf').textContent)}</pre>`;
 
+
+/* ---------- UML builder and drawing pad ---------- */
+{
+const st=(()=>{try{return JSON.parse(localStorage.getItem('fcl-uml'))}catch(e){return null}})()||{name:'',attr:[['-','',''],['-','',''],['-','','']],meth:[['+','',''],['+','',''],['+','','']]};
+const save=()=>{try{localStorage.setItem('fcl-uml',JSON.stringify(st))}catch(e){}};
+const vis=v=>`<select aria-label="Visibility"><option${v==='-'?' selected':''}>-</option><option${v==='+'?' selected':''}>+</option></select>`;
+const rowH=(r,k,i)=>`<div class="urow" data-k="${k}" data-i="${i}">${vis(r[0])}<input value="${esc(r[1])}" placeholder="${k==='attr'?'name':'name(params)'}" aria-label="Name"><input value="${esc(r[2])}" placeholder="type" aria-label="Type"><button aria-label="Remove row">✕</button></div>`;
+const rows=()=>{$('#u-attr').innerHTML=st.attr.map((r,i)=>rowH(r,'attr',i)).join('');$('#u-meth').innerHTML=st.meth.map((r,i)=>rowH(r,'meth',i)).join('')};
+const line=r=>`${r[0]} ${r[1].trim()}${r[2].trim()?' : '+r[2].trim():''}`;
+const prev=()=>{const a=st.attr.filter(r=>r[1].trim()),m=st.meth.filter(r=>r[1].trim());
+ $('#u-prev').innerHTML=`<div class="cn">${esc(st.name.trim()||'ClassName')}</div><div>${a.map(r=>esc(line(r))).join('<br>')}</div><div>${m.map(r=>esc(line(r))).join('<br>')}</div>`;
+ $('#u-txt').value=`UML class diagram\nClass: ${st.name.trim()}\nAttributes:\n${a.map(line).join('\n')}\nMethods:\n${m.map(line).join('\n')}`+(drew?'\n(I also drew or uploaded a diagram. Picture attached separately.)':'');save()};
+let drew=false;
+$('#u-name').value=st.name;rows();prev();
+$('#u-name').addEventListener('input',e=>{st.name=e.target.value;prev()});
+const ed=e=>{const r=e.target.closest('.urow');if(!r)return;const k=r.dataset.k,i=+r.dataset.i,c=[...r.children];st[k][i]=[c[0].value,c[1].value,c[2].value];prev()};
+['#u-attr','#u-meth'].forEach(s=>{$(s).addEventListener('input',ed);$(s).addEventListener('change',ed);$(s).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.urow');st[r.dataset.k].splice(+r.dataset.i,1);rows();prev()})});
+document.querySelectorAll('.uadd').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.t].push([b.dataset.t==='attr'?'-':'+','','']);rows();prev()}));
+$('#u-clr').addEventListener('click',()=>{st.name='';st.attr=[['-','',''],['-','',''],['-','','']];st.meth=[['+','',''],['+','',''],['+','','']];$('#u-name').value='';rows();prev();$('#u-fb').innerHTML=''});
+const n=s=>s.toLowerCase().replace(/\s+/g,'');
+$('#u-chk').addEventListener('click',()=>{
+ const A=st.attr.filter(r=>r[1].trim()).map(r=>({v:r[0],nm:n(r[1]),ty:n(r[2])})),M=st.meth.filter(r=>r[1].trim()).map(r=>({v:r[0],nm:n(r[1]),ty:n(r[2])}));const fb=[];let sc=0;
+ if(n(st.name)==='toy'){sc++;fb.push([1,'Class name is correct.'])}else fb.push([0,'Check the class name. It must match the class in the scenario exactly.']);
+ const want=[[/name/,/^string$/,'the toy\'s name'],[/weight/,/^(double|float)$/,'the weight in kg'],[/wrap/,/^boolean$/,'whether it is wrapped']];
+ const miss=want.filter(w=>!A.some(a=>w[0].test(a.nm)&&w[1].test(a.ty))).map(w=>w[2]);const pub=A.filter(a=>a.v!=='-').length;
+ if(!miss.length&&!pub){sc++;fb.push([1,'All three attributes are private, with suitable data types.'])}
+ else fb.push([0,(miss.length?`Check the attribute (or its data type) for: ${miss.join(', ')}. `:'')+(pub?'Attributes should be private (−) to show encapsulation.':'')]);
+ const ctor=M.some(m=>/^toy\(/.test(m.nm)&&!m.ty);
+ const wrap=M.some(m=>/^wrap\(\)$/.test(m.nm)&&m.ty==='void');const time=M.some(m=>/wrappingtime\(\)$/.test(m.nm)&&m.ty==='int');
+ const acc=M.some(m=>/^(getname\(\)$)/.test(m.nm)&&m.ty==='string')||M.some(m=>/^(is|get)wrapped\(\)$/.test(m.nm)&&m.ty==='boolean');
+ const mpub=M.length&&M.every(m=>m.v==='+');const lack=[];if(!ctor)lack.push('a constructor (no return type)');if(!acc)lack.push('an accessor with its return type');if(!wrap)lack.push('a method to wrap the toy, with its return type');if(!time)lack.push('a method for the wrapping time, with its return type');
+ if(!lack.length&&mpub){sc++;fb.push([1,'Methods are public, with correct return types.'])}
+ else fb.push([0,(lack.length?`Missing or not quite right: ${lack.join('; ')}. `:'')+(mpub?'':'Methods should be public (+).')]);
+ $('#u-fb').innerHTML=`<p class="msg ${sc===3?'ok':''}">Score: ${sc} / 3</p>`+fb.map(f=>`<p class="fb ${f[0]?'ok':'bad'}">${f[0]?'✓':'✗'} ${esc(f[1])}</p>`).join('');
+ $('#u-txt').value+=`\nAuto-check score: ${sc} / 3`});
+// tabs
+document.querySelectorAll('.umt').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.umt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});const d=b.dataset.m==='d';$('.um-b').hidden=d;$('.um-d').hidden=!d;if(d)sizeCan()}));
+// drawing pad
+const cv=$('#d-can'),cx=cv.getContext('2d');let tool='pen',down=false,hist=[],sized=false;
+const sizeCan=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1;const keep=sized?cv.toDataURL():null;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);if(keep){const im=new Image();im.onload=()=>cx.drawImage(im,0,0,r.width,r.height);im.src=keep}sized=true};
+const snap=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift()};
+const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{if(!sized)sizeCan();snap();down=true;drew=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=tool==='pen'?'#111':'#fff';cx.lineWidth=tool==='pen'?2.5:22;cx.lineTo(x+.01,y);cx.stroke()});
+cv.addEventListener('pointermove',e=>{if(!down)return;const [x,y]=pos(e);cx.lineTo(x,y);cx.stroke()});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{down=false;prev()}));
+document.querySelectorAll('.dt').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('.dt').forEach(x=>x.classList.toggle('on',x===b))}));
+$('#d-undo').addEventListener('click',()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)});
+$('#d-clear').addEventListener('click',()=>{snap();const r=cv.getBoundingClientRect();cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);$('#d-out').innerHTML=''});
+$('#d-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(!sized)sizeCan();snap();const r=cv.getBoundingClientRect(),s=Math.min(r.width/im.width,r.height/im.height),w=im.width*s,h=im.height*s;cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);cx.drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h);URL.revokeObjectURL(url);drew=true;prev()};im.src=url;e.target.value=''});
+$('#d-pic').addEventListener('click',()=>{$('#d-out').innerHTML=`<p class="hint">Press and hold the picture (iPad) or right-click it (Mac) to save it. Then attach it to your Google Classroom assignment.</p><img alt="Your UML diagram" src="${cv.toDataURL('image/png')}">`});
+addEventListener('resize',()=>{if(!$('.um-d').hidden&&sized)sizeCan()});
+}
 /* ---------- nice list ---------- */
 const F=[['kind','Kind to others?'],['chores','Does chores?'],['homework','Homework on time?'],['bedtime','In bed on time?']];
 const train=[['Ari',1,1,1,0,'Nice'],['Bea',1,0,1,1,'Nice'],['Cal',1,1,0,0,'Nice'],['Dina',1,0,0,1,'Naughty'],['Eko',0,1,1,1,'Nice'],['Fei',0,0,1,0,'Naughty'],['Gus',0,0,0,1,'Naughty'],['Hal',0,0,0,0,'Naughty'],['Ina',1,1,1,1,'Nice'],['Jon',0,0,1,1,'Naughty'],['Kai',1,0,1,0,'Nice'],['Lia',0,1,1,0,'Nice'],['Max',1,1,0,1,'Nice'],['Nia',0,0,0,0,'Naughty']];
