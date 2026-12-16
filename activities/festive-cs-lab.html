@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Festive CS Lab</title>
-<meta name="claude:search" content="A Christmas activity website for a Year 13 IB Diploma Computer Science class at SL and HL. Six activities sit under wrapped presents: Java coding puzzles, a Santa SQL database with live query checking, a Secret Santa public-key encryption game, an elf workshop OOP design task, a naughty-or-nice decision tree builder and a revision escape room. Each activity checks answers as students go.">
+<meta name="claude:search" content="A Christmas activity website for a Year 13 IB Diploma Computer Science class at SL and HL. Six activities sit under wrapped presents: Java coding puzzles, a Santa SQL database with live query checking, a Secret Santa public-key encryption game, an elf workshop OOP design task, a naughty-or-nice decision tree builder and a revision escape room. A teacher-answers switch reveals mark schemes and Java solutions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,7 @@ main{padding:34px 0 60px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 20px}
 .q{border-top:1px solid var(--line);padding:16px 0}
+textarea.ans{width:100%;display:block;line-height:1.5;resize:vertical}textarea.ans.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
 .q:first-of-type{border-top:0}
 .ct{font-weight:600;color:var(--red)}
 .mk{float:right;color:var(--mute);font-size:14px;margin-left:10px}
@@ -263,7 +264,7 @@ INSERT INTO SantaNotes VALUES ('Ayu','Jakarta','Robot kit, Coding book','Pip','W
 const STU=true;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const q=(term,marks,text,extra='',ans='')=>`<div class="q"><span class="mk">[${marks}]</span><p><span class="ct">${term}</span> ${text}</p>${extra}${ans&&!STU?`<div class="t"><h4>Mark scheme</h4>${ans}</div>`:''}</div>`;
+const q=(term,marks,text,extra='',ans='')=>{let lt='';text=text.replace(/<br><b>([a-h])\.<\/b>$/,(x,l)=>{lt=`<b>${l}.</b> `;return ''});return `<div class="q"><span class="mk">[${marks}]</span><p>${lt}<span class="ct">${term}</span> ${text}</p>${extra}${/<textarea/.test(extra)?'':`<textarea class="ans${/^Construct/.test(term)&&/Java|class/.test(text)?' code':''}" rows="${Math.min(2+marks,9)}" placeholder="Type your answer here" aria-label="Your answer"></textarea>`}${ans&&!STU?`<div class="t"><h4>Mark scheme</h4>${ans}</div>`:''}</div>`;}
 const copy=(txt,btn)=>{try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy input',1500)},()=>{btn.textContent='Select and copy the box'})}catch(e){btn.textContent='Select and copy the box'}};
 
 /* ---------- navigation ---------- */
@@ -422,6 +423,24 @@ $('#locks').addEventListener('click',e=>{const b=e.target.closest('.lk');if(!b)r
 const CODE=locks.filter(l=>!l.hl).map(l=>l.a).join('');
 $('#doorb').addEventListener('click',()=>{const ok=$('#door').value.trim()===CODE;$('#doormsg').textContent=ok?'The door swings open. You escaped. Merry Christmas!':'The door stays shut. Check your digits and their order.';$('#doormsg').className='msg '+(ok?'ok':'bad')});
 if(!STU)$('#escans').innerHTML='<h4>Answers</h4><table class="stack"><thead><tr><th>Present</th><th>Answer</th><th>Working</th></tr></thead><tbody>'+locks.map((l,i)=>`<tr><td>${l.hl?'Golden (HL)':i+1}</td><td><b>${l.a}</b></td><td>${l.why}</td></tr>`).join('')+`</tbody></table><p>Door code: <b>${CODE}</b></p>`;
+
+/* ---------- written answers: save drafts, copy to hand in ---------- */
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+document.querySelectorAll('.view').forEach(v=>{
+ const boxes=[...v.querySelectorAll('.q textarea')];if(!boxes.length)return;
+ boxes.forEach((b,i)=>{const k='fcl-'+v.id+'-'+i,s=store.get(k);if(s)b.value=s;b.addEventListener('input',()=>store.set(k,b.value))});
+ const last=boxes[boxes.length-1].closest('.card')||boxes[boxes.length-1].parentElement;
+ const bar=document.createElement('div');bar.className='row';bar.innerHTML='<input class="nm" placeholder="Your name" aria-label="Your name" style="width:200px"><button class="cpa">Copy my answers</button><span class="msg"></span>';
+ last.appendChild(bar);
+ const nm=bar.querySelector('.nm');nm.value=store.get('fcl-name')||'';nm.addEventListener('input',()=>store.set('fcl-name',nm.value));
+ bar.querySelector('.cpa').addEventListener('click',()=>{
+  const title=v.querySelector('h2').textContent;
+  const parts=boxes.map((b,i)=>{const qd=b.closest('.q'),p=qd.querySelector('p').cloneNode(true);p.querySelectorAll('pre').forEach(x=>x.remove());const mk=qd.querySelector('.mk').textContent;return `${p.textContent.replace(/\s+/g,' ').trim()} ${mk}\n${b.value.trim()||'(no answer)'}`});
+  const txt=`${nm.value.trim()||'Name:'}\n${title}\n\n`+parts.join('\n\n');
+  const m=bar.querySelector('.msg');
+  const fallback=()=>{let ta=v.querySelector('.copyout');if(!ta){ta=document.createElement('textarea');ta.className='copyout ans';ta.rows=8;bar.after(ta)}ta.value=txt;ta.select();m.textContent='Select all of the box below and copy it.';m.className='msg'};
+  try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Paste it into your Google Classroom assignment.';m.className='msg ok'},fallback)}catch(e){fallback()}
+ })});
 
 show();
 }

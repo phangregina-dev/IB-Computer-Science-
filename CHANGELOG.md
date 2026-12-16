@@ -2,6 +2,11 @@
 
 All notable changes to the site, newest first. Each entry lists what students will notice.
 
+## 2026-12-16
+
+- **Festive CS Lab:** every written question now has a box to type in. Answers are saved in the browser, and a **Copy my answers** button copies them with your name, ready to paste into Google Classroom. Elf Workshop task letters now appear at the start of each question.
+- **Activities page:** updated the Festive CS Lab hand-in instructions.
+
 ## 2026-12-15
 
 - **Added** the Festive CS Lab ([`activities/festive-cs-lab.html`](activities/festive-cs-lab.html)): six Christmas activities for Year 13 (Java puzzles, Santa's SQL database, Secret Santa public keys, Elf Workshop OOP, naughty-or-nice decision tree, revision escape room). Student version only, with HL-only parts labelled.
