@@ -87,7 +87,7 @@ main{padding:34px 0 60px}
 .umt.on,.dt.on{background:var(--pine);color:#fff;border-color:var(--pine)}
 .umlbox{border:2px solid var(--ink);border-radius:4px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;background:var(--card)}
 .umlbox>div{padding:8px 12px;min-height:34px}.umlbox>div+div{border-top:2px solid var(--ink)}.umlbox .cn{text-align:center;font-weight:600}
-.fb{margin:4px 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fb{margin:4px 0}.afb{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--pine2)}.afb:empty{display:none}.afb p{margin:2px 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
 #d-can{width:100%;height:420px;border:1.5px solid var(--line);border-radius:10px;background:#fff;touch-action:none;display:block}
 .upl{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;font-weight:600}
 #d-out img{max-width:100%;border:1px solid var(--line);border-radius:8px}
@@ -507,18 +507,114 @@ const CODE=locks.filter(l=>!l.hl).map(l=>l.a).join('');
 $('#doorb').addEventListener('click',()=>{const ok=$('#door').value.trim()===CODE;$('#doormsg').textContent=ok?'The door swings open. You escaped. Merry Christmas!':'The door stays shut. Check your digits and their order.';$('#doormsg').className='msg '+(ok?'ok':'bad')});
 if(!STU)$('#escans').innerHTML='<h4>Answers</h4><table class="stack"><thead><tr><th>Present</th><th>Answer</th><th>Working</th></tr></thead><tbody>'+locks.map((l,i)=>`<tr><td>${l.hl?'Golden (HL)':i+1}</td><td><b>${l.a}</b></td><td>${l.why}</td></tr>`).join('')+`</tbody></table><p>Door code: <b>${CODE}</b></p>`;
 
+/* ---------- automatic checking and feedback ---------- */
+const T=(x,s)=>typeof x==='function'?x(s):x.test(s),any=(...r)=>s=>r.some(x=>T(x,s)),every=(...r)=>s=>r.every(x=>T(x,s));
+const P=(t,ok,hint)=>({t,ok,hint});
+const CHECKS=[
+ // Secret Santa
+ {k:'between symmetric and asymmetric',pts:[
+  P(any(/(same|one|single|shared|identical)\s+(secret\s+)?key/i),'Symmetric: one shared key for both.','Say how many keys symmetric encryption uses, and for what.'),
+  P(any(/key\s*pair|pair of keys|two (different )?keys/i,every(/public/i,/private/i)),'Asymmetric: a public and a private key.','Say which keys asymmetric encryption uses, and what each one does.')]},
+ {k:'post your public key on the board',pts:[
+  P(any(/(only|just)\s+(be\s+used\s+to\s+|to\s+|for\s+)?encrypt/i,/(can\s*not|can'?t|cannot|unable to|not)\s+(be\s+used\s+to\s+)?decrypt/i),'The public key can only encrypt.','What can (and can\'t) someone do with your public key?'),
+  P(every(/private/i,/(secret|only|never|keep|kept|hidden|decrypt)/i),'Only the secret private key can decrypt.','Which key is needed to read the message, and who has it?')]},
+ {k:'encrypting a clue one letter at a time',pts:[
+  P(any(/same (letter|character|plaintext)/i,/repeat/i,/always (gives|becomes|encrypts|turns)/i,/identical/i),'The same letter always gives the same number.','What happens when the same letter appears twice?'),
+  P(any(/frequen/i,/pattern/i,/guess/i,/common(est)? letter/i,/crack/i),'Patterns allow frequency analysis.','How could an attacker use that to break the message?')]},
+ {k:'needed your public key and not their own',pts:[
+  P(any(/(your|recipient|receiver|giftee|their friend|person receiving)['’]?s?.{0,20}public key/i,/public key of the (recipient|receiver|person)/i,/encrypt(ed)? (it )?with (the )?(recipient|receiver|giftee|your)/i),'The message is encrypted with the recipient\'s public key.','Whose public key must the message be encrypted with?'),
+  P(any(/private key.{0,60}decrypt/i,/decrypt.{0,60}private key/i,/only (you|the recipient|the receiver|they|i).{0,40}(read|decrypt|open)/i),'So only the recipient\'s private key can decrypt it.','Explain who can then decrypt it, and with which key.')]},
+ // Elf Workshop
+ {k:'UML class diagram for the',uml:true},
+ {k:'the Java class Toy',code:true,pts:[
+  P(every(/private\s+String\s+\w+/,/private\s+(double|float)\s+\w+/,/private\s+boolean\s+\w+/),'Three private attributes with suitable types.','Declare all three attributes as private, with suitable data types.'),
+  P(any(/public\s+Toy\s*\(\s*String\s+\w+\s*,\s*(double|float)\s+\w+\s*\)/),'Constructor takes the name and the weight.','Write a public constructor that takes the name and the weight.'),
+  P(any(/=\s*false\s*;/),'A new toy starts unwrapped.','Make sure a new toy starts unwrapped.'),
+  P(every(/String\s+getName\s*\(\s*\)/,/boolean\s+(is|get)Wrapped\s*\(\s*\)/),'Accessor methods return the attributes.','Add accessor methods with the correct return types.'),
+  P(every(/void\s+wrap\s*\(\s*\)\s*\{[^}]*=\s*true/,/int\s+getWrappingTime\s*\(\s*\)\s*\{[^}]*return\s+5\s*;/),'wrap() and getWrappingTime() are correct.','Check wrap() and getWrappingTime() against the scenario.')]},
+ {k:'attributes of Toy are declared private',pts:[
+  P(any(/encapsulat/i,/hid(e|den|ing)/i,/(can\s*not|cannot|can'?t|not)\s+(be\s+)?(access|change|edit|modif)/i,/other classes|outside/i),'Encapsulation: other classes cannot change the data directly.','Name the OOP principle and say who cannot reach the data.'),
+  P(any(/(through|via|only|using).{0,30}(method|getter|setter|accessor)/i,/protect/i,/invalid/i,/accident/i,/control/i,/validat/i),'Changes go through methods, which protects the data.','Explain how the data can be changed instead, and why that is safer.')]},
+ {k:'State the output of this code',out:['false','kite true'],pts:[
+  P(s=>s.lines[0]==='false','Line 1: false.','Check line 1: what is a new toy\'s wrapped value?'),
+  P(s=>s.lines[1]==='kite true','Line 2: Kite true.','Check line 2: the name and the value after wrap().')]},
+ {k:'use of a queue, rather than a stack',pts:[
+  P(any(/same order/i,/order (they|it) (were|was) (loaded|added)/i,/first (one |toy )?(loaded|added|in)/i,/order of loading/i),'Toys must leave in loading order.','Link your answer to the delivery rule in the scenario.'),
+  P(any(/fifo/i,/first[\s-]+in,?[\s-]+first[\s-]+out/i),'A queue is first in, first out.','Describe how a queue orders its items.'),
+  P(any(/lifo/i,/last[\s-]+in,?[\s-]+first[\s-]+out/i,/reverse/i,/backwards/i),'A stack would reverse the order.','Say what would go wrong with a stack.')]},
+ {k:'the Java class ElectronicToy',code:true,pts:[
+  P(any(/class\s+ElectronicToy\s+extends\s+Toy/),'Inherits from Toy.','Show that ElectronicToy inherits from Toy.'),
+  P(any(/private\s+int\s+\w+/),'Private attribute for batteries.','Add a private attribute for the batteries.'),
+  P(any(/super\s*\(\s*\w+\s*,\s*\w+\s*\)/),'Constructor calls super(name, weight).','The constructor should call the parent constructor.'),
+  P(every(/int\s+getWrappingTime\s*\(\s*\)/,/(super\.getWrappingTime\s*\(\s*\)|\b5\b)\s*\+\s*(\(?\s*2\s*\*\s*\w+|\w+\s*\*\s*2)/),'Overrides getWrappingTime() correctly.','Override getWrappingTime() using the battery rule.')]},
+ {k:'relationship between Sleigh and Toy',pts:[
+  P(any(/aggregat/i,/has[\s-]a/i),'Aggregation ("has-a").','Name the type of relationship.'),
+  P(any(/(exist|created|live).{0,40}(without|independent|outside|separate|on (its|their) own)/i,/independent/i,/not destroyed/i),'A toy can exist without the sleigh.','Say whether a toy depends on the sleigh to exist.')]},
+ {k:'polymorphism lets Sleigh',pts:[
+  P(any(/(list|arraylist|array|reference|variable).{0,40}(toy|parent|super)/i,/(toy|parent|super).{0,40}(list|arraylist|reference|variable)/i),'The list holds Toy references to both kinds of toy.','Say what type the list holds.'),
+  P(any(/overrid/i,/own version/i,/(actual|real|correct) (class|type|object|version)/i,/run[\s-]?time/i,/dynamic/i),'The right version of the method runs for each object.','Explain which version of getWrappingTime() runs, and when.'),
+  P(any(/\b16\b/),'Total: 16 minutes.','Work out the total: Kite, plus Robot with 3 batteries.')]},
+ // Naughty or Nice
+ {k:'type of machine learning',pts:[
+  P(s=>/\bsupervised\b/i.test(s)&&!/\bunsupervised\b/i.test(s),'Supervised learning.','Think: does the training data have labels?')]},
+ {k:'purpose of the four test children',pts:[
+  P(any(/unseen|not seen|new (data|children)|haven'?t seen|never seen|not (used )?(in|for|during) (the )?train/i),'Uses data the model has not seen before.','What is special about the test children compared with the training data?'),
+  P(any(/accura|how well|perform|evaluat|overfit|measure|reliab/i),'Measures how well the model works.','Say what the test tells Santa about the model.')]},
+ {k:'score well on the training data but worse',pts:[
+  P(any(/small|few|only 14|not enough|too little|limited|14/i),'The training set is very small.','Comment on the size of the training data.'),
+  P(any(/overfit|memori|fits? (the |its )?training|specific to|exception|noise|dina/i),'The tree overfits these particular children.','Explain what the tree has learned from these 14 children.'),
+  P(any(/(new|test|unseen|other) (children|data).{0,60}(different|not follow|wrong|don'?t (match|fit))/i,/generali[sz]/i,/different pattern/i),'New children may not follow the same pattern.','Say why that causes mistakes on new children.')]},
+ {k:'should use this classifier',pts:[
+  P(any(/fast|quick|consistent|same rules|efficient|automat|saves? time/i),'Point for: fast and consistent.','Give a reason for using it.'),
+  P(any(/fair|objective|no favou?rit|treats?.{0,20}(same|equal)/i),'Point for: treats every child by the same rules.','Is it fairer than a person in any way?'),
+  P(any(/bias|one elf|grumble|single elf|one person/i),'Point against: the labels come from one elf, so they carry bias.','Who labelled the data, and why does it matter?'),
+  P(any(/accura|2 (of|out of) 4|50\s*%|half|wrong|mistake|error/i),'Point against: low accuracy on test data.','Use the test results as evidence.'),
+  P(any(/context|reason|why|only (four|4)|features?|ignore|yes\/no|simple/i),'Point against: four yes/no features ignore context.','Comment on what the features leave out.'),
+  P(any(/conclu|overall|therefore|in my (view|opinion)|should(n'?t| not)? (only )?(use|rely)|human|check|support/i),'A reasoned conclusion.','End with a clear judgement.')]},
+ // Santa's Database
+ {k:'primary key of the Wish table',pts:[
+  P(any(/(child_?id).{0,25}(gift_?id)/i,/(gift_?id).{0,25}(child_?id)/i,/composite|compound/i),'Primary key: (child_id, gift_id).','Look at which two columns together identify a wish.'),
+  P(any(/elf_?id/i,/foreign.{0,40}(child_?id|gift_?id)/i,/(child_?id|gift_?id).{0,40}foreign/i),'A foreign key, e.g. elf_id.','Name a column that links to another table.')]},
+ {k:'not in first normal form',pts:[
+  P(any(/(more than one|multiple|several|two|many) (values|gifts|items|things)/i,/list of gifts/i,/comma/i,/one cell/i),'The gifts column holds more than one value.','Look closely at the gifts column.'),
+  P(any(/atomic/i,/repeating group/i,/single value/i),'So values are not atomic (repeating group).','Use the 1NF rule\'s key word for one value per cell.')]},
+ {k:'foreign key',sec:'santa',pts:[
+  P(any(/referential integrity|integrity/i),'Enforces referential integrity.','Name what a foreign key enforces.'),
+  P(any(/(not|cannot|can'?t|unable).{0,50}exist/i,/must exist/i,/invalid/i,/consistent/i,/orphan/i,/non-?existent/i,/doesn'?t exist/i),'So a wish can\'t point to an elf who doesn\'t exist.','Give an example of the mistake it prevents.')]}];
+const findCheck=(txt,vid)=>CHECKS.find(c=>txt.includes(c.k)&&(!c.sec||vid==='v-'+c.sec));
+const runCheck=(qd,vid)=>{
+ const p=qd.querySelector('p').textContent.replace(/\s+/g,' '),mk=+(qd.querySelector('.mk').textContent.match(/\d+/)||[0])[0];
+ const ta=qd.querySelector('textarea'),ans=(ta&&ta.value||'').trim();
+ const sql=qd.querySelector('.cchk');
+ if(sql){if(!ans)return {got:0,max:mk,lines:[[0,'No answer yet.']]};sql.click();const m=sql.nextElementSibling;const ok=m.classList.contains('ok');return {got:ok?mk:0,max:mk,lines:[[ok,ok?'Your SQL returns the right result.':'Your SQL does not return the right result yet. Read the message above.']]}}
+ const c=findCheck(p,vid);if(!c)return null;
+ if(c.uml){const bld=!$('.um-b').hidden;if(!bld)return {got:0,max:mk,teacher:true,lines:[[1,'Drawn diagrams are marked by your teacher. Remember to attach the picture.']]};
+  if(!$('#u-name').value.trim())return {got:0,max:mk,lines:[[0,'Build your diagram first.']]};$('#u-chk').click();const s=+(($('#u-fb').textContent.match(/Score: (\d)/)||[0,0])[1]);return {got:s,max:mk,lines:[[s===mk,'See the feedback next to your diagram.']]}}
+ if(!ans)return {got:0,max:mk,lines:[[0,'No answer yet.']]};
+ const s=c.out?{lines:ans.toLowerCase().split(/\n+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean)}:ans;
+ const lines=c.pts.map(pt=>{const ok=pt.t(s);return [ok,ok?pt.ok:pt.hint]});
+ return {got:Math.min(mk,lines.filter(l=>l[0]).length),max:mk,lines};
+};
 /* ---------- written answers: save drafts, copy to hand in ---------- */
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 document.querySelectorAll('.view').forEach(v=>{
  const boxes=[...v.querySelectorAll('.q textarea')];if(!boxes.length)return;
  boxes.forEach((b,i)=>{const k='fcl-'+v.id+'-'+i,s=store.get(k);if(s)b.value=s;b.addEventListener('input',()=>store.set(k,b.value))});
  const last=boxes[boxes.length-1].closest('.card')||boxes[boxes.length-1].parentElement;
- const bar=document.createElement('div');bar.className='row';bar.innerHTML='<input class="nm" placeholder="Your name" aria-label="Your name" style="width:200px"><button class="cpa">Copy my answers</button><span class="msg"></span>';
+ const bar=document.createElement('div');bar.className='row';bar.innerHTML='<input class="nm" placeholder="Your name" aria-label="Your name" style="width:200px"><button class="chka">Check my answers</button><button class="ghost cpa">Copy my answers</button><span class="msg"></span>';
  last.appendChild(bar);
+ const tot=document.createElement('div');tot.className='atot';bar.after(tot);
+ const qs=[...new Set(boxes.map(b=>b.closest('.q')))];
+ bar.querySelector('.chka').addEventListener('click',()=>{let g=0,mx=0,tch=0;
+  qs.forEach(qd=>{const r=runCheck(qd,v.id);let f=qd.querySelector('.afb');if(!f){f=document.createElement('div');f.className='afb';qd.appendChild(f)}
+   if(!r){f.innerHTML='';return}qd.dataset.res=r.teacher?'teacher':`${r.got}/${r.max}`;if(r.teacher)tch++;else{g+=r.got;mx+=r.max}
+   f.innerHTML=`<p class="msg ${r.teacher?'':r.got===r.max?'ok':'bad'}">${r.teacher?'Teacher-marked':`Auto-check: ${r.got} / ${r.max}`}</p>`+r.lines.map(l=>`<p class="fb ${l[0]?'ok':'bad'}">${l[0]?'✓':'→'} ${esc(l[1])}</p>`).join('')});
+  tot.innerHTML=`<p><b>Auto-check total: ${g} / ${mx}</b>${tch?' (plus your drawn diagram, marked by your teacher)':''}</p><p class="hint">The automatic check looks for the key points in each answer. It can miss a correct answer that uses different words, so your teacher will confirm your final mark.</p>`;
+  tot.scrollIntoView({behavior:'smooth',block:'nearest'})});
  const nm=bar.querySelector('.nm');nm.value=store.get('fcl-name')||'';nm.addEventListener('input',()=>store.set('fcl-name',nm.value));
  bar.querySelector('.cpa').addEventListener('click',()=>{
   const title=v.querySelector('h2').textContent;
-  const parts=boxes.map((b,i)=>{const qd=b.closest('.q'),p=qd.querySelector('p').cloneNode(true);p.querySelectorAll('pre').forEach(x=>x.remove());const mk=qd.querySelector('.mk').textContent;return `${p.textContent.replace(/\s+/g,' ').trim()} ${mk}\n${b.value.trim()||'(no answer)'}`});
+  const parts=boxes.map((b,i)=>{const qd=b.closest('.q'),p=qd.querySelector('p').cloneNode(true);p.querySelectorAll('pre').forEach(x=>x.remove());const mk=qd.querySelector('.mk').textContent;const rs=qd.dataset.res;return `${p.textContent.replace(/\s+/g,' ').trim()} ${mk}${rs?(rs==='teacher'?' (drawn, teacher-marked)':` (auto-check ${rs})`):''}\n${b.value.trim()||'(no answer)'}`});
   const txt=`${nm.value.trim()||'Name:'}\n${title}\n\n`+parts.join('\n\n');
   const m=bar.querySelector('.msg');
   const fallback=()=>{let ta=v.querySelector('.copyout');if(!ta){ta=document.createElement('textarea');ta.className='copyout ans';ta.rows=8;bar.after(ta)}ta.value=txt;ta.select();m.textContent='Select all of the box below and copy it.';m.className='msg'};
