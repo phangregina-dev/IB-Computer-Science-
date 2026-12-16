@@ -601,14 +601,19 @@ document.querySelectorAll('.view').forEach(v=>{
  const boxes=[...v.querySelectorAll('.q textarea')];if(!boxes.length)return;
  boxes.forEach((b,i)=>{const k='fcl-'+v.id+'-'+i,s=store.get(k);if(s)b.value=s;b.addEventListener('input',()=>store.set(k,b.value))});
  const last=boxes[boxes.length-1].closest('.card')||boxes[boxes.length-1].parentElement;
- const bar=document.createElement('div');bar.className='row';bar.innerHTML='<input class="nm" placeholder="Your name" aria-label="Your name" style="width:200px"><button class="chka">Check my answers</button><button class="ghost cpa">Copy my answers</button><span class="msg"></span>';
+ const bar=document.createElement('div');bar.className='row';bar.innerHTML='<input class="nm" placeholder="Your name" aria-label="Your name" style="width:200px"><button class="chka">Check all my answers</button><button class="ghost cpa">Copy my answers</button><span class="msg"></span>';
  last.appendChild(bar);
  const tot=document.createElement('div');tot.className='atot';bar.after(tot);
  const qs=[...new Set(boxes.map(b=>b.closest('.q')))];
+ const one=qd=>{const r=runCheck(qd,v.id);let f=qd.querySelector('.afb');if(!f){f=document.createElement('div');f.className='afb';qd.appendChild(f)}
+   if(!r){f.innerHTML='';return null}qd.dataset.res=r.teacher?'teacher':`${r.got}/${r.max}`;
+   f.innerHTML=`<p class="msg ${r.teacher?'':r.got===r.max?'ok':'bad'}">${r.teacher?'Teacher-marked':`Auto-check: ${r.got} / ${r.max}`}</p>`+r.lines.map(l=>`<p class="fb ${l[0]?'ok':'bad'}">${l[0]?'✓':'→'} ${esc(l[1])}</p>`).join('');return r};
+ qs.forEach(qd=>{if(qd.querySelector('.cchk')||!findCheck(qd.querySelector('p').textContent.replace(/\s+/g,' '),v.id))return;
+  const rw=document.createElement('div');rw.className='row';rw.innerHTML='<button class="ghost chk1">Check this answer</button>';
+  const um=qd.querySelector('.uml');if(um)um.after(rw);else{const ta=qd.querySelector('textarea.ans');(ta||qd.lastElementChild).after(rw)}
+  rw.querySelector('button').addEventListener('click',()=>one(qd))});
  bar.querySelector('.chka').addEventListener('click',()=>{let g=0,mx=0,tch=0;
-  qs.forEach(qd=>{const r=runCheck(qd,v.id);let f=qd.querySelector('.afb');if(!f){f=document.createElement('div');f.className='afb';qd.appendChild(f)}
-   if(!r){f.innerHTML='';return}qd.dataset.res=r.teacher?'teacher':`${r.got}/${r.max}`;if(r.teacher)tch++;else{g+=r.got;mx+=r.max}
-   f.innerHTML=`<p class="msg ${r.teacher?'':r.got===r.max?'ok':'bad'}">${r.teacher?'Teacher-marked':`Auto-check: ${r.got} / ${r.max}`}</p>`+r.lines.map(l=>`<p class="fb ${l[0]?'ok':'bad'}">${l[0]?'✓':'→'} ${esc(l[1])}</p>`).join('')});
+  qs.forEach(qd=>{const r=one(qd);if(!r)return;if(r.teacher)tch++;else{g+=r.got;mx+=r.max}});
   tot.innerHTML=`<p><b>Auto-check total: ${g} / ${mx}</b>${tch?' (plus your drawn diagram, marked by your teacher)':''}</p><p class="hint">The automatic check looks for the key points in each answer. It can miss a correct answer that uses different words, so your teacher will confirm your final mark.</p>`;
   tot.scrollIntoView({behavior:'smooth',block:'nearest'})});
  const nm=bar.querySelector('.nm');nm.value=store.get('fcl-name')||'';nm.addEventListener('input',()=>store.set('fcl-name',nm.value));
